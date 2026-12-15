@@ -77,6 +77,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private var spaceLabel = ""
     var enter = Enter.NEWLINE
         set(v) { field = v; invalidate() }
+    /** False for the preview in the settings, which is not above the navigation bar. */
+    var followsInsets = true
     var showGlobe = false
         set(v) { if (field != v) { field = v; relayout() } }
 
@@ -140,7 +142,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             } else {
                 @Suppress("DEPRECATION") insets.systemWindowInsetBottom
             }
-            if (bottom != navInset) { navInset = bottom; requestLayout() }
+            val used = if (followsInsets) bottom else 0
+            if (used != navInset) { navInset = used; requestLayout() }
             insets
         }
     }
@@ -175,7 +178,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     private fun computeRowHeight(): Float {
         val w = dm.widthPixels.toFloat(); val h = dm.heightPixels.toFloat()
-        val base = if (h >= w) (h * 0.066f).coerceIn(7.5f * mm, 11f * mm)
+        val base = if (h >= w) (h * 0.072f).coerceIn(8f * mm, 12f * mm)
         else (h * 0.105f).coerceIn(5.5f * mm, 8f * mm)
         return base * options.heightPercent / 100f
     }
@@ -316,9 +319,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private fun drawPreview(canvas: Canvas, box: Box, radius: Float) {
         val r = box.rect
         val w = max(r.width() * 1.15f, rowHeight * 0.9f)
-        val h = rowHeight * 1.1f
+        val h = rowHeight * 1.15f
         val left = (r.centerX() - w / 2).coerceIn(0f, width - w)
-        val bottom = r.top + rowHeight * 0.1f
+        // Well above the key, so the finger does not hide it.
+        val bottom = r.top - rowHeight * 0.12f
         val top = max(0f, bottom - h)
         tmp.set(left, top, left + w, top + h)
         if (theme.shadow != 0) {

@@ -1,23 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="tagline">Una tastiera per ogni alfabeto. Non si collega mai a internet e non tiene niente di quello che scrivi.</string>
+    <string name="tagline_short">Una tastiera per ogni alfabeto</string>
     <string name="subtype_it_en">Italiano e inglese</string>
-    <string name="setup">Configurazione</string>
-    <string name="status_off">1. Attiva Alfaglyph nell\'elenco delle tastiere.</string>
-    <string name="status_enabled">2. Scegli Alfaglyph come tastiera.</string>
-    <string name="status_ready">Alfaglyph è la tua tastiera. Provala qui sotto.</string>
-    <string name="enable">Attiva la tastiera</string>
-    <string name="choose">Scegli la tastiera</string>
-    <string name="try_here">Prova a scrivere qui</string>
+    <string name="setup">Per iniziare</string>
+    <string name="step_enable">Attiva Alfaglyph nell\'elenco delle tastiere</string>
+    <string name="step_choose">Scegli Alfaglyph come tastiera</string>
+    <string name="enable">Attiva</string>
+    <string name="choose">Scegli</string>
+    <string name="status_ready">Alfaglyph è la tua tastiera. Provala qui:</string>
+    <string name="try_here">Scrivi qualcosa…</string>
+    <string name="appearance">Aspetto</string>
     <string name="theme">Tema</string>
-    <string name="theme_auto">Automatico (chiaro o scuro come il telefono)</string>
-    <string name="height">Altezza della tastiera</string>
+    <string name="theme_auto_short">Automatico</string>
+    <string name="height">Altezza</string>
+    <string name="lower">Più bassa</string>
+    <string name="higher">Più alta</string>
     <string name="typing">Scrittura</string>
-    <string name="vibration">Vibrazione alla pressione dei tasti</string>
-    <string name="sound">Suono alla pressione dei tasti</string>
-    <string name="auto_caps">Maiuscola a inizio frase</string>
-    <string name="double_space">Doppio spazio scrive il punto</string>
-    <string name="hints">Numeri sulla prima riga (pressione lunga)</string>
+    <string name="vibration">Vibrazione</string>
+    <string name="vibration_sub">Un leggero tocco sotto il dito a ogni tasto</string>
+    <string name="sound">Suono</string>
+    <string name="sound_sub">Un clic a ogni tasto</string>
+    <string name="auto_caps">Maiuscole automatiche</string>
+    <string name="auto_caps_sub">Maiuscola all\'inizio della frase</string>
+    <string name="double_space">Punto con il doppio spazio</string>
+    <string name="double_space_sub">Due spazi di fila scrivono «. »</string>
+    <string name="hints">Numeri sulla prima riga</string>
+    <string name="hints_sub">Numerini sui tasti; tieni premuto per scriverli</string>
     <string name="privacy">Privacy</string>
     <string name="privacy_text">Alfaglyph non ha il permesso di usare internet: è Android stesso a impedirgli di inviare qualsiasi cosa. Quello che scrivi resta sul telefono.</string>
+    <string name="footer">Alfaglyph %1$s · software libero, GPL versione 3</string>
 </resources>
