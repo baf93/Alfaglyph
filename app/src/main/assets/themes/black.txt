@@ -1,0 +1,12 @@
+name = Black
+name.it = Nero
+background = #000000
+key = #161616
+key.text = #F1F1F1
+special = #0B0B0B
+key.pressed = #333333
+action = #F1F1F1
+action.text = #000000
+popup.selected = #F1F1F1
+popup.selected.text = #000000
+border = #262626

@@ -1,0 +1,9 @@
+name = Rose
+name.it = Rosa
+background = #F6E7EA
+key = #FFFAFB
+key.text = #4B2730
+special = #EBCFD5
+action = #C2185B
+shadow = #26000000
+key.radius = 14dp

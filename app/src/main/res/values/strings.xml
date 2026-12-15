@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Alfaglyph</string>
+    <string name="tagline">A keyboard for every alphabet. It never connects to the internet and keeps nothing of what you type.</string>
+    <string name="subtype_it_en">Italian and English</string>
+    <string name="setup">Set up</string>
+    <string name="status_off">1. Turn on Alfaglyph in the list of keyboards.</string>
+    <string name="status_enabled">2. Choose Alfaglyph as your keyboard.</string>
+    <string name="status_ready">Alfaglyph is your keyboard. Try it below.</string>
+    <string name="enable">Turn on the keyboard</string>
+    <string name="choose">Choose the keyboard</string>
+    <string name="try_here">Try typing here</string>
+    <string name="theme">Theme</string>
+    <string name="theme_auto">Automatic (light or dark like the phone)</string>
+    <string name="height">Keyboard height</string>
+    <string name="typing">Typing</string>
+    <string name="vibration">Vibrate on key press</string>
+    <string name="sound">Sound on key press</string>
+    <string name="auto_caps">Capital letter at the start of a sentence</string>
+    <string name="double_space">Double space types a full stop</string>
+    <string name="hints">Show numbers on the top row (long press)</string>
+    <string name="privacy">Privacy</string>
+    <string name="privacy_text">Alfaglyph has no internet permission: Android itself prevents it from sending anything. What you type stays on the phone.</string>
+</resources>

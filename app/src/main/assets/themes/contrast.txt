@@ -1,0 +1,14 @@
+name = High contrast
+name.it = Alto contrasto
+background = #000000
+key = #000000
+key.text = #FFFFFF
+special = #000000
+special.text = #FFEB3B
+key.pressed = #444444
+action = #FFEB3B
+action.text = #000000
+border = #FFFFFF
+popup.selected = #FFEB3B
+popup.selected.text = #000000
+text.size = 115%

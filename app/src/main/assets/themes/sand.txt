@@ -1,0 +1,9 @@
+name = Sand
+name.it = Sabbia
+background = #EDE4D3
+key = #FBF7EF
+key.text = #4A3B2A
+special = #DCCDB2
+action = #B5652B
+shadow = #26000000
+key.radius = 10dp

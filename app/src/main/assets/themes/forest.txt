@@ -1,0 +1,11 @@
+name = Forest
+name.it = Bosco
+background = #1E2A22
+key = #2C3D31
+key.text = #E3EFE5
+special = #243329
+key.pressed = #3F5A47
+action = #8BC34A
+action.text = #142017
+popup.selected = #8BC34A
+popup.selected.text = #142017

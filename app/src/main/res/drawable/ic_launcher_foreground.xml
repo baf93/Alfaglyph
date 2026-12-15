@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A key with an "A" and an alpha: every alphabet. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M36,34h36a6,6 0,0 1,6 6v28a6,6 0,0 1,-6 6h-36a6,6 0,0 1,-6 -6v-28a6,6 0,0 1,6 -6z" />
+    <path android:strokeColor="#1A73E8" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M39,66L47,42L55,66M42,58h10" />
+    <path android:strokeColor="#1A73E8" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M71,52c-2,-4 -9,-4 -10,3c-1,6 4,10 8,5c2,-3 3,-7 3,-9c0,4 1,10 3,11" />
+</vector>

@@ -1,0 +1,7 @@
+CLAUDE.local.md
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+.DS_Store

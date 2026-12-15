@@ -1,0 +1,11 @@
+name = Dark
+name.it = Scuro
+background = #202124
+key = #3C4043
+key.text = #E8EAED
+special = #2D2F32
+key.pressed = #5F6368
+action = #8AB4F8
+action.text = #202124
+popup.selected = #8AB4F8
+popup.selected.text = #202124

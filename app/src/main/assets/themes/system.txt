@@ -1,0 +1,13 @@
+# Colours from the wallpaper (Android 12 and later); fixed colours on older phones.
+name = Wallpaper colours
+name.it = Colori dello sfondo
+background = @system:neutral2_100 | #E3E7EC
+key = @system:neutral1_10 | #FBFCFE
+key.text = @system:neutral1_900 | #1A1C1E
+special = @system:accent2_200 | #C2C7CF
+special.text = @system:neutral1_900 | #1A1C1E
+key.pressed = @system:accent2_300 | #A7ACB4
+action = @system:accent1_600 | #2D628B
+action.text = @system:accent1_0 | #FFFFFF
+popup.selected = @system:accent1_600 | #2D628B
+key.radius = 10dp

@@ -1,0 +1,8 @@
+name = Light
+name.it = Chiaro
+background = #E8EAED
+key = #FFFFFF
+key.text = #202124
+special = #D2D5DA
+action = #1A73E8
+shadow = #33000000

@@ -1,0 +1,12 @@
+name = Ocean
+name.it = Oceano
+background = #0B2533
+key = #12384C
+key.text = #DFF3FA
+special = #0E2D3E
+key.pressed = #1E5873
+action = #34C3D9
+action.text = #06222E
+popup.selected = #34C3D9
+popup.selected.text = #06222E
+key.radius = 10dp
