@@ -2,6 +2,7 @@ package app.alfaglyph.settings
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -27,14 +28,13 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import app.alfaglyph.R
-import app.alfaglyph.keyboard.KeyboardView
-import app.alfaglyph.layout.Layout
 import app.alfaglyph.theme.Theme
+import app.alfaglyph.theme.ThemeImport
 
 /**
  * First run (turn the keyboard on, choose it) and the settings. Built in code,
  * without libraries: cards on a soft background, the wallpaper's accent colour
- * on Android 12+, and a live preview of the keyboard.
+ * on Android 12+, and a field to try the keyboard in.
  */
 class SettingsActivity : Activity() {
 
@@ -42,9 +42,8 @@ class SettingsActivity : Activity() {
     private lateinit var pal: Palette
     private lateinit var setupCard: LinearLayout
     private lateinit var readyRow: View
-    private lateinit var preview: KeyboardView
     private val tiles = ArrayList<Pair<String, View>>()
-    private var layout: Layout? = null
+    private lateinit var grid: LinearLayout
 
     private val dp get() = resources.displayMetrics.density
     private fun px(v: Float) = (v * dp).toInt()
@@ -145,21 +144,22 @@ class SettingsActivity : Activity() {
         }
         addView(readyRow)
 
-        // Live preview: the real keyboard view, in the chosen theme and height.
-        preview = KeyboardView(context, NoInput).apply {
-            followsInsets = false
-            setOnTouchListener { _, _ -> true }
-        }
-        val frame = FrameLayout(context).apply {
-            background = rounded(Color.TRANSPARENT, px(16f).toFloat())
-            clipToOutline = true
-            addView(preview, MATCH_PARENT, WRAP_CONTENT)
-        }
-        addView(frame, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(16f) })
-        updatePreview()
-
         addView(subTitle(R.string.theme))
-        addView(themeGrid())
+        grid = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        addView(grid)
+        fillGrid()
+        addView(label(getString(R.string.import_theme), 15f, pal.accent, bold = true).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                cornerRadius = px(20f).toFloat(); setStroke(px(1f), pal.divider)
+            }
+            setPadding(px(16f), px(12f), px(16f), px(12f))
+            setOnClickListener { pickTheme() }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(6f); bottomMargin = px(4f) })
+        addView(label(getString(R.string.import_theme_sub), 12f, pal.secondary).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, px(2f), 0, px(8f))
+        })
 
         addView(subTitle(R.string.height))
         addView(LinearLayout(context).apply {
@@ -173,7 +173,7 @@ class SettingsActivity : Activity() {
                 thumbTintList = ColorStateList.valueOf(pal.accent)
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(s: SeekBar, value: Int, fromUser: Boolean) {
-                        if (fromUser) { prefs.heightPercent = 70 + value; updatePreview() }
+                        if (fromUser) { prefs.heightPercent = 70 + value }
                     }
                     override fun onStartTrackingTouch(s: SeekBar) {}
                     override fun onStopTrackingTouch(s: SeekBar) {}
@@ -183,9 +183,10 @@ class SettingsActivity : Activity() {
         })
     }
 
-    private fun themeGrid(): View {
-        val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        val ids = listOf(Theme.AUTO) + Theme.BUILT_IN
+    private fun fillGrid() {
+        grid.removeAllViews()
+        tiles.clear()
+        val ids = listOf(Theme.AUTO) + Theme.BUILT_IN + Theme.userIds(this)
         val columns = 3
         ids.chunked(columns).forEach { chunk ->
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -194,7 +195,54 @@ class SettingsActivity : Activity() {
             grid.addView(row)
         }
         refreshTiles()
-        return grid
+    }
+
+    private fun pickTheme() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/zip", "application/x-zip-compressed", "text/plain", "application/octet-stream"))
+        }
+        @Suppress("DEPRECATION")
+        runCatching { startActivityForResult(intent, PICK_THEME) }
+    }
+
+    @Deprecated("Activity API without AndroidX")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION")
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != PICK_THEME || resultCode != RESULT_OK || uri == null) return
+        val result = runCatching { ThemeImport.import(this, uri) }
+            .getOrElse { ThemeImport.Result(null, null, listOf(it.message ?: it.javaClass.simpleName)) }
+        if (result.id != null) {
+            prefs.theme = result.id
+            fillGrid()
+        }
+        val title = if (result.id != null) getString(R.string.import_done, result.name) else getString(R.string.import_failed)
+        if (result.id == null || result.problems.isNotEmpty()) {
+            AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(
+                    (if (result.id != null) getString(R.string.import_problems) + "\n\n" else "") +
+                        result.problems.take(12).joinToString("\n") { "• $it" },
+                )
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+    }
+
+    private fun confirmDelete(id: String) {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.delete_theme, Theme.displayName(this, id)))
+            .setMessage(R.string.delete_theme_sub)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                ThemeImport.delete(this, id)
+                if (prefs.theme == id) prefs.theme = Theme.AUTO
+                fillGrid()
+                }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun themeTile(id: String): View {
@@ -219,8 +267,8 @@ class SettingsActivity : Activity() {
             setOnClickListener {
                 prefs.theme = id
                 refreshTiles()
-                updatePreview()
-            }
+                }
+            if (Theme.isUser(id)) setOnLongClickListener { confirmDelete(id); true }
         }
         tiles += id to tile
         return LinearLayout(this).apply {
@@ -242,7 +290,7 @@ class SettingsActivity : Activity() {
 
     private fun typingCard() = card().apply {
         addView(sectionTitle(R.string.typing))
-        addView(toggle(R.string.vibration, R.string.vibration_sub, prefs.vibration) { prefs.vibration = it; updatePreview() })
+        addView(toggle(R.string.vibration, R.string.vibration_sub, prefs.vibration) { prefs.vibration = it })
         addView(divider())
         addView(toggle(R.string.sound, R.string.sound_sub, prefs.sound) { prefs.sound = it })
         addView(divider())
@@ -250,7 +298,7 @@ class SettingsActivity : Activity() {
         addView(divider())
         addView(toggle(R.string.double_space, R.string.double_space_sub, prefs.doubleSpacePeriod) { prefs.doubleSpacePeriod = it })
         addView(divider())
-        addView(toggle(R.string.hints, R.string.hints_sub, prefs.hints) { prefs.hints = it; updatePreview() })
+        addView(toggle(R.string.hints, R.string.hints_sub, prefs.hints) { prefs.hints = it })
     }
 
     private fun privacyCard() = card().apply {
@@ -276,14 +324,6 @@ class SettingsActivity : Activity() {
         (setupCard.getChildAt(2) as? StepRow)?.set(done = chosen, active = enabled && !chosen)
     }
 
-    private fun updatePreview() {
-        val l = layout ?: Layout.load(assets, "qwerty").also { layout = it }
-        preview.configure(
-            l, Theme.load(this, prefs.theme),
-            KeyboardView.Options(heightPercent = prefs.heightPercent, vibration = false, sound = false, hints = prefs.hints),
-        )
-        preview.requestLayout()
-    }
 
     // ------------------------------------------------------------ widgets
 
@@ -418,15 +458,8 @@ class SettingsActivity : Activity() {
     private fun versionName(): String =
         runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull().orEmpty()
 
-    /** The preview types nowhere. */
-    private object NoInput : KeyboardView.Listener {
-        override fun onText(text: String) {}
-        override fun onSpace() {}
-        override fun onDelete() {}
-        override fun onEnter() {}
-        override fun onCursor(steps: Int) {}
-        override fun onNextKeyboard() {}
-        override fun onKeyboardPicker() {}
-        override fun onSettings() {}
+    private companion object {
+        const val PICK_THEME = 1
     }
+
 }

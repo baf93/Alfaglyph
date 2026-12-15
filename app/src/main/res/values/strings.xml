@@ -30,4 +30,12 @@
     <string name="privacy">Privacy</string>
     <string name="privacy_text">Alfaglyph has no internet permission: Android itself prevents it from sending anything. What you type stays on your phone.</string>
     <string name="footer">Alfaglyph %1$s · free software, GPL version 3</string>
+    <string name="import_theme">Import a theme</string>
+    <string name="import_theme_sub">A theme file, or a .zip with the theme and its pictures. Long press an imported theme to remove it.</string>
+    <string name="import_done">Theme “%1$s” added</string>
+    <string name="import_failed">This theme could not be added</string>
+    <string name="import_problems">Some lines were ignored:</string>
+    <string name="delete_theme">Remove “%1$s”?</string>
+    <string name="delete_theme_sub">The theme and its pictures are deleted from this phone.</string>
+    <string name="delete">Remove</string>
 </resources>

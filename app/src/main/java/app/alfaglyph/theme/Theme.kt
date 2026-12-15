@@ -4,12 +4,20 @@ import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Build
+import java.io.File
 import java.util.Locale
 
 /**
  * A keyboard theme, read from a plain "key = value" text file (format in
- * assets/themes/README.md). Missing or wrong values fall back to the
- * defaults below and are listed in [problems]: a theme never breaks the keyboard.
+ * assets/themes/README.md), optionally with pictures next to it. Missing or
+ * wrong values fall back to the defaults below and are listed in [problems]:
+ * a theme never breaks the keyboard.
+ *
+ * Where themes live:
+ * - built in, colours only: assets/themes/<id>.txt
+ * - built in, with pictures: assets/themes/<id>/theme.txt and the pictures
+ * - imported by the user: <device protected files>/themes/<name>/theme.txt and the pictures,
+ *   with the id "user.<name>"
  */
 class Theme(
     val id: String,
@@ -36,21 +44,60 @@ class Theme(
     val radiusDp: Float,
     val gapDp: Float,
     val textScale: Float,
+    val images: ThemeImages,
     val problems: List<String>,
 ) {
     companion object {
         const val AUTO = "auto"
+        const val USER_PREFIX = "user."
+        const val THEME_FILE = "theme.txt"
 
         /** Built-in themes, in the order shown in the settings. */
-        val BUILT_IN = listOf("light", "dark", "black", "system", "contrast", "sand", "ocean", "forest", "rose")
+        val BUILT_IN = listOf(
+            "light", "dark", "black", "system", "contrast", "sand", "ocean", "forest", "rose", "typewriter",
+        )
 
         fun load(context: Context, id: String): Theme {
             val realId = if (id == AUTO) autoId(context) else id
-            val text = runCatching {
-                context.assets.open("themes/$realId.txt").bufferedReader().readText()
-            }.getOrNull() ?: return parse(context, "light", readAsset(context, "light"))
-            return parse(context, realId, text)
+            val files = files(context, realId)
+            val text = files?.invoke(THEME_FILE)?.toString(Charsets.UTF_8)
+                ?: return parse(context, "light", files(context, "light")!!)
+            return parse(context, realId, files, text)
         }
+
+        /** Themes the user imported, oldest first. */
+        fun userIds(context: Context): List<String> =
+            userDir(context).listFiles { f -> File(f, THEME_FILE).isFile }.orEmpty()
+                .sortedBy { it.lastModified() }
+                .map { USER_PREFIX + it.name }
+
+        /** Where imported themes are kept: readable before the first unlock, like the keyboard. */
+        fun userDir(context: Context): File =
+            File(context.createDeviceProtectedStorageContext().filesDir, "themes")
+
+        fun isUser(id: String) = id.startsWith(USER_PREFIX)
+
+        /**
+         * A theme's files by name, or null when there is no such theme. Names are plain file
+         * names: anything with a path in it is refused, so a theme cannot read outside its folder.
+         */
+        fun files(context: Context, id: String): ((String) -> ByteArray?)? {
+            if (isUser(id)) {
+                val dir = File(userDir(context), id.removePrefix(USER_PREFIX))
+                if (!File(dir, THEME_FILE).isFile) return null
+                return { name -> if (safeName(name)) File(dir, name).takeIf { it.isFile }?.readBytes() else null }
+            }
+            val assets = context.assets
+            if (!safeName(id)) return null
+            if (!assets.list("themes/$id").isNullOrEmpty()) {
+                return { name -> if (safeName(name)) runCatching { assets.open("themes/$id/$name").use { it.readBytes() } }.getOrNull() else null }
+            }
+            if (runCatching { assets.open("themes/$id.txt").close() }.isFailure) return null
+            return { name -> if (name == THEME_FILE) assets.open("themes/$id.txt").use { it.readBytes() } else null }
+        }
+
+        fun safeName(name: String) =
+            name.isNotEmpty() && name.length <= 100 && '/' !in name && '\\' !in name && name != "." && name != ".."
 
         fun autoId(context: Context): String {
             val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
@@ -59,14 +106,16 @@ class Theme(
 
         /** The theme's name in the user's language, without parsing the whole file. */
         fun displayName(context: Context, id: String): String {
-            val values = readValues(readAsset(context, id))
-            return localized(values, "name") ?: id
+            val text = files(context, id)?.invoke(THEME_FILE)?.toString(Charsets.UTF_8) ?: return id
+            return localized(readValues(text), "name") ?: id
         }
 
-        private fun readAsset(context: Context, id: String) =
-            context.assets.open("themes/$id.txt").bufferedReader().readText()
-
-        fun parse(context: Context, id: String, text: String): Theme {
+        fun parse(
+            context: Context,
+            id: String,
+            files: (String) -> ByteArray?,
+            text: String = files(THEME_FILE)?.toString(Charsets.UTF_8).orEmpty(),
+        ): Theme {
             val values = readValues(text)
             val problems = ArrayList<String>()
             val known = HashSet<String>()
@@ -116,26 +165,29 @@ class Theme(
                 radiusDp = number("key.radius", 6f, 0f..40f),
                 gapDp = number("key.gap", 3f, 0f..12f),
                 textScale = number("text.size", 100f, 50f..200f) / 100f,
+                images = ThemeImages.read(values, files, known, problems),
                 problems = problems,
             )
             values.keys.filter { it !in known }.forEach { problems += "unknown setting \"$it\"" }
             return theme
         }
 
-        private fun readValues(text: String): Map<String, String> {
+        internal fun readValues(text: String): Map<String, String> {
             val values = LinkedHashMap<String, String>()
             text.lineSequence().forEach { raw ->
                 // Colours start with '#', so a comment is a '#' at the start of a line or after a space.
                 val trimmed = raw.trim()
                 if (trimmed.isEmpty() || trimmed.startsWith("#")) return@forEach
                 val clean = trimmed.replace(Regex("\\s+#(\\s.*)?$"), "").trim()
-                val eq = clean.indexOf('=')
+                // "key[=] = equals.png": the name may hold an '=' between brackets.
+                val from = if (clean.startsWith("key[")) clean.indexOf(']').coerceAtLeast(0) else 0
+                val eq = clean.indexOf('=', from)
                 if (eq > 0) values[clean.substring(0, eq).trim()] = clean.substring(eq + 1).trim()
             }
             return values
         }
 
-        private fun localized(values: Map<String, String>, key: String): String? {
+        internal fun localized(values: Map<String, String>, key: String): String? {
             val lang = Locale.getDefault().language
             return values["$key.$lang"] ?: values[key]
         }

@@ -20,6 +20,7 @@ import app.alfaglyph.layout.KeyType
 import app.alfaglyph.layout.Layout
 import app.alfaglyph.layout.Page
 import app.alfaglyph.theme.Theme
+import app.alfaglyph.theme.ThemeImages
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.max
@@ -71,14 +72,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private var layout: Layout? = null
     private var pageName = Layout.LETTERS
     private var page: Page? = null
-    private var theme: Theme = Theme.parse(context, "default", "")
+    private var theme: Theme = Theme.parse(context, "default", { null }, "")
     private var options = Options()
     private var locale: Locale = Locale.getDefault()
     private var spaceLabel = ""
     var enter = Enter.NEWLINE
         set(v) { field = v; invalidate() }
-    /** False for the preview in the settings, which is not above the navigation bar. */
-    var followsInsets = true
     var showGlobe = false
         set(v) { if (field != v) { field = v; relayout() } }
 
@@ -142,8 +141,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             } else {
                 @Suppress("DEPRECATION") insets.systemWindowInsetBottom
             }
-            val used = if (followsInsets) bottom else 0
-            if (used != navInset) { navInset = used; requestLayout() }
+            if (bottom != navInset) { navInset = bottom; requestLayout() }
             insets
         }
     }
@@ -155,13 +153,18 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         locale = layout.languages.firstOrNull()?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()
         spaceLabel = layout.languages.joinToString(" · ") { it.uppercase(Locale.ROOT) }
         setPage(pageName)
+        // The height may have changed in the settings: measure again, not only redraw.
+        requestLayout()
     }
 
     fun setPage(name: String) {
         val l = layout ?: return
         pageName = if (name in l.pages) name else Layout.LETTERS
+        val rowsBefore = page?.rows?.size
         page = l.page(pageName)
         cancelTouches()
+        // A page with another number of rows needs another height.
+        if (page?.rows?.size != rowsBefore) requestLayout()
         relayout()
     }
 
@@ -239,6 +242,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     override fun onDraw(canvas: Canvas) {
         val t = theme
         canvas.drawColor(t.background)
+        t.images.background?.let {
+            ThemeImages.drawBackground(canvas, it, t.images.backgroundMode, width.toFloat(), height.toFloat(), dp)
+        }
         paint.style = Paint.Style.FILL
         if (t.strip != t.background) { paint.color = t.strip; canvas.drawRect(0f, 0f, width.toFloat(), stripHeight, paint) }
         Icons.settings(canvas, paint, settingsRect.centerX(), settingsRect.centerY(), stripHeight * 0.55f, t.stripText)
@@ -265,16 +271,36 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             KeyType.ENTER -> t.action to t.actionText
             else -> t.special to t.specialText
         }
-        if (t.shadow != 0) {
-            paint.style = Paint.Style.FILL; paint.color = t.shadow
-            canvas.drawRoundRect(tmp.left, tmp.top + dp, tmp.right, tmp.bottom + dp, radius, radius, paint)
+        // A picture for this very key replaces the whole key, label included.
+        val single = singleImage(key)
+        if (single != null) {
+            ThemeImages.drawFit(canvas, single, tmp, if (pressed) ThemeImages.pressedTint(ink) else 0)
+            return
         }
-        paint.style = Paint.Style.FILL
-        paint.color = if (pressed) (if (key.type == KeyType.ENTER) blend(t.action, t.actionText, 0.25f) else t.keyPressed) else fill
-        canvas.drawRoundRect(tmp, radius, radius, paint)
-        if (t.border != 0) {
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = dp; paint.color = t.border
+        val img = t.images
+        val (normal, down) = when (key.type) {
+            KeyType.CHAR, KeyType.SPACE -> img.key to img.keyPressed
+            KeyType.ENTER -> (img.action ?: img.special) to (img.actionPressed ?: img.specialPressed)
+            else -> (img.special ?: img.key) to (img.specialPressed ?: img.keyPressed)
+        }
+        if (normal != null) {
+            when {
+                pressed && down != null -> ThemeImages.drawSlice(canvas, down, tmp, dp)
+                pressed -> ThemeImages.drawSlice(canvas, normal, tmp, dp, ThemeImages.pressedTint(ink))
+                else -> ThemeImages.drawSlice(canvas, normal, tmp, dp)
+            }
+        } else {
+            if (t.shadow != 0) {
+                paint.style = Paint.Style.FILL; paint.color = t.shadow
+                canvas.drawRoundRect(tmp.left, tmp.top + dp, tmp.right, tmp.bottom + dp, radius, radius, paint)
+            }
+            paint.style = Paint.Style.FILL
+            paint.color = if (pressed) (if (key.type == KeyType.ENTER) blend(t.action, t.actionText, 0.25f) else t.keyPressed) else fill
             canvas.drawRoundRect(tmp, radius, radius, paint)
+            if (t.border != 0) {
+                paint.style = Paint.Style.STROKE; paint.strokeWidth = dp; paint.color = t.border
+                canvas.drawRoundRect(tmp, radius, radius, paint)
+            }
         }
         val cx = tmp.centerX(); val cy = tmp.centerY()
         val icon = min(tmp.height(), tmp.width()) * 0.42f
@@ -310,6 +336,22 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 textPaint.textSize = rowHeight * 0.27f * t.textScale
                 canvas.drawText(label, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
             }
+        }
+    }
+
+    private fun singleImage(key: Key): android.graphics.Bitmap? {
+        val single = theme.images.single
+        if (single.isEmpty()) return null
+        return when (key.type) {
+            KeyType.CHAR -> single[label(key.text)] ?: single[key.text]
+            KeyType.SHIFT -> single["shift"]
+            KeyType.DELETE -> single["delete"]
+            KeyType.ENTER -> single["enter"]
+            KeyType.SPACE -> single["space"]
+            KeyType.GLOBE -> single["globe"]
+            KeyType.SYMBOLS -> single["symbols"]
+            KeyType.SYMBOLS2 -> single["symbols2"]
+            KeyType.LETTERS -> single["letters"]
         }
     }
 

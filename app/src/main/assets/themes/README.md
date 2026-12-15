@@ -1,6 +1,6 @@
 # Theme files
 
-A theme is a plain text file, one setting per line. Anything not set takes a sensible default,
+A theme is a plain text file, one setting per line, optionally with pictures next to it. Anything not set takes a sensible default,
 and a wrong line is ignored (the settings show which one).
 
 ```
@@ -36,3 +36,34 @@ such as `@system:accent1_600`, with a fallback for older phones: `@system:accent
 | `key.radius` | corner radius, in dp (0–40) | 6 |
 | `key.gap` | space between keys, in dp (0–12) | 3 |
 | `text.size` | size of the labels, in % (50–200) | 100 |
+
+## Pictures
+
+A theme can use pictures (PNG, JPEG or WebP, at most 2 MB each). Put the theme file, named
+`theme.txt`, and the pictures together in a `.zip`, and import it from the settings
+("Import a theme"). Built-in themes with pictures are folders here, like [typewriter](typewriter/).
+Pictures are drawn as made for a 3× screen: 3 pixels of picture are 1 dp.
+
+```
+background.image = wood.jpg       # behind the whole keyboard
+background.image.mode = cover     # cover (fill, cropping), stretch, or tile (repeat)
+
+key.image = key.png               # every letter key and the space bar
+key.image.edge = 24               # the outer 24 pixels keep their shape when stretched
+key.pressed.image = key-down.png  # optional: a touched key; without it the key is darkened
+special.image = special.png       # shift, delete, symbols, globe (default: key.image)
+special.pressed.image = ...
+action.image = enter.png          # the enter key (default: special.image)
+action.pressed.image = ...
+
+key[a] = a.png                    # one key: the picture replaces the whole key, label included
+key[space] = spacebar.png         # roles: shift, delete, enter, space, globe, symbols, symbols2, letters
+```
+
+`*.edge` works like a picture frame: the corners stay as they are, the sides and the middle
+stretch to the size of the key, so a round corner stays round on keys of any width. With no
+edge the whole picture is stretched. A picture for a single key (`key[...]`) is shown whole,
+keeping its proportions, centred on the key; with shift on, `key[A]` is used if there is one.
+
+Colours still matter with pictures: `key.text` and the others colour the labels drawn on top,
+and every colour is the fallback when a picture is missing.

@@ -1,0 +1,37 @@
+# Typewriter: a theme with pictures. The pictures are drawn by
+# tools/themes/typewriter.py; this file says where they go.
+name = Typewriter
+name.it = Macchina da scrivere
+
+background = #2C221C
+background.image = background.png
+background.image.mode = tile
+strip = #00000000
+strip.text = #E6DCC8
+
+key = #EEE6D4
+key.text = #2B2118
+key.image = key.png
+key.image.edge = 60
+key.pressed.image = key-pressed.png
+key.pressed.image.edge = 60
+
+special = #3C3834
+special.text = #EEE6D4
+special.image = special.png
+special.image.edge = 60
+
+action = #B02A24
+action.text = #FFFFFF
+action.image = action.png
+action.image.edge = 60
+
+key[space] = space.png
+
+key.hint = #8A7A66
+preview = #EEE6D4
+preview.text = #2B2118
+popup = #EEE6D4
+popup.text = #2B2118
+popup.selected = #B02A24
+key.gap = 1dp
