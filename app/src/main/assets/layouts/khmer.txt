@@ -1,0 +1,66 @@
+# Khmer: the NiDA standard layout (as in xkeyboard-config), Khmer digits on the top
+# row; Shift gives the second consonant series and more vowels. ្ joins the next
+# consonant below (coeng). No capitals, and no spaces between words.
+name = ខ្មែរ (NiDA)
+languages = km
+direction = ltr
+case = none
+base = common
+
+[letters]
+១ ២ ៣ ៤ ៥ ៦ ៧ ៨ ៩ ០ ឥ ឲ
+ឆ ឹ េ រ ត យ ុ ិ ោ ផ ៀ ឪ
+ា ស ដ ថ ង ហ ្ ក ល ើ ់
+!shift ឋ ខ ច វ ប ន ម ៼ ។ ៊ !delete
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[shift]
+១ = \!
+២ = ៗ
+៣ = "
+៤ = ៛
+៥ = %
+៦ = ៍
+៧ = ័
+៨ = ៏
+៩ = (
+០ = )
+ឥ = ៌
+ឲ = =
+ឆ = ឈ
+ឹ = ឺ
+េ = ែ
+រ = ឬ
+ត = ទ
+យ = ួ
+ុ = ូ
+ិ = ី
+ោ = ៅ
+ផ = ភ
+ៀ = ឿ
+ឪ = ឧ
+ា = ៿
+ស = ៃ
+ដ = ឌ
+ថ = ធ
+ង = អ
+ហ = ះ
+្ = ញ
+ក = គ
+ល = ឡ
+ើ = ៾
+់ = ៉
+ឋ = ឍ
+ខ = ឃ
+ច = ជ
+វ = ៽
+ប = ព
+ន = ណ
+ម = ំ
+៼ = ៻
+។ = ៕
+៊ = ?
+
+[long]
+. = … , ? \! ' " : ; - @ / ( ) ៛
+, = ; :

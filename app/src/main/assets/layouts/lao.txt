@@ -1,0 +1,56 @@
+# Lao: the common Lao keyboard (as in xkeyboard-config), vowel and tone marks after
+# the letter they belong to; Shift gives Lao digits and rarer letters. No capitals, and
+# no spaces between words.
+name = ລາວ
+languages = lo
+direction = ltr
+case = none
+base = common
+
+[letters]
+ຢ ຟ ໂ ຖ ຸ ູ ຄ ຕ ຈ ຂ ຊ ໍ
+ົ ໄ ຳ ພ ະ ິ ີ ຣ ນ ຍ ບ ລ
+ັ ຫ ກ ດ ເ ້ ່ າ ສ ວ ງ
+!shift ຜ ປ ແ ອ ຶ ື ທ ມ ໃ ຝ !delete
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[shift]
+ຢ = ໑
+ຟ = ໒
+ໂ = ໓
+ຖ = ໔
+ຸ = ໌
+ູ = ຼ
+ຄ = ໕
+ຕ = ໖
+ຈ = ໗
+ຂ = ໘
+ຊ = ໙
+ໄ = ໐
+ພ = _
+ະ = +
+ຣ = ຮ
+ຍ = ຽ
+ບ = -
+ລ = }
+ຫ = ;
+ກ = .
+ດ = ,
+ເ = :
+້ = ໊
+່ = ໋
+າ = \!
+ສ = ?
+ວ = %
+ງ = =
+ຜ = ₭
+ປ = (
+ແ = ຯ
+ທ = ໆ
+ມ = `
+ໃ = $
+ຝ = )
+
+[long]
+. = … , ? \! ' " : ; - @ / ( ) ₭
+, = ; :

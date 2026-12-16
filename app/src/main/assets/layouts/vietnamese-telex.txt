@@ -1,0 +1,8 @@
+# Vietnamese Telex: plain QWERTY, the letters become Vietnamese while typing
+# (aa → â, aw → ă, dd → đ, uow → ươ; s f r x j tones, z none): see TelexComposer.kt.
+# The same keys as the long-press layout, which stays for those who prefer it.
+name = Telex (Tiếng Việt)
+languages = vi
+direction = ltr
+base = vietnamese
+composer = telex

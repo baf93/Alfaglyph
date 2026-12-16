@@ -8,9 +8,7 @@ package app.alfaglyph.ime
  *
  * Unicode: syllable = 0xAC00 + (initial * 21 + vowel) * 28 + final.
  */
-class HangulComposer {
-
-    class Result(val commit: String, val composing: String)
+class HangulComposer : Composer {
 
     private var cho = -1   // initial consonant, index in CHO
     private var jung = -1  // vowel, index in JUNG
@@ -19,27 +17,27 @@ class HangulComposer {
     /** The letters of the syllable being built, to undo them one by one. */
     private val strokes = ArrayList<Char>()
 
-    val isComposing get() = strokes.isNotEmpty()
+    override val isComposing get() = strokes.isNotEmpty()
 
-    fun reset() { cho = -1; jung = -1; jong = 0; strokes.clear() }
+    override fun reset() { cho = -1; jung = -1; jong = 0; strokes.clear() }
 
     /** True for the letters this composer handles. */
-    fun accepts(c: Char) = c != ' ' && (c in CHO_C || c in JUNG_C || c in JONG_C)
+    override fun accepts(c: Char) = c != ' ' && (c in CHO_C || c in JUNG_C || c in JONG_C)
 
-    fun input(c: Char): Result {
+    override fun input(c: Char): Composer.Result {
         val done = apply(c)
         strokes += c
-        return Result(done, current())
+        return Composer.Result(done, current())
     }
 
     /** Takes back the last letter; false when there was nothing to take back. */
-    fun delete(): Result? {
+    override fun delete(): Composer.Result? {
         if (strokes.isEmpty()) return null
         strokes.removeAt(strokes.size - 1)
         val again = ArrayList(strokes)
         cho = -1; jung = -1; jong = 0; strokes.clear()
         for (s in again) { apply(s); strokes += s }
-        return Result("", current())
+        return Composer.Result("", current())
     }
 
     /** Ends the syllable: returns it as finished text. */

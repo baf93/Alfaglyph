@@ -67,7 +67,8 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     private val taps = ArrayList<Decoder.Tap?>()
 
     /** Joins letters into syllables for layouts that ask for it (Korean); null otherwise. */
-    private var composer: HangulComposer? = null
+    private var composer: Composer? = null
+    private var composerName: String? = null
 
     /** The last thing typed was a suggestion with its space: punctuation goes before that space. */
     private var pickedSpace = false
@@ -174,8 +175,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val v = view ?: return
         val layoutId = prefs.layout
         val l = layout?.takeIf { it.id == layoutId } ?: Layout.load(assets, layoutId).also { layout = it }
-        val wanted = l.composer == "hangul"
-        if (wanted != (composer != null)) { finishComposing(); composer = if (wanted) HangulComposer() else null }
+        if (l.composer != composerName) { finishComposing(); composer = Composer.of(l.composer); composerName = l.composer }
         val themeId = prefs.theme.let { if (it == Theme.AUTO) Theme.autoId(this) else it }
         val accent = prefs.accent
         val t = theme?.takeIf { it.id == themeId && themeAccent == accent }

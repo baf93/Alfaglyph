@@ -1,0 +1,29 @@
+# Estonian: QWERTY with ü õ and ö ä at the ends of the rows, as on the Estonian
+# keyboard; š ž on long press.
+name = QWERTY (Eesti)
+languages = et
+direction = ltr
+base = common
+
+[letters]
+q w e r t y u i o p ü õ
+a s d f g h j k l ö ä
+!shift*1.5 z x c v b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+q = 1
+w = 2
+e = 3
+r = 4
+t = 5
+y = 6
+u = 7 ü
+i = 8
+o = 9 ö õ
+p = 0
+a = ä
+s = š
+z = ž
+. = … , ? \! ' " : ; - @ / ( )
+, = ; :

@@ -1,3 +1,6 @@
+import java.net.URI
+import java.security.MessageDigest
+
 plugins {
     id("com.android.application")
 }
@@ -24,3 +27,35 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
+
+// The dictionaries (assets/dict) are too big for git: they are assets of a GitHub release,
+// listed with their SHA-256 in dictionaries.txt. This downloads those missing or different
+// before a build; the app itself never goes online (no INTERNET permission).
+val fetchDictionaries by tasks.registering {
+    val list = file("dictionaries.txt")
+    val dir = file("src/main/assets/dict")
+    inputs.file(list)
+    outputs.dir(dir)
+    doLast {
+        fun sha256(f: File): String {
+            val md = MessageDigest.getInstance("SHA-256")
+            f.inputStream().use { i -> val b = ByteArray(1 shl 16); while (true) { val n = i.read(b); if (n < 0) break; md.update(b, 0, n) } }
+            return md.digest().joinToString("") { "%02x".format(it) }
+        }
+        val lines = list.readLines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+        val base = lines.first { it.startsWith("url ") }.removePrefix("url ").trim()
+        dir.mkdirs()
+        for (line in lines.filter { !it.startsWith("url ") }) {
+            val (name, sum) = line.split(Regex("\\s+"))
+            val f = File(dir, name)
+            if (f.isFile && sha256(f) == sum) continue
+            logger.lifecycle("Downloading dictionary $name")
+            val part = File(dir, "$name.part")
+            URI("$base/$name").toURL().openStream().use { i -> part.outputStream().use { i.copyTo(it) } }
+            check(sha256(part) == sum) { "$name: the download does not match dictionaries.txt" }
+            f.delete()
+            check(part.renameTo(f)) { "$name: cannot write it" }
+        }
+    }
+}
+tasks.named("preBuild") { dependsOn(fetchDictionaries) }

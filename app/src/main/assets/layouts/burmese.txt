@@ -1,0 +1,66 @@
+# Burmese: the Myanmar Unicode standard layout (as in xkeyboard-config), Burmese digits
+# on the top row; ေ and ြ are typed after the consonant they go before (Unicode order).
+# No capitals, and no spaces between words.
+name = မြန်မာ
+languages = my
+direction = ltr
+case = none
+base = common
+
+[letters]
+၁ ၂ ၃ ၄ ၅ ၆ ၇ ၈ ၉ ၀ - =
+ဆ တ န မ အ ပ က င သ စ ဟ ဩ
+ေ ျ ိ ် ါ ့ ြ ု ူ း '
+!shift ဖ ထ ခ လ ဘ ည ာ , . / !delete
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[shift]
+၁ = ဍ
+၂ = ၒ
+၃ = ဋ
+၄ = $
+၅ = %
+၆ = ^
+၇ = ရ
+၈ = *
+၉ = (
+၀ = )
+- = _
+= = +
+ဆ = ဈ
+တ = ဝ
+န = ဣ
+မ = ၎
+အ = ဤ
+ပ = ၌
+က = ဥ
+င = ၍
+သ = ဿ
+စ = ဏ
+ဟ = ဧ
+ဩ = ဪ
+ေ = ဗ
+ျ = ှ
+ိ = ီ
+် = ္
+ါ = ွ
+့ = ံ
+ြ = ဲ
+ု = ဒ
+ူ = ဓ
+း = ဂ
+' = "
+ဖ = ဇ
+ထ = ဌ
+ခ = ဃ
+လ = ဠ
+ဘ = ယ
+ည = ဉ
+ာ = ဦ
+, = ၊
+. = ။
+/ = ?
+
+[long]
+. = … , ? \! ' " : ; - @ / ( ) 
+, = ; :

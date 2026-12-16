@@ -1,0 +1,27 @@
+# Hungarian: QWERTZ with ő ú, é á ű at the ends of the rows and í before y,
+# as on the Hungarian keyboard; ö ü ó on long press.
+name = QWERTZ (Magyar)
+languages = hu
+direction = ltr
+base = common
+
+[letters]
+q w e r t z u i o p ő ú
+a s d f g h j k l é á ű
+!shift í y x c v b n m !delete
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+q = 1
+w = 2
+e = 3 é
+r = 4
+t = 5
+z = 6
+u = 7 ü ú ű
+i = 8 í
+o = 9 ö ó ő
+p = 0
+a = á
+. = … , ? \! ' " : ; - @ / ( )
+, = ; :

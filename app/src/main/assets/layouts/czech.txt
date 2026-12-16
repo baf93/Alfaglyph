@@ -1,0 +1,39 @@
+# Czech: QWERTZ with the row of accented letters of the Czech keyboard on top
+# (digits on long press, as Shift gives them on a computer), ú and ů at the ends.
+name = QWERTZ (Čeština)
+languages = cs
+direction = ltr
+base = common
+
+[letters]
+ě š č ř ž ý á í é
+q w e r t z u i o p ú
+a s d f g h j k l ů
+!shift*1.5 y x c v b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+ě = 2
+š = 3
+č = 4
+ř = 5
+ž = 6
+ý = 7
+á = 8
+í = 9
+é = 0
+e = é ě
+r = ř
+t = ť
+z = ž
+u = ú ů
+i = í
+o = ó
+a = á
+s = š
+d = ď
+y = ý
+c = č
+n = ň
+. = … , ? \! ' " : ; - @ / ( )
+, = ; :

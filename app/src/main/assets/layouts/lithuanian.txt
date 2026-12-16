@@ -1,0 +1,33 @@
+# Lithuanian: QWERTY with the Lithuanian letters in a row of their own on top, where
+# the digits are on the Lithuanian keyboard (digits on long press).
+name = QWERTY (Lietuvių)
+languages = lt
+direction = ltr
+base = common
+
+[letters]
+ą č ę ė į š ų ū ž
+q w e r t y u i o p
+a s d f g h j k l
+!shift*1.5 z x c v b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+ą = 1
+č = 2
+ę = 3
+ė = 4
+į = 5
+š = 6
+ų = 7
+ū = 8
+ž = 9
+e = ę ė
+u = ų ū
+i = į
+a = ą
+s = š
+z = ž
+c = č
+. = … , ? \! ' " : ; - @ / ( )
+, = ; :

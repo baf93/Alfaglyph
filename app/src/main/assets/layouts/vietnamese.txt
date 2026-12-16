@@ -1,6 +1,7 @@
 # Vietnamese: QWERTY, every vowel with its tones on long press, đ on d.
 name = QWERTY (Tiếng Việt)
 languages = vi
+suggested = no
 direction = ltr
 base = common
 

@@ -1,0 +1,11 @@
+# The dictionaries in app/src/main/assets/dict are too big for git: they are assets of
+# a GitHub release. The build downloads the ones missing or different (fetchDictionaries
+# in build.gradle.kts) and checks them against these SHA-256 sums.
+# Made by tools/dict/release.sh.
+url https://github.com/baf93/Alfaglyph/releases/download/dict-2026-12-16
+en.dict 6ba7e55296e55e2b7d6f076a6d135975cc776967e605bfe91969b701082f3d8c
+es.dict 5ce8b83b4d2d77b4e1d6c6b15bf85f9be9db9670aba846e3cd62ab0b532bdca5
+it.dict a9658a044d77b4ecfe04008f89a822f6ba0219875c7f9c1dc1f31a6204796893
+en.next 0743d725516af2e69cdd17938205808e6cb922945c3344d0bf1a10ab6a26288f
+es.next b9ffccdbbd2e02d160b1f298f416a564f088bbcedf3cb7be6b8cdddf4cd4f169
+it.next 65561261b74d22776fe06a97d9114c1042992bdd73d30a3fe2aa0d79a19ac46e

@@ -28,8 +28,10 @@ Keys:
 
 Keys and languages are two different things. A file with `languages` shows up in the settings under Keyboards; a file without it (like `common`) only lends pages to others. With more than one keyboard on, a long press on the space bar picks one. The languages the user writes in are chosen apart (settings, Languages): any language works on any keyboard. `languages` only says which keyboards suit which languages (to pick sensible ones at first) and gives the case rules when the keys belong to a language, like the Turkish i/İ.
 
-`[shift]` says what a key types with Shift when that is not simply the capital letter (Korean `ㅂ = ㅃ`, InScript `क = ख`). `composer = hangul` joins Korean letters into syllables while typing.
+`[shift]` says what a key types with Shift when that is not simply the capital letter (Korean `ㅂ = ㅃ`, InScript `क = ख`). `composer = hangul` joins Korean letters into syllables while typing; `composer = telex` turns plain letters into Vietnamese ones (aa → â, dd → đ, s f r x j for the tones; see `TelexComposer.kt`).
 
 `[slide]` gives keys that type by sliding: `e = c d u m p h g b` lists what sliding from `e` up-left, up, up-right, left, right, down-left, down and down-right types, `-` for nothing (`\-` for a hyphen). A tap still types the key itself. On a letters page with slides there is no swipe typing. `heights = 1.3 1.3 1.3 1` sets the rows of the letters page taller or shorter (in normal rows); the other pages stretch to the same height. `suggested = no` keeps a layout from being picked by itself for its languages: the user chooses it (see `grid.txt`).
 
 Pages: `letters` (required), `symbols`, `symbols2`, `numbers` (number fields), `phone` (phone fields). A page missing in a layout is taken from its `base`.
+
+The Lao, Khmer and Burmese layouts come from xkeyboard-config (MIT licence), converted with `tools/layouts/xkb.py`.
