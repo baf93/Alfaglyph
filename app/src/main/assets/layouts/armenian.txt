@@ -1,0 +1,29 @@
+# Armenian (Eastern), phonetic: letters sit where the Latin letter with the same sound is.
+# The rest on long press. To be checked with Armenian speakers.
+name = ՔՈԵՌՏԸ
+languages = hy
+direction = ltr
+base = common
+
+[letters]
+ք ո ե ռ տ ը ւ ի օ պ խ ծ
+ա ս դ ֆ գ հ յ կ լ թ փ
+!shift զ ղ ց վ բ ն մ շ ճ !delete
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+ք = 1
+ո = 2
+ե = 3 է և
+ռ = 4 ր
+տ = 5
+ը = 6
+ւ = 7
+ի = 8
+օ = 9
+պ = 0
+ծ = ձ
+ց = չ ջ
+զ = ժ
+. = ։ … , ՞ ՜ ՛ ' " « » : ; - @ / ( )
+, = ՝ ;

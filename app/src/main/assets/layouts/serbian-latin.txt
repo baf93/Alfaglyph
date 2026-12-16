@@ -1,0 +1,26 @@
+# Serbian, Croatian, Bosnian, Slovenian: QWERTZ with š đ č ć ž.
+name = QWERTZ (š đ č ć ž)
+languages = sr-Latn hr bs sl
+direction = ltr
+base = common
+
+[letters]
+q w e r t z u i o p š
+a s d f g h j k l č ć
+!shift y x c v b n m đ ž !delete
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+q = 1
+w = 2
+e = 3
+r = 4
+t = 5
+z = 6
+u = 7
+i = 8
+o = 9
+p = 0
+d = đ dž
+. = … , ? \! ' " „ “ : ; - @ / ( )
+, = ; :

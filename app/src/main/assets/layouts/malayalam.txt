@@ -1,0 +1,64 @@
+# Malayalam: InScript, made by tools/layouts/inscript.py from hindi.txt. Do not edit by hand.
+name = മലയാളം ഇൻസ്ക്രിപ്റ്റ്
+languages = ml
+direction = ltr
+case = none
+base = common
+
+[letters]
+ൌ ൈ ാ ീ ൂ ബ ഹ ഗ ദ ജ ഡ
+ോ േ ് ി ു പ ര ക ത ച ട
+!shift*1.5 ം മ ന വ ല സ യ !delete*1.5
+!symbols*1.5 !emoji , । !space*4 !enter*1.5
+
+[shift]
+ൌ = ഔ
+ൈ = ഐ
+ാ = ആ
+ീ = ഈ
+ൂ = ഊ
+ബ = ഭ
+ഹ = ങ
+ഗ = ഘ
+ദ = ധ
+ജ = ഝ
+ഡ = ഢ
+ോ = ഓ
+േ = ഏ
+് = അ
+ി = ഇ
+ു = ഉ
+പ = ഫ
+ര = റ
+ക = ഖ
+ത = ഥ
+ച = ഛ
+ട = ഠ
+ം = ഁ
+മ = ണ
+ന = ഩ
+വ = ഴ
+ല = ള
+സ = ശ
+യ = യ഼
+
+[long]
+ൌ = ൧ 1
+ൈ = ൨ 2
+ാ = ൩ 3
+ീ = ൪ 4
+ൂ = ൫ 5
+ബ = ൬ 6
+ഹ = ൭ 7 ഃ
+ഗ = ൮ 8 ഗ഼
+ദ = ൯ 9
+ജ = ൦ 0 ജ്ഞ ജ഼ ഞ
+ഡ = ഡ഼ ഢ഼
+ര = ൃ ഋ ര്
+ക = ക്ഷ ക഼ ഖ഼
+ത = ത്ര
+സ = ശ ഷ ശ്ര
+ി = ഼
+ഫ = ഫ഼
+। = ॥ . , ? \! ' " : ; - @ / ( ) ₹
+, = ; :

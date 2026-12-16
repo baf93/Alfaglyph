@@ -98,6 +98,55 @@ object Icons {
         c.drawLine(x + s * 0.4f * dir, y, x + s * 0.12f * dir, y + s * 0.28f, p)
     }
 
+    /** A chevron towards [dir] (-1 left, 1 right): move the keys to that side. */
+    fun chevron(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int, dir: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.11f
+        val w = s * 0.16f * dir
+        path.reset()
+        path.moveTo(x - w, y - s * 0.3f); path.lineTo(x + w, y); path.lineTo(x - w, y + s * 0.3f)
+        c.drawPath(path, p)
+    }
+
+    /**
+     * A small keyboard: a frame with rows of keys. With [side] -1 or 1 the keys sit on
+     * that side of the frame (one-handed); with 0 they fill it (full width).
+     */
+    /**
+     * A small keyboard: a rounded frame with dots for keys and a space bar; [side] -1 or 1
+     * draws the keys squeezed to one side (one-handed), 0 across the whole frame.
+     */
+    fun keyboard(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int, side: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.07f
+        val hw = s * 0.5f; val hh = s * 0.34f
+        c.drawRoundRect(x - hw, y - hh, x + hw, y + hh, s * 0.12f, s * 0.12f, p)
+        val inner = hw * 2 - s * 0.32f
+        val keysW = if (side == 0) inner else inner * 0.6f
+        val left = when (side) { -1 -> x - hw + s * 0.16f; 1 -> x + hw - s * 0.16f - keysW; else -> x - inner / 2 }
+        val n = if (side == 0) 4 else 3
+        val step = keysW / n
+        p.style = Paint.Style.FILL
+        for (row in 0 until 2) {
+            val cy = y - hh * 0.42f + row * hh * 0.4f
+            for (i in 0 until n) c.drawCircle(left + step * (i + 0.5f), cy, s * 0.045f, p)
+        }
+        p.style = Paint.Style.STROKE
+        p.strokeWidth = s * 0.07f
+        c.drawLine(left + step * 0.6f, y + hh * 0.45f, left + keysW - step * 0.6f, y + hh * 0.45f, p)
+    }
+
+    fun smiley(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.07f
+        val r = s * 0.42f
+        c.drawCircle(x, y, r, p)
+        c.drawArc(x - r * 0.55f, y - r * 0.45f, x + r * 0.55f, y + r * 0.6f, 20f, 140f, false, p)
+        p.style = Paint.Style.FILL
+        c.drawCircle(x - r * 0.35f, y - r * 0.25f, s * 0.05f, p)
+        c.drawCircle(x + r * 0.35f, y - r * 0.25f, s * 0.05f, p)
+    }
+
     fun globe(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
         stroke(p, color, s)
         p.strokeWidth = s * 0.07f
@@ -109,15 +158,79 @@ object Icons {
         c.drawLine(x - r * 0.85f, y + r * 0.5f, x + r * 0.85f, y + r * 0.5f, p)
     }
 
+    /** A cog: eight rounded teeth and a hole, drawn as one thin outline. */
     fun settings(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
         stroke(p, color, s)
-        p.strokeWidth = s * 0.08f
-        c.drawCircle(x, y, s * 0.14f, p)
-        c.drawCircle(x, y, s * 0.3f, p)
-        for (i in 0 until 8) {
-            val a = Math.PI * i / 4
-            val cos = Math.cos(a).toFloat(); val sin = Math.sin(a).toFloat()
-            c.drawLine(x + cos * s * 0.3f, y + sin * s * 0.3f, x + cos * s * 0.44f, y + sin * s * 0.44f, p)
+        p.strokeWidth = s * 0.075f
+        p.strokeJoin = Paint.Join.ROUND
+        val path = android.graphics.Path()
+        val teeth = 8
+        val outer = s * 0.46f; val inner = s * 0.35f
+        for (i in 0 until teeth * 4) {
+            // Per tooth: rise, top, fall, valley.
+            val a = Math.PI * 2 * (i - 0.5) / (teeth * 4)
+            val r = if (i % 4 == 1 || i % 4 == 2) outer else inner
+            val px = x + Math.cos(a).toFloat() * r; val py = y + Math.sin(a).toFloat() * r
+            if (i == 0) path.moveTo(px, py) else path.lineTo(px, py)
         }
+        path.close()
+        c.drawPath(path, p)
+        c.drawCircle(x, y, s * 0.14f, p)
+        p.strokeJoin = Paint.Join.MITER
+    }
+
+    /** A clipboard: a board with a clip at the top, drawn as a thin outline. */
+    fun clipboard(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.075f
+        val w = s * 0.62f; val h = s * 0.8f
+        c.drawRoundRect(x - w / 2, y - h / 2 + s * 0.06f, x + w / 2, y + h / 2, s * 0.08f, s * 0.08f, p)
+        c.drawRoundRect(x - w * 0.26f, y - h / 2 - s * 0.04f, x + w * 0.26f, y - h / 2 + s * 0.12f, s * 0.04f, s * 0.04f, p)
+        c.drawLine(x - w * 0.25f, y + s * 0.02f, x + w * 0.25f, y + s * 0.02f, p)
+        c.drawLine(x - w * 0.25f, y + s * 0.18f, x + w * 0.12f, y + s * 0.18f, p)
+    }
+
+    /** Three dots in a row: more tools. */
+    fun dots(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        p.reset(); p.isAntiAlias = true; p.style = Paint.Style.FILL; p.color = color
+        for (k in -1..1) c.drawCircle(x + k * s * 0.32f, y, s * 0.085f, p)
+    }
+
+    /** A curved arrow turning back (undo) or forward (redo, mirrored). */
+    fun undo(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int, redo: Boolean) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.08f
+        p.strokeCap = Paint.Cap.ROUND
+        p.strokeJoin = Paint.Join.ROUND
+        c.save()
+        if (redo) c.scale(-1f, 1f, x, y)
+        val path = android.graphics.Path()
+        // From the arrow's tip on the left, a line to the right, then a half turn down and back.
+        path.moveTo(x - s * 0.34f, y - s * 0.12f)
+        path.lineTo(x + s * 0.08f, y - s * 0.12f)
+        path.arcTo(x - s * 0.1f, y - s * 0.12f, x + s * 0.36f, y + s * 0.3f, -90f, 180f, false)
+        path.lineTo(x - s * 0.12f, y + s * 0.3f)
+        c.drawPath(path, p)
+        val head = android.graphics.Path()
+        head.moveTo(x - s * 0.18f, y - s * 0.28f)
+        head.lineTo(x - s * 0.34f, y - s * 0.12f)
+        head.lineTo(x - s * 0.18f, y + s * 0.04f)
+        c.drawPath(head, p)
+        c.restore()
+        p.strokeCap = Paint.Cap.BUTT
+        p.strokeJoin = Paint.Join.MITER
+    }
+
+    /** An eye crossed out: private mode, nothing learned. */
+    fun privateEye(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.08f
+        val path = android.graphics.Path()
+        path.moveTo(x - s * 0.45f, y)
+        path.quadTo(x, y - s * 0.42f, x + s * 0.45f, y)
+        path.quadTo(x, y + s * 0.42f, x - s * 0.45f, y)
+        c.drawPath(path, p)
+        c.drawCircle(x, y, s * 0.12f, p)
+        c.drawLine(x - s * 0.36f, y + s * 0.36f, x + s * 0.36f, y - s * 0.36f, p)
     }
 }

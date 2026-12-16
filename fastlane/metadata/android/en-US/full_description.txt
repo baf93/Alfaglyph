@@ -1,0 +1,42 @@
+Alfaglyph is a keyboard for Android written from scratch, free and open source (GPLv3).
+
+<b>Private by design</b>
+• No internet permission at all: Android itself stops the app from sending anything, anywhere.
+• What it learns from your writing stays on your phone, in its encrypted storage. It never learns in password fields or in incognito tabs.
+• Private mode: one tap and for ten minutes it learns nothing and keeps nothing.
+• "What it learned": see every word it learned, search, forget one, or let unused words fade away by themselves.
+• Your clipboard history is kept in memory only, for an hour; passwords copied from a password manager are hidden and gone after two minutes.
+
+<b>Writing</b>
+• Suggestions and autocorrect, gentle or decisive, that learn your words and names.
+• Swipe typing: slide over the letters to write a word.
+• Predictions in Italian, English and Spanish, built from Wikipedia and Tatoeba; more languages are coming.
+• Write in two languages at once, without switching.
+• Text shortcuts: type "addr" and get your whole address.
+• Undo and redo for what you delete, in every app.
+• Suggestions from your password manager right in the keyboard.
+
+<b>Every alphabet</b>
+• More than 30 layouts: QWERTY, AZERTY, QWERTZ, Greek, Cyrillic, Arabic, Hebrew, Armenian, Georgian, Devanagari and other Indian scripts, Korean and more.
+• A 3×3 grid with big keys, for one hand: tap for the big letter, slide for the small ones.
+• Emoji with search by group and skin tones.
+
+<b>Gestures</b>
+• Slide on the space bar to move the cursor, up and down too; with Shift held, select.
+• Slide left from delete to delete whole words.
+• Slide from ?123 to a symbol to write it and come back to the letters.
+
+<b>Your look</b>
+• More than 20 themes, from plain to typewriter, neon and paper; any accent colour.
+• Import your own themes: they are plain text files, with pictures if you like.
+• One-handed mode, adjustable height.
+
+<b>Accessible</b>
+• TalkBack reads the key under your finger and types when you lift it.
+• High contrast theme; labels follow the text size of your phone.
+
+<b>Backup, your way</b>
+• Off by default. If you turn it on, Android's backup is used only when it is end-to-end encrypted with your screen lock.
+• Or export everything to a file protected by a password you choose, and import it on another phone.
+
+Source code, issues and translations: https://github.com/baf93/Alfaglyph

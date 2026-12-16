@@ -1,0 +1,37 @@
+# Korean: the standard two-set layout (두벌식). Letters (jamo) join into syllables as
+# you type: ㅎ ㅏ ㄴ → 한. Shift gives the double consonants and ㅒ ㅖ.
+name = 두벌식
+languages = ko
+direction = ltr
+case = none
+composer = hangul
+base = common
+
+[letters]
+ㅂ ㅈ ㄷ ㄱ ㅅ ㅛ ㅕ ㅑ ㅐ ㅔ
+ㅁ ㄴ ㅇ ㄹ ㅎ ㅗ ㅓ ㅏ ㅣ
+!shift*1.5 ㅋ ㅌ ㅊ ㅍ ㅠ ㅜ ㅡ !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[shift]
+ㅂ = ㅃ
+ㅈ = ㅉ
+ㄷ = ㄸ
+ㄱ = ㄲ
+ㅅ = ㅆ
+ㅐ = ㅒ
+ㅔ = ㅖ
+
+[long]
+ㅂ = 1 ㅃ
+ㅈ = 2 ㅉ
+ㄷ = 3 ㄸ
+ㄱ = 4 ㄲ
+ㅅ = 5 ㅆ
+ㅛ = 6
+ㅕ = 7
+ㅑ = 8
+ㅐ = 9 ㅒ
+ㅔ = 0 ㅖ
+. = … , ? \! ' " : ; - @ / ( ) ~
+, = ; :

@@ -1,0 +1,27 @@
+# Turkish: Q layout. Dotted and dotless i are two letters: i/İ and ı/I.
+name = Q (Türkçe)
+languages = tr
+direction = ltr
+base = common
+
+[letters]
+q w e r t y u ı o p ğ ü
+a s d f g h j k l ş i
+!shift z x c v b n m ö ç !delete
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+q = 1
+w = 2
+e = 3 é
+r = 4
+t = 5
+y = 6
+u = 7 û
+ı = 8
+o = 9
+p = 0
+a = â
+i = î
+. = … , ? \! ' " : ; - @ / ( )
+, = ; :

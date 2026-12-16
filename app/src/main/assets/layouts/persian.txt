@@ -1,0 +1,47 @@
+# Persian (Farsi): the standard layout (ISIRI 9147). Right to left, no capitals.
+name = فارسی
+languages = fa
+direction = rtl
+case = none
+base = common
+
+[letters]
+ض ص ث ق ف غ ع ه خ ح ج چ
+ش س ی ب ل ا ت ن م ک گ
+ظ ط ز ر ذ د پ و !delete*1.5
+!symbols*1.5 !emoji ، . !space*4 !enter*1.5
+
+[symbols]
+۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ ۰
+@ \# ﷼ _ & - + ( ) /
+!symbols2*1.5 * " ' : ؛ \! ؟ !delete*1.5
+!letters*1.5 ، . !space*5 !enter*1.5
+
+[long]
+ض = ۱ 1
+ص = ۲ 2
+ث = ۳ 3
+ق = ۴ 4
+ف = ۵ 5
+غ = ۶ 6
+ع = ۷ 7
+ه = ۸ 8 ة
+خ = ۹ 9
+ح = ۰ 0
+ا = آ أ ء
+ی = ئ ي
+ز = ژ
+و = ؤ
+ک = ك
+۱ = 1
+۲ = 2
+۳ = 3
+۴ = 4
+۵ = 5
+۶ = 6
+۷ = 7
+۸ = 8
+۹ = 9
+۰ = 0
+. = … ، ؟ \! ؛ : ' " « » - @ / ( )
+، = ؛ ؟ ,

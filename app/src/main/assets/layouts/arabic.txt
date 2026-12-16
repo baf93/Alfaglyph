@@ -1,0 +1,46 @@
+# Arabic: the standard layout. Written right to left: the phone shapes and joins the
+# letters, the keyboard only sends them. No capital letters.
+name = عربي
+languages = ar
+direction = rtl
+case = none
+base = common
+
+[letters]
+ض ص ث ق ف غ ع ه خ ح ج
+ش س ي ب ل ا ت ن م ك ط
+ذ ء ؤ ر ى ة و ز ظ د !delete
+!symbols*1.5 !emoji ، . !space*4 !enter*1.5
+
+[symbols]
+١ ٢ ٣ ٤ ٥ ٦ ٧ ٨ ٩ ٠
+@ \# € _ & - + ( ) /
+!symbols2*1.5 * " ' : ؛ \! ؟ !delete*1.5
+!letters*1.5 ، . !space*5 !enter*1.5
+
+[long]
+ض = ١ 1
+ص = ٢ 2
+ث = ٣ 3
+ق = ٤ 4
+ف = ٥ 5
+غ = ٦ 6
+ع = ٧ 7
+خ = ٩ 9
+ح = ٠ 0
+ا = أ إ آ ٱ
+ي = ئ
+ل = لا
+ه = ٨ 8 ة
+١ = 1
+٢ = 2
+٣ = 3
+٤ = 4
+٥ = 5
+٦ = 6
+٧ = 7
+٨ = 8
+٩ = 9
+٠ = 0
+. = … ، ؟ \! ؛ : ' " « » - @ / ( )
+، = ؛ ؟ ,

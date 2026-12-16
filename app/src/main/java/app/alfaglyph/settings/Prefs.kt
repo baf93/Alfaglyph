@@ -2,6 +2,7 @@ package app.alfaglyph.settings
 
 import android.content.Context
 import android.content.SharedPreferences
+import app.alfaglyph.layout.Layout
 import app.alfaglyph.theme.Theme
 
 /**
@@ -17,6 +18,11 @@ class Prefs(context: Context) {
         get() = raw.getString(THEME, Theme.AUTO) ?: Theme.AUTO
         set(v) = raw.edit().putString(THEME, v).apply()
 
+    /** Accent colour of the default themes: an id from [app.alfaglyph.theme.Accent]. */
+    var accent: String
+        get() = raw.getString(ACCENT, app.alfaglyph.theme.Accent.DEFAULT) ?: app.alfaglyph.theme.Accent.DEFAULT
+        set(v) = raw.edit().putString(ACCENT, v).apply()
+
     /** Keyboard height, in percent of the automatic height. */
     var heightPercent: Int
         get() = raw.getInt(HEIGHT, 100)
@@ -30,6 +36,40 @@ class Prefs(context: Context) {
         get() = raw.getBoolean(SOUND, false)
         set(v) = raw.edit().putBoolean(SOUND, v).apply()
 
+    /** Learn from what the user writes (kept only on the phone, see [app.alfaglyph.dict.UserModel]). */
+    var learn: Boolean
+        get() = raw.getBoolean(LEARN, true)
+        set(v) = raw.edit().putBoolean(LEARN, v).apply()
+
+    /** Learned words not written for this many days are forgotten; 0 keeps them all. */
+    var learnExpiry: Int
+        get() = raw.getInt(LEARN_EXPIRY, 365)
+        set(v) = raw.edit().putInt(LEARN_EXPIRY, v).apply()
+
+    /** Until when (System.currentTimeMillis) the keyboard learns nothing: private mode; 0 off. */
+    var pauseUntil: Long
+        get() = raw.getLong(PAUSE_UNTIL, 0L)
+        set(v) = raw.edit().putLong(PAUSE_UNTIL, v).apply()
+
+    /** Include settings and what was learned in Android's encrypted backup (see [app.alfaglyph.backup.Backup]). */
+    var backup: Boolean
+        get() = raw.getBoolean(BACKUP, false)
+        set(v) = raw.edit().putBoolean(BACKUP, v).apply()
+
+    /** Show passwords copied from a password manager in clear on the clipboard page (else as dots). */
+    var clipPasswords: Boolean
+        get() = raw.getBoolean(CLIP_PASSWORDS, false)
+        set(v) = raw.edit().putBoolean(CLIP_PASSWORDS, v).apply()
+
+    /** Bumped when the user deletes what was learned: the keyboard drops its copy. */
+    fun forgetLearned() = raw.edit().putLong(FORGOTTEN, System.currentTimeMillis()).apply()
+
+    /** Bumped when the text shortcuts change in the settings: the keyboard reads them again. */
+    fun shortcutsChanged() = raw.edit().putLong(SHORTCUTS, System.currentTimeMillis()).apply()
+
+    /** Bumped when a file of what was learned is imported: the keyboard reads it again. */
+    fun reloadLearned() = raw.edit().putLong(RELOAD_LEARNED, System.currentTimeMillis()).apply()
+
     var doubleSpacePeriod: Boolean
         get() = raw.getBoolean(DOUBLE_SPACE, true)
         set(v) = raw.edit().putBoolean(DOUBLE_SPACE, v).apply()
@@ -38,17 +78,92 @@ class Prefs(context: Context) {
         get() = raw.getBoolean(AUTO_CAPS, true)
         set(v) = raw.edit().putBoolean(AUTO_CAPS, v).apply()
 
+    private val assets = context.assets
+
+    /** Layouts that exist in this version of the app (a saved one may have been renamed). */
+    private val known: Set<String> by lazy { Layout.available(assets).map { it.id }.toSet() }
+
+    private val knownLanguages: Set<String> by lazy { Layout.languages(assets).toSet() }
+
+    /**
+     * The languages the keyboard recognises while you write (case rules now; suggestions
+     * and corrections later). Not tied to a layout. Never empty: by default the phone's
+     * language plus English.
+     */
+    var languages: List<String>
+        get() = raw.getString(LANGUAGES, null)?.split(',')?.filter { it in knownLanguages }?.ifEmpty { null }
+            ?: listOf(java.util.Locale.getDefault().language, "en").filter { it in knownLanguages }.distinct().ifEmpty { listOf("en") }
+        set(v) = raw.edit().putString(LANGUAGES, v.joinToString(",")).apply()
+
+    /** The layouts the user switches between, in order; never empty. By default, those made for [languages]. */
+    var layouts: List<String>
+        get() = raw.getString(LAYOUTS, null)?.split(',')?.filter { it in known }?.ifEmpty { null }
+            ?: Layout.suited(assets, languages)
+        set(v) = raw.edit().putString(LAYOUTS, v.joinToString(",")).apply()
+
+    /** The layout in use now, one of [layouts]. */
+    var layout: String
+        get() = raw.getString(LAYOUT, null)?.takeIf { it in layouts } ?: layouts.first()
+        set(v) = raw.edit().putString(LAYOUT, v).apply()
+
     var hints: Boolean
         get() = raw.getBoolean(HINTS, true)
         set(v) = raw.edit().putBoolean(HINTS, v).apply()
 
+    /** Words written by sliding over the letters. */
+    var swipe: Boolean
+        get() = raw.getBoolean(SWIPE, true)
+        set(v) = raw.edit().putBoolean(SWIPE, v).apply()
+
+    /** Automatic correction: 0 off, 1 prudent (default), 2 decisive. */
+    var autocorrect: Int
+        get() = raw.getInt(AUTOCORRECT, 1).coerceIn(0, 2)
+        set(v) = raw.edit().putInt(AUTOCORRECT, v).apply()
+
+    /** How strong the key vibration is, 1 to 100. */
+    var vibrationStrength: Int
+        get() = raw.getInt(VIBRATION_STRENGTH, 60).coerceIn(1, 100)
+        set(v) = raw.edit().putInt(VIBRATION_STRENGTH, v).apply()
+
+    /** Emoji used lately, most recent first. */
+    var recentEmoji: List<String>
+        get() = raw.getString(RECENT_EMOJI, null)?.split(' ')?.filter { it.isNotEmpty() } ?: emptyList()
+        set(v) = raw.edit().putString(RECENT_EMOJI, v.joinToString(" ")).apply()
+
+    /** Keys on one side for one hand: -1 left, 1 right, 0 off. */
+    var oneHand: Int
+        get() = raw.getInt(ONE_HAND, 0).coerceIn(-1, 1)
+        set(v) {
+            // Turning it on again uses the side chosen last time.
+            val side = if (v == 2) raw.getInt(ONE_HAND_SIDE, 1) else v
+            raw.edit().putInt(ONE_HAND, side).apply { if (side != 0) putInt(ONE_HAND_SIDE, side) }.apply()
+        }
+
     companion object {
+        const val AUTOCORRECT = "autocorrect"
+        const val LEARN = "learn"
+        const val LEARN_EXPIRY = "learn_expiry"
+        const val PAUSE_UNTIL = "pause_until"
+        const val CLIP_PASSWORDS = "clip_passwords"
+        const val BACKUP = "backup"
+        const val FORGOTTEN = "forgotten"
+        const val RELOAD_LEARNED = "reload_learned"
+        const val SHORTCUTS = "shortcuts_changed"
+        const val RECENT_EMOJI = "recent_emoji"
+        const val VIBRATION_STRENGTH = "vibration_strength"
+        const val ONE_HAND = "one_hand"
+        const val ONE_HAND_SIDE = "one_hand_side"
         const val THEME = "theme"
+        const val ACCENT = "accent"
         const val HEIGHT = "height"
         const val VIBRATION = "vibration"
         const val SOUND = "sound"
         const val DOUBLE_SPACE = "double_space"
         const val AUTO_CAPS = "auto_caps"
         const val HINTS = "hints"
+        const val SWIPE = "swipe"
+        const val LAYOUTS = "layouts"
+        const val LANGUAGES = "languages"
+        const val LAYOUT = "layout"
     }
 }

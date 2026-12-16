@@ -158,12 +158,17 @@ class ThemeImages(
         }
 
         /** A single key's picture, whole and centred in the key. */
+        /** Where a whole picture lands inside [r], centred and not stretched. */
+        fun fitRect(b: Bitmap, r: RectF, out: RectF) {
+            val scale = min(r.width() / b.width, r.height() / b.height)
+            val w = b.width * scale; val h = b.height * scale
+            out.set(r.centerX() - w / 2, r.centerY() - h / 2, r.centerX() + w / 2, r.centerY() + h / 2)
+        }
+
         fun drawFit(canvas: Canvas, b: Bitmap, r: RectF, tint: Int = 0, smooth: Boolean = true) {
             paint.isFilterBitmap = smooth
             paint.colorFilter = if (tint != 0) PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_ATOP) else null
-            val scale = min(r.width() / b.width, r.height() / b.height)
-            val w = b.width * scale; val h = b.height * scale
-            dst.set(r.centerX() - w / 2, r.centerY() - h / 2, r.centerX() + w / 2, r.centerY() + h / 2)
+            fitRect(b, r, dst)
             src.set(0, 0, b.width, b.height)
             canvas.drawBitmap(b, src, dst, paint)
             paint.colorFilter = null

@@ -1,0 +1,495 @@
+#!/usr/bin/env python3
+"""
+Measures the keyboard on real sentences, word after word, with the word before as
+context, as the app does (AlfaglyphIme.kt): what the strip predicts before a word is
+started, how many taps the strip saves, how many words come out right when typed with
+imprecise taps and slips (strip, then autocorrect), and how many come out right when
+swiped.
+
+Sentences come from Tatoeba (tatoeba.org, CC BY 2.0 FR), only to measure: they do not
+go in the app. One sentence per line in "id<TAB>lang<TAB>text" (Tatoeba's export).
+
+    python3 tools/dict/sentences.py --dict app/src/main/assets/dict/it.dict \\
+        --sentences ~/alfaglyph-data/tatoeba/ita_sentences.tsv.bz2 --count 500
+
+Constants mirror the app's: change both together.
+"""
+import argparse
+import bz2
+import heapq
+import math
+import random
+import struct
+import sys
+
+sys.path.insert(0, __file__.rsplit("/", 1)[0])
+import count as counting  # noqa: E402
+import evaluate as e  # noqa: E402
+import swipe as sw  # noqa: E402
+
+# AlfaglyphIme.kt
+COMPLETION = 0.5
+CONTEXT = 1.0
+CONTEXT_FLOOR = 7.0
+PRUDENT = -0.5
+PRUDENT_AHEAD = 0.7
+RARE_WORD = 120
+PRUDENT_REAL = 2.3
+
+
+class Next:
+    """The .next file: words that follow a word (or a pair "a b"), with ln P."""
+
+    def __init__(self, path):
+        self.b = open(path, "rb").read()
+        assert self.b[:4] == b"AGN1"
+        self.n = struct.unpack(">I", self.b[4:8])[0]
+        self.cache = {}
+
+    def _key(self, i):
+        at = struct.unpack(">I", self.b[8 + 4 * i:12 + 4 * i])[0]
+        ln = self.b[at]
+        return self.b[at + 1:at + 1 + ln], at
+
+    def after(self, word):
+        if word in self.cache:
+            return self.cache[word]
+        key = word.encode()
+        lo, hi = 0, self.n - 1
+        out = []
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            k, at = self._key(mid)
+            if k < key:
+                lo = mid + 1
+            elif k > key:
+                hi = mid - 1
+            else:
+                p = at + 1 + self.b[at]
+                n = self.b[p]; p += 1
+                for _ in range(n):
+                    q, ln = self.b[p], self.b[p + 1]
+                    out.append((self.b[p + 2:p + 2 + ln].decode(), (q - 255) / 25))
+                    p += 2 + ln
+                break
+        self.cache[word] = out
+        return out
+
+
+def complete(d, prefix, limit):
+    """The most common words starting with the folded prefix: (word, frequency)."""
+    node = d.root
+    for ch in prefix:
+        _, kids = d.node(node)
+        nxt = [off for c, _, off in kids if c == ch]
+        if not nxt:
+            return []
+        node = nxt[0]
+    heap = [(-255, 0, node, None)]
+    tick = 1
+    out = []
+    while heap and len(out) < limit:
+        q, _, at, word = heapq.heappop(heap)
+        if word is not None:
+            out.append((word, -q))
+            continue
+        words, kids = d.node(at)
+        for w, fq in words:
+            heapq.heappush(heap, (-fq, tick, None, w)); tick += 1
+        for _, mx, off in kids:
+            heapq.heappush(heap, (-mx, tick, off, None)); tick += 1
+    return out
+
+
+# A learned word the dictionary lacks counts, for swipe, like a word of this frequency step.
+LEARNED_Q = 120
+
+
+class Learned:
+    """UserModel.kt: the words the user writes and the word after each word."""
+    KNOWN = 3
+    WORD_NATS = 0.8
+    CAP = 3.0
+    SMOOTHING = 2
+
+    def __init__(self):
+        self.words = {}   # folded -> {form: count}
+        self.pairs = {}   # previous -> {next: count}
+
+    def learn(self, word, prev):
+        forms = self.words.setdefault(e.fold(word), {})
+        forms[word] = forms.get(word, 0) + 1
+        if prev is not None:
+            nxt = self.pairs.setdefault(prev, {})
+            nxt[word.lower()] = nxt.get(word.lower(), 0) + 1
+
+    def count(self, word):
+        return sum(c for f, c in self.words.get(e.fold(word), {}).items() if f.lower() == word.lower())
+
+    def bonus(self, word):
+        c = self.count(word)
+        return -self.WORD_NATS * min(math.log(1 + c), self.CAP) if c > 0 else 0.0
+
+    def known(self, word):
+        return self.count(word) >= self.KNOWN
+
+    def entries(self):
+        for f, forms in self.words.items():
+            c = sum(forms.values())
+            if c >= self.KNOWN:
+                yield max(forms, key=forms.get), f, c
+
+    def after(self, prev):
+        nxt = self.pairs.get(prev, {})
+        total = sum(nxt.values()) + self.SMOOTHING
+        return {w: math.log(c / total) for w, c in nxt.items()}
+
+
+class Model:
+    """What the app knows: the dictionary, the next words, and what it learned."""
+
+    def __init__(self, dict_path, next_path, learn=False):
+        self.d = e.Dict(dict_path)
+        self.next = Next(next_path)
+        self.user = Learned() if learn else None
+
+    def context(self, prev2, prev):
+        """ln P(word | context) for likely next words: the pair before if known, else the word."""
+        out = {}
+        if prev2 is not None and prev is not None:
+            for w, p in self.next.after(prev2 + " " + prev):
+                out[w] = p
+        if prev is not None:
+            for w, p in self.next.after(prev):
+                out.setdefault(w, p)
+            if self.user:
+                for w, p in self.user.after(prev).items():
+                    if out.get(w, -1e9) < p:
+                        out[w] = p
+        return out
+
+    def bonus(self, w):
+        return self.user.bonus(w) if self.user else 0.0
+
+    def elision(self, elided):
+        """
+        For swipe (swipe.decode): the words the next-word data has after an elided word, with
+        ln P; None if it is not really an elision, like "po'" (most words after it do not
+        start with a vowel or h). As AlfaglyphIme.elisionNext().
+        """
+        cache = self.__dict__.setdefault("_elision", {})
+        if elided not in cache:
+            after = self.next.after(elided.lower())
+            vowel = sum(1 for w, _ in after[:10] if e.fold(w)[:1] in sw.ELISION_START)
+            cache[elided] = {w.lower(): p for w, p in after} if after and vowel * 2 > min(10, len(after)) else None
+        return cache[elided]
+
+    def learned_candidates(self, taps, typed):
+        """Learned words that fit the taps letter for letter."""
+        if not self.user or len(typed) < 2 or len(taps) != len(typed):
+            return []
+        own = e.literal_cost(taps, typed)
+        out = []
+        for form, f, _ in self.user.entries():
+            if len(f) == len(typed) and all(ch in e.KEYS for ch in f):
+                cost = e.literal_cost(taps, f)
+                if cost - own <= 4.0:
+                    out.append((form, cost))
+        return out
+
+
+def bonus(ctx, w):
+    p = ctx.get(w)
+    if p is None:
+        p = ctx.get(w.lower())
+    return CONTEXT * max(0.0, p + CONTEXT_FLOOR) if p is not None else 0.0
+
+
+def strip(m, ctx, typed_letters, taps):
+    """The three words the strip shows after typing these letters (folded) with these taps."""
+    found = {}
+
+    def offer(w, s):
+        k = w.lower()
+        s -= bonus(ctx, w)
+        s += m.bonus(w)
+        if found.get(k, (None, 1e9))[1] > s:
+            found[k] = (w, s)
+
+    typed_cost = e.literal_cost(taps, typed_letters) if taps else 0.0
+    for w, q in complete(m.d, typed_letters, 6):
+        longer = len(e.fold(w)) > len(typed_letters)
+        offer(w, typed_cost - q * e.NATS_PER_STEP + (COMPLETION if longer else 0.0))
+    if taps and len(typed_letters) >= 2:
+        for w, s in e.decode_scored(m.d, taps, 6):
+            offer(w, s)
+    if m.user:
+        for form, f, c in m.user.entries():
+            if f.startswith(typed_letters):
+                offer(form, typed_cost + (COMPLETION if len(f) > len(typed_letters) else 0.0))
+        for w, s in m.learned_candidates(taps, typed_letters):
+            offer(w, s)
+    return [w for w, _ in sorted(found.values(), key=lambda x: x[1])]
+
+
+def correction(m, ctx, typed, taps):
+    """What the space writes for the letters typed (folded), as AlfaglyphIme.correction()."""
+    if m.user and m.user.known(typed):
+        return typed
+    freq = frequency(m.d, typed)
+    if freq > 0 and freq >= RARE_WORD:
+        return typed
+    if len(typed) < 2:
+        return typed
+    cands = e.decode_scored(m.d, taps, 3) + m.learned_candidates(taps, typed)
+    cands = sorted(((w, sc + m.bonus(w)) for w, sc in cands), key=lambda c: c[1])
+    if not cands:
+        return typed
+    ranked = sorted(cands, key=lambda c: c[1] - bonus(ctx, c[0]))
+    if freq > 0:  # a real but rare word: only for a far more likely one
+        other = next((c for c in ranked if e.fold(c[0]) != typed), None)
+        own = e.literal_cost(taps, typed) - freq * e.NATS_PER_STEP
+        if other and other[1] - bonus(ctx, other[0]) + PRUDENT_REAL <= own - bonus(ctx, typed):
+            return e.fold(other[0])
+        return typed
+    best = ranked[0]
+    gap = (ranked[1][1] - bonus(ctx, ranked[1][0]) if len(ranked) > 1 else 1e9) - (best[1] - bonus(ctx, best[0]))
+    margin = best[1] - e.literal_cost(taps, typed)
+    if margin <= PRUDENT and gap >= PRUDENT_AHEAD:
+        return e.fold(best[0])
+    return typed
+
+
+ACCENT_STEPS = 45    # before (--accent-old): an accented form had to be this many steps more common
+ACCENT_MARGIN = 1.0  # AlfaglyphIme: now, with the words before, this many nats more likely (tried 0.6-2.4)
+
+
+def variants(d, f):
+    """The dictionary's forms of the folded letters f ("e": e, è, E...), with their frequency steps."""
+    node = d.root
+    for ch in f:
+        _, kids = d.node(node)
+        nxt = [off for c, _, off in kids if c == ch]
+        if not nxt:
+            return []
+        node = nxt[0]
+    return d.node(node)[0]
+
+
+def accent(m, ctx, letters, old=False):
+    """
+    The form the space writes for these letters (folded, as typed without accents), as
+    AlfaglyphIme.correction(): an accented form ("è", "perché") when it is far more likely
+    than the letters as typed, by its frequency and (unless old) the words before.
+    """
+    vs = variants(m.d, letters)
+    as_typed = max((q for w, q in vs if w.lower() == letters), default=0)
+    others = [(w, q) for w, q in vs if w.lower() != letters and w[:1].islower()]
+    if not others:
+        return letters
+    if old:
+        w, q = max(others, key=lambda x: x[1])
+        return w if q >= as_typed + ACCENT_STEPS else letters
+
+    def score(w, q):
+        return q * e.NATS_PER_STEP + bonus(ctx, w)
+    w, q = max(others, key=lambda x: score(*x))
+    own = score(letters, as_typed) if as_typed > 0 else float("-inf")
+    return w if score(w, q) >= own + ACCENT_MARGIN else letters
+
+
+ELISION_MIN_Q = 100  # "lamico" -> "l'amico" only when the word after the apostrophe is this common
+JOINED_MAX_Q = 80    # ...and the letters as typed are no word, or one this rare
+JOINED_AHEAD = 50    # ...and the word after the apostrophe this many steps more common
+ELISION_GAP = 2.0    # nats: "un altra" -> "un'altra", "qual'è" -> "qual è" only this far ahead
+
+
+def best_form(d, f):
+    """The most common lower-case form of folded letters f, with its step; (None, 0) if none."""
+    vs = [(w, q) for w, q in variants(d, f) if w[:1].islower() or not w[:1].isalpha()]
+    return max(vs, key=lambda x: x[1]) if vs else (None, 0)
+
+
+def joined(m, word):
+    """
+    "lamico" -> "l'amico": letters typed without the apostrophe of an elision, when they are
+    no word themselves. As AlfaglyphIme.joinedElision(). None if nothing fits.
+    """
+    # Letters that are a word only as a rare slip or name ("luomo", "Dellacqua") count as none.
+    own = max((q for w, q in variants(m.d, word) if w[:1].islower()), default=0)
+    if own >= JOINED_MAX_Q or len(word) < 3:
+        return None
+    best = None
+    for k in range(1, min(6, len(word) - 1)):
+        head, tail = word[:k], word[k:]
+        if tail[0] not in sw.ELISION_START:
+            continue
+        el = next((w for w, _ in variants(m.d, head) if w.endswith("'") and w[:1].islower()), None)
+        if el is None or m.elision(el) is None:
+            continue
+        form, q = best_form(m.d, tail)
+        if form is None or q < ELISION_MIN_Q or q < own + JOINED_AHEAD:
+            continue
+        p = m.elision(el).get(form.lower())
+        score = q * e.NATS_PER_STEP + (CONTEXT * max(0.0, p + CONTEXT_FLOOR) if p is not None else 0.0)
+        if best is None or score > best[0]:
+            best = (score, el + form)
+    return best[1] if best else None
+
+
+def spaced(m, prev, word):
+    """
+    "un altra" -> "un'altra" and "qual'è" -> "qual è": the pair the texts have far more
+    often wins. prev and word as typed; returns the new text for "prev word" (or for word,
+    when it holds the apostrophe), or None. As AlfaglyphIme.spacedElision().
+    """
+    if "'" in word[1:-1]:
+        head, tail = word.split("'", 1)
+        if not variants(m.d, e.fold(head)) or not tail:
+            return None
+        lp = dict(m.next.after(head.lower())).get(tail.lower())
+        le = dict(m.next.after(head.lower() + "'")).get(tail.lower())
+        if lp is not None and (le is None or lp > le + ELISION_GAP):
+            return head + " " + tail
+        return None
+    if prev is None or not word or e.fold(word)[:1] not in sw.ELISION_START:
+        return None
+    el = prev + "'"
+    if not any(w == el.lower() for w, _ in variants(m.d, e.fold(prev))):
+        return None
+    if m.elision(el.lower()) is None:
+        return None
+    le = m.elision(el.lower()).get(word.lower())
+    lp = dict(m.next.after(prev.lower())).get(word.lower())
+    if le is not None and (lp is None or le > lp + ELISION_GAP):
+        return el + word
+    return None
+
+
+def frequency(d, f):
+    node = d.root
+    for ch in f:
+        _, kids = d.node(node)
+        nxt = [off for c, _, off in kids if c == ch]
+        if not nxt:
+            return 0
+        node = nxt[0]
+    words = d.node(node)[0]
+    return max((q for _, q in words), default=0)
+
+
+def sentences(path, count, seed, held_out=True):
+    """Sentences to measure on: those count-tatoeba.py left out (id ending in 0)."""
+    opener = bz2.open if path.endswith(".bz2") else open
+    with opener(path, "rt", encoding="utf-8") as f:
+        lines = [p[-1] for p in (line.rstrip("\n").split("\t") for line in f) if not held_out or p[0].endswith("0")]
+    rnd = random.Random(seed)
+    rnd.shuffle(lines)
+    return lines[:count]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dict", required=True)
+    ap.add_argument("--next")
+    ap.add_argument("--sentences", required=True)
+    ap.add_argument("--lang", default="it")
+    ap.add_argument("--count", type=int, default=500)
+    ap.add_argument("--noise", type=float, default=0.3)
+    ap.add_argument("--errors", type=float, default=0.15)
+    ap.add_argument("--swipe", action="store_true", help="also measure swipe (slow)")
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--learn", action="store_true", help="learn from each sentence, as the app does")
+    ap.add_argument("--accent-old", action="store_true", help="accents by frequency alone, as before")
+    ap.add_argument("--no-elision", action="store_true", help="swipe elided words apart, as before")
+    ap.add_argument("--learned-swipe", action="store_true", help="with --learn: learned words are swipe candidates too")
+    args = ap.parse_args()
+    m = Model(args.dict, args.next or args.dict.rsplit(".", 1)[0] + ".next", args.learn)
+    rnd = random.Random(args.seed)
+    n = exact_right = predicted = typed_right = strip_right = swiped_right = swiped_n = elided_n = elided_right = 0
+    taps_used = taps_full = 0
+    for sentence in sentences(args.sentences, args.count, args.seed):
+        words = counting.tokens(sentence, args.lang)
+        # What a swipe writes at each word: an elided word and the next together ("l'amico"),
+        # as the app's decoder offers them; None for a word already swiped with the one before.
+        elide = args.lang in sw.ELISION_LANGS and not args.no_elision
+        targets = []
+        for i, w in enumerate(words):
+            if targets and targets[-1] is not None and targets[-1] != words[i - 1]:
+                targets.append(None)
+            elif elide and w.endswith("'") and i + 1 < len(words) and e.fold(words[i + 1])[:1] in sw.ELISION_START:
+                targets.append(w + words[i + 1])
+            else:
+                targets.append(w)
+        prev2, prev = None, "<s>"
+        for wi, w in enumerate(words):
+            f = e.fold(w)
+            if not f or any(ch not in e.KEYS for ch in f):
+                prev2, prev = prev, w.lower()
+                continue
+            n += 1
+            ctx = m.context(prev2, prev)
+            # Before a letter: the predictions.
+            preds = [x for x, _ in sorted(ctx.items(), key=lambda kv: -kv[1])][:3]
+            hit = f in [e.fold(x) for x in preds]
+            predicted += hit
+            # Taps saved: the first point where the strip shows the word (exact taps).
+            used = len(f) + 1
+            if hit:
+                used = 1
+            else:
+                for i in range(1, len(f)):
+                    exact = [e.KEYS[ch] for ch in f[:i]]
+                    if f in [e.fold(x) for x in strip(m, ctx, f[:i], exact)[:3]]:
+                        used = i + 1
+                        break
+            taps_used += used
+            taps_full += len(f) + 1
+            # Typed whole with imprecise taps and slips: strip, then what the space writes.
+            taps = e.taps_for(f, rnd, args.noise, args.errors)
+            letters = e.typed_of(taps)
+            if f in [e.fold(x) for x in strip(m, ctx, letters, taps)[:3]]:
+                strip_right += 1
+            fixed = correction(m, ctx, letters, taps)
+            if fixed == f:
+                typed_right += 1
+            # Written exactly, accents and apostrophes included.
+            exact_right += accent(m, ctx, fixed, args.accent_old).lower() == w.lower().replace("’", "'")
+            target = targets[wi]
+            tf = e.fold(target) if target else ""
+            if args.swipe and len(tf) >= 2 and all(ch in e.KEYS for ch in tf):
+                swiped_n += 1
+                gesture = sw.simulate(tf, rnd)
+                got = sw.decode(m.d, gesture, 6, elision=m.elision if elide else None)
+                if m.user and args.learned_swipe:
+                    # Learned words the dictionary may lack (AlfaglyphIme.swipeInner).
+                    have = {x for x, _ in got}
+                    for form, fl, _ in m.user.entries():
+                        if form in have or fl[0] != tf[0] or fl[-1] != tf[-1]:
+                            continue
+                        sh = sw.shape(gesture, fl)
+                        if sh is not None:
+                            got.append((form, sh - LEARNED_Q * sw.NATS_PER_STEP))
+                ranked = sorted(got, key=lambda c: c[1] - bonus(ctx, c[0]) + m.bonus(c[0]))
+                ok = bool(ranked) and e.fold(ranked[0][0]) == tf
+                swiped_right += ok
+                if "'" in target[:-1]:
+                    elided_n += 1
+                    elided_right += ok
+            if m.user:
+                m.user.learn(w, prev)
+            prev2, prev = prev, w.lower()
+    print(f"words {n}")
+    print(f"predicted before typing (in the 3)  {100 * predicted / n:5.1f}%")
+    print(f"taps saved by the strip             {100 * (1 - taps_used / taps_full):5.1f}%")
+    print(f"typed with errors: word in strip    {100 * strip_right / n:5.1f}%")
+    print(f"typed with errors: right after space{100 * typed_right / n:5.1f}%")
+    print(f"typed with errors: written exactly  {100 * exact_right / n:5.1f}%  (accents, apostrophes)")
+    if args.swipe:
+        print(f"swiped: right                       {100 * swiped_right / max(1, swiped_n):5.1f}%  ({swiped_n} swipes)")
+        if elided_n:
+            print(f"swiped: elided pairs right          {100 * elided_right / elided_n:5.1f}%  ({elided_n})")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,61 @@
+# Odia: InScript, made by tools/layouts/inscript.py from hindi.txt. Do not edit by hand.
+name = ଓଡ଼ିଆ ଇନସ୍କ୍ରିପ୍ଟ
+languages = or
+direction = ltr
+case = none
+base = common
+
+[letters]
+ୌ ୈ ା ୀ ୂ ବ ହ ଗ ଦ ଜ ଡ
+ୋ େ ୍ ି ୁ ପ ର କ ତ ଚ ଟ
+!shift*1.5 ଂ ମ ନ ଵ ଲ ସ ଯ !delete*1.5
+!symbols*1.5 !emoji , । !space*4 !enter*1.5
+
+[shift]
+ୌ = ଔ
+ୈ = ଐ
+ା = ଆ
+ୀ = ଈ
+ୂ = ଊ
+ବ = ଭ
+ହ = ଙ
+ଗ = ଘ
+ଦ = ଧ
+ଜ = ଝ
+ଡ = ଢ
+ୋ = ଓ
+େ = ଏ
+୍ = ଅ
+ି = ଇ
+ୁ = ଉ
+ପ = ଫ
+କ = ଖ
+ତ = ଥ
+ଚ = ଛ
+ଟ = ଠ
+ଂ = ଁ
+ମ = ଣ
+ଲ = ଳ
+ସ = ଶ
+ଯ = ଯ଼
+
+[long]
+ୌ = ୧ 1
+ୈ = ୨ 2
+ା = ୩ 3
+ୀ = ୪ 4
+ୂ = ୫ 5
+ବ = ୬ 6
+ହ = ୭ 7 ଃ
+ଗ = ୮ 8 ଗ଼
+ଦ = ୯ 9
+ଜ = ୦ 0 ଜ୍ଞ ଜ଼ ଞ
+ଡ = ଡ଼ ଢ଼
+ର = ୃ ଋ ର୍
+କ = କ୍ଷ କ଼ ଖ଼
+ତ = ତ୍ର
+ସ = ଶ ଷ ଶ୍ର
+ି = ଼
+ଫ = ଫ଼
+। = ॥ . , ? \! ' " : ; - @ / ( ) ₹
+, = ; :

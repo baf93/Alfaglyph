@@ -27,12 +27,15 @@ such as `@system:accent1_600`, with a fallback for older phones: `@system:accent
 | `key.hint` | the small hint in the corner of a key | `key.text` at 45% |
 | `key.pressed` | a key while touched | `special` |
 | `special`, `special.text` | shift, delete, symbols, globe | grey, `key.text` |
-| `action`, `action.text` | the enter key | blue, white |
+| `action`, `action.text` | the enter key; leave `action` out and the theme takes the accent colour the user chose in the settings | the user's accent, readable text |
 | `preview`, `preview.text` | the bubble above the finger | `key`, `key.text` |
 | `popup`, `popup.text` | long-press alternatives | `key`, `key.text` |
 | `popup.selected`, `popup.selected.text` | the alternative under the finger | `action`, white |
 | `shadow` | a thin shadow under each key | none |
 | `border` | an outline around each key | none |
+| `border.width` | thickness of the outline, in dp (0.5–8) | 1 |
+| `shadow.x`, `shadow.y` | where the shadow falls, in dp (−8–8): 3 and 3 give a hard offset shadow | 0, 1 |
+| `key.hint.position` | the small digit: `corner`, `inside` (away from a drawn edge) or `top` (centred above the letter) | `corner` |
 | `key.radius` | corner radius, in dp (0–40) | 6 |
 | `key.gap` | space between keys, in dp (0–12) | 3 |
 | `text.size` | size of the labels, in % (50–200) | 100 |

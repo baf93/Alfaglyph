@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by tools/store/icon.py: the icon in one colour, for themed icons (Android 13+). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="3.4" android:strokeLineJoin="round"
+        android:pathData="M39.0,32.7h29.999999999999993a8.3,8.3 0,0 1,8.3,8.3v23.999999999999993a8.3,8.3 0,0 1,-8.3,8.3h-29.999999999999993a8.3,8.3 0,0 1,-8.3,-8.3v-23.999999999999993a8.3,8.3 0,0 1,8.3,-8.3z" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M38,66L46,41L54,66M41,58h10" />
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M72.5,50c-2,-4.5 -10,-5 -11.5,2.5c-1.4,7 4.6,11 9,5c2,-3 3,-7 3,-9.5c0,5 1,11 3.5,12" />
+</vector>

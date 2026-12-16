@@ -1,0 +1,27 @@
+# Serbian, Cyrillic script.
+name = ЉЊЕРТЗ
+languages = sr mk
+direction = ltr
+base = common
+
+[letters]
+љ њ е р т з у и о п ш
+а с д ф г х ј к л ч ћ
+!shift*1.5 џ ц в б н м ђ ж !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+љ = 1
+њ = 2
+е = 3
+р = 4
+т = 5
+з = 6 ѕ
+у = 7
+и = 8
+о = 9
+п = 0
+ђ = ѓ
+ћ = ќ
+. = … , ? \! ' " „ “ : ; - @ / ( )
+, = ; :

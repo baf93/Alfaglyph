@@ -1,0 +1,62 @@
+# Gujarati: InScript, made by tools/layouts/inscript.py from hindi.txt. Do not edit by hand.
+name = ગુજરાતી ઇનસ્ક્રિપ્ટ
+languages = gu
+direction = ltr
+case = none
+base = common
+
+[letters]
+ૌ ૈ ા ી ૂ બ હ ગ દ જ ડ
+ો ે ્ િ ુ પ ર ક ત ચ ટ
+!shift*1.5 ં મ ન વ લ સ ય !delete*1.5
+!symbols*1.5 !emoji , । !space*4 !enter*1.5
+
+[shift]
+ૌ = ઔ
+ૈ = ઐ
+ા = આ
+ી = ઈ
+ૂ = ઊ
+બ = ભ
+હ = ઙ
+ગ = ઘ
+દ = ધ
+જ = ઝ
+ડ = ઢ
+ો = ઓ
+ે = એ
+્ = અ
+િ = ઇ
+ુ = ઉ
+પ = ફ
+ક = ખ
+ત = થ
+ચ = છ
+ટ = ઠ
+ં = ઁ
+મ = ણ
+લ = ળ
+સ = શ
+ય = ય઼
+
+[long]
+ૌ = ૧ 1
+ૈ = ૨ 2 ૅ
+ા = ૩ 3
+ી = ૪ 4
+ૂ = ૫ 5
+બ = ૬ 6
+હ = ૭ 7 ઃ
+ગ = ૮ 8 ગ઼
+દ = ૯ 9
+જ = ૦ 0 જ્ઞ જ઼ ઞ
+ડ = ડ઼ ઢ઼
+ર = ૃ ઋ ર્
+ક = ક્ષ ક઼ ખ઼
+ત = ત્ર
+સ = શ ષ શ્ર
+િ = ઼
+્ = ૐ
+ફ = ફ઼
+। = ॥ . , ? \! ' " : ; - @ / ( ) ₹
+, = ; :

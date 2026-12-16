@@ -14,6 +14,11 @@ android {
         versionName = "0.1"
     }
 
+    // Dictionaries are read straight from the APK (memory-mapped): they must not be compressed.
+    androidResources {
+        noCompress += listOf("dict", "next")
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

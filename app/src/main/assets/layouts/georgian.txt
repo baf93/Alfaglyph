@@ -1,0 +1,31 @@
+# Georgian: phonetic QWERTY. Georgian has no capital letters: the letters that
+# Shift gives on a computer (ჭ ღ თ შ ჟ ძ ჩ) are on long press.
+name = ქწერტყ
+languages = ka
+direction = ltr
+case = none
+base = common
+
+[letters]
+ქ წ ე რ ტ ყ უ ი ო პ
+ა ს დ ფ გ ჰ ჯ კ ლ
+ზ ხ ც ვ ბ ნ მ !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+ქ = 1
+წ = 2 ჭ
+ე = 3
+რ = 4 ღ
+ტ = 5 თ
+ყ = 6
+უ = 7
+ი = 8
+ო = 9
+პ = 0
+ს = შ
+ჯ = ჟ
+ზ = ძ
+ც = ჩ
+. = … , ? \! ' " „ “ : ; - @ / ( )
+, = ; :

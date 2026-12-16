@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A key with an "A" and an alpha: every alphabet. -->
+<!-- Made by tools/store/icon.py: a key with a Latin A and a Greek alpha, every alphabet. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF"
-        android:pathData="M36,34h36a6,6 0,0 1,6 6v28a6,6 0,0 1,-6 6h-36a6,6 0,0 1,-6 -6v-28a6,6 0,0 1,6 -6z" />
-    <path android:strokeColor="#1A73E8" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M39,66L47,42L55,66M42,58h10" />
-    <path android:strokeColor="#1A73E8" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M71,52c-2,-4 -9,-4 -10,3c-1,6 4,10 8,5c2,-3 3,-7 3,-9c0,4 1,10 3,11" />
+    <path android:fillColor="#BDB5AA" android:pathData="M39,35h30a10,10 0,0 1,10,10v24a10,10 0,0 1,-10,10h-30a10,10 0,0 1,-10,-10v-24a10,10 0,0 1,10,-10z" />
+    <path android:fillColor="#F2EEE8" android:pathData="M39,31h30a10,10 0,0 1,10,10v24a10,10 0,0 1,-10,10h-30a10,10 0,0 1,-10,-10v-24a10,10 0,0 1,10,-10z" />
+    <path android:strokeColor="#1B1A1F" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M38,66L46,41L54,66M41,58h10" />
+    <path android:strokeColor="#2F8F7E" android:strokeWidth="4.6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M72.5,50c-2,-4.5 -10,-5 -11.5,2.5c-1.4,7 4.6,11 9,5c2,-3 3,-7 3,-9.5c0,5 1,11 3.5,12" />
 </vector>

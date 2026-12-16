@@ -191,12 +191,17 @@ def glass(out):
 def paper(out):
     noise(160, 160, (246, 240, 226), 6, 11, blur=0.6).save(out / "background.png")
 
-    def sketch(size, ink, strokes=3, seed=1, fill=None):
+    def sketch(size, ink, strokes=3, seed=1, fill=None, card=(255, 253, 246, 235)):
         random.seed(seed)
         big = size * S
         img = blank(big, big)
         d = ImageDraw.Draw(img)
         m = big * 0.12
+        # A card of slightly whiter paper under the pencil line, with a soft pencil shadow.
+        shade = blank(big, big)
+        ImageDraw.Draw(shade).rounded_rectangle((m + big * 0.03, m + big * 0.05, big - m + big * 0.02, big - m + big * 0.03), radius=big * 0.14, fill=(90, 80, 60, 45))
+        img.alpha_composite(shade.filter(ImageFilter.GaussianBlur(big * 0.015)))
+        d.rounded_rectangle((m, m, big - m, big - m), radius=big * 0.14, fill=card)
         if fill:
             d.rounded_rectangle((m + big * 0.02, m + big * 0.04, big - m, big - m - big * 0.02), radius=big * 0.14, fill=fill)
         for _ in range(strokes):

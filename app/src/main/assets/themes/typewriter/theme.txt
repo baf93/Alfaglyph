@@ -36,3 +36,5 @@ popup = #EEE6D4
 popup.text = #2B2118
 popup.selected = #B02A24
 key.gap = 1dp
+
+key.hint.position = top

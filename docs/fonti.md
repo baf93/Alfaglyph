@@ -35,6 +35,13 @@ Non servono: modelli neurali (per ora), dataset di gesti per lo swipe (l'algorit
 - I **dizionari generati** escono come file dati con licenza propria e attribuzioni (CC BY-SA 4.0 per quelli che derivano da Wikipedia), più gli script che li generano. La pagina di CC avverte che il passaggio BY-SA → GPLv3 è pensato per contenuti difficili da separare dal codice: tenere i dati come file distinti con la loro licenza evita la questione. Sul Play Store non cambia niente: GPL e CC BY-SA permettono la vendita e la distribuzione.
 - Schermata "Licenze e fonti" nell'app con tutte le attribuzioni (obbligatoria per SCOWL, CLDR, Wikipedia, Tatoeba se non CC0, Google Ngram se usato).
 
+## Come le usiamo (16/12/2026)
+
+- **Wikipedia letta al volo**: lo strumento `tools/dict/count-wikipedia.sh` legge il dump mentre arriva e conta parole e coppie di parole senza salvarlo (sul Mac restano solo i conteggi, qualche centinaio di MB, fuori dal repository). Italiano: tutto il dump (4,3 GB compressi). Inglese: i primi sei pezzi (circa 2,5 GB compressi su 26). Si rifà uguale per ogni lingua, quando serve.
+- Dai conteggi `tools/dict/build.py` fa il dizionario dell'app (`assets/dict/<lingua>.dict`): le parole più frequenti con la frequenza, sotto **CC BY-SA 4.0** come Wikipedia. Da aggiungere: schermata "Licenze e fonti" con l'attribuzione.
+- **Tatoeba** (italiano e inglese scaricati il 16/12/2026, spagnolo anche, CC BY 2.0 FR, attribuzione nella schermata delle licenze): `tools/dict/count-tatoeba.py` conta parole, coppie e terne delle frasi per la lingua parlata, che Wikipedia non ha ("come stai"); `merge-counts.py` le somma ai conteggi di Wikipedia con un peso. Fuori dai conteggi le frasi con l'id che finisce per 0, che servono solo a misurare (`sentences.py`), e quelle con i personaggi fissi di Tatoeba (Tom, Mary...), che altrimenti diventerebbero fra le parole più comuni.
+- Da fare: controllo delle parole con il dizionario LibreOffice (italiano) e SCOWL (inglese).
+
 ## Fonti escluse
 
 | Fonte | Licenza trovata | Perché no |
@@ -54,3 +61,9 @@ Non servono: modelli neurali (per ora), dataset di gesti per lo swipe (l'algorit
 - **ItWaC** (WaCky): la pagina risponde con errore. Non usarla senza verifica.
 - **"How We Swipe"** (dataset di gesti, Leiva e altri, 2021): licenza non trovata. Sarebbe utile solo per tarare lo swipe; possiamo farne a meno registrando i nostri gesti sul telefono di laboratorio.
 - **Pesi dei modelli Whisper**: da verificare solo se si arriva alla dettatura.
+
+## Emoji (16/12/2026)
+
+- **Unicode `emoji-test.txt`** (versione 18.0), https://unicode.org/Public/emoji/latest/emoji-test.txt. Licenza: Unicode License v3 (https://www.unicode.org/license.txt), permissiva, compatibile con GPLv3 e con il Play Store; chiede di conservare l'avviso di copyright, che sta in testa a `app/src/main/assets/emoji/emoji.txt`. Usato da `tools/emoji/build.py` per l'elenco e i gruppi delle emoji; i disegni sono quelli del telefono, non ne distribuiamo.
+- **Spagnolo** (16/12/2026): conteggi di Wikipedia (coppie, senza terne) più Tatoeba con peso 20, come italiano e inglese. Sulle frasi di prova di Tatoeba: parola prevista prima di scriverla 24,3%, tocchi risparmiati 39,1%, parola giusta nella striscia con errori di battitura 93,1%.
+- **Terne di Wikipedia** (16/12/2026): riconteggio di italiano e inglese con le terne (limiti 5 milioni di coppie e 4 milioni di terne, per stare negli 8 GB del Mac). Dizionari ricostruiti con Wikipedia + Tatoeba ×20: sulle frasi di prova di Tatoeba non migliorano (italiano: parola prevista 32,1% → 31,1%, scritte esattamente 85,8% → 85,5%; inglese uguale) e il file .next raddoppia (13 MB). Restano i dizionari di prima, con il contesto di due parole solo da Tatoeba.

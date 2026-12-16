@@ -1,0 +1,28 @@
+# Swedish and Finnish: QWERTY with å, ö, ä.
+name = QWERTY å ä ö
+languages = sv fi
+direction = ltr
+base = common
+
+[letters]
+q w e r t y u i o p å
+a s d f g h j k l ö ä
+!shift*1.5 z x c v b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+q = 1
+w = 2
+e = 3 é è
+r = 4
+t = 5
+y = 6 ü
+u = 7 ü
+i = 8
+o = 9 ø ó
+p = 0
+a = æ á à
+s = š
+z = ž
+. = … , ? \! ' " ” : ; - @ / ( )
+, = ; :

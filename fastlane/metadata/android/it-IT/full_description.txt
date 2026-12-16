@@ -1,0 +1,42 @@
+Alfaglyph è una tastiera per Android scritta da zero, gratuita e open source (GPLv3).
+
+<b>Privata per come è fatta</b>
+• Nessun permesso per internet: è Android stesso a impedire all'app di mandare qualunque cosa, ovunque.
+• Quello che impara da come scrivi resta sul telefono, nella sua memoria cifrata. Non impara mai nei campi password né nelle schede in incognito.
+• Modalità riservata: un tocco e per dieci minuti non impara e non tiene niente.
+• "Cosa ho imparato": vedi ogni parola imparata, cerchi, ne dimentichi una, o lasci che quelle non usate se ne vadano da sole.
+• Gli appunti restano solo in memoria, per un'ora; le password copiate da un password manager sono coperte e spariscono dopo due minuti.
+
+<b>Scrivere</b>
+• Suggerimenti e correzione, prudente o decisa, che imparano le tue parole e i nomi.
+• Scrittura a gesti: scorri sulle lettere per scrivere una parola.
+• Previsioni in italiano, inglese e spagnolo, costruite da Wikipedia e Tatoeba; altre lingue in arrivo.
+• Scrivi in due lingue insieme, senza cambiare tastiera.
+• Scorciatoie di testo: scrivi "indir" e arriva tutto l'indirizzo.
+• Annulla e ripeti per quello che cancelli, in ogni app.
+• I suggerimenti del tuo password manager direttamente nella tastiera.
+
+<b>Ogni alfabeto</b>
+• Più di 30 disposizioni: QWERTY, AZERTY, QWERTZ, greco, cirillico, arabo, ebraico, armeno, georgiano, devanagari e altre scritture indiane, coreano e altre.
+• Una griglia 3×3 a tasti grandi, per una mano: tocchi per la lettera grande, scorri per quelle piccole.
+• Emoji divise per gruppo, con i toni della pelle.
+
+<b>Gesti</b>
+• Scorri sulla barra spaziatrice per spostare il cursore, anche su e giù; tenendo premuto Maiuscola selezioni.
+• Scorri a sinistra da cancella per cancellare parole intere.
+• Scorri da ?123 a un simbolo per scriverlo e tornare alle lettere.
+
+<b>Il tuo stile</b>
+• Più di 20 temi, dal semplice alla macchina da scrivere, al neon, alla carta; qualunque colore d'accento.
+• Importa i tuoi temi: sono semplici file di testo, anche con immagini.
+• Modalità a una mano, altezza regolabile.
+
+<b>Accessibile</b>
+• TalkBack legge il tasto sotto il dito e scrive quando lo stacchi.
+• Tema ad alto contrasto; le scritte seguono la dimensione del testo del telefono.
+
+<b>Backup come vuoi tu</b>
+• Spento in partenza. Se lo accendi, il backup di Android si usa solo quando è cifrato end-to-end con il blocco schermo.
+• Oppure esporti tutto in un file protetto da una password che scegli tu, e lo importi su un altro telefono.
+
+Codice sorgente, segnalazioni e traduzioni: https://github.com/baf93/Alfaglyph

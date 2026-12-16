@@ -1,0 +1,67 @@
+# Hindi (and Marathi, Nepali): Devanagari InScript, the Indian standard. Vowel signs
+# (ा ि ी ...) join the consonant before them; Shift gives the full vowels and the
+# aspirated consonants. No capital letters.
+name = इनस्क्रिप्ट
+languages = hi mr ne
+direction = ltr
+case = none
+base = common
+
+[letters]
+ौ ै ा ी ू ब ह ग द ज ड
+ो े ् ि ु प र क त च ट
+!shift*1.5 ं म न व ल स य !delete*1.5
+!symbols*1.5 !emoji , । !space*4 !enter*1.5
+
+[shift]
+ौ = औ
+ै = ऐ
+ा = आ
+ी = ई
+ू = ऊ
+ब = भ
+ह = ङ
+ग = घ
+द = ध
+ज = झ
+ड = ढ
+ो = ओ
+े = ए
+् = अ
+ि = इ
+ु = उ
+प = फ
+र = ऱ
+क = ख
+त = थ
+च = छ
+ट = ठ
+ं = ँ
+म = ण
+न = ऩ
+व = ऴ
+ल = ळ
+स = श
+य = य़
+
+[long]
+ौ = १ 1
+ै = २ 2 ॅ
+ा = ३ 3
+ी = ४ 4
+ू = ५ 5
+ब = ६ 6
+ह = ७ 7 ः
+ग = ८ 8 ग़
+द = ९ 9
+ज = ० 0 ज्ञ ज़ ञ
+ड = ड़ ढ़
+र = ृ ऋ र्
+क = क्ष क़ ख़
+त = त्र
+स = श ष श्र
+ि = ़
+् = ॐ
+फ = फ़
+। = ॥ . , ? \! ' " : ; - @ / ( ) ₹
+, = ; :

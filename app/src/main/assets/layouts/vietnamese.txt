@@ -1,0 +1,27 @@
+# Vietnamese: QWERTY, every vowel with its tones on long press, đ on d.
+name = QWERTY (Tiếng Việt)
+languages = vi
+direction = ltr
+base = common
+
+[letters]
+q w e r t y u i o p
+a s d f g h j k l
+!shift*1.5 z x c v b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+q = 1
+w = 2
+e = 3 ê è é ẻ ẽ ẹ ề ế ể ễ ệ
+r = 4
+t = 5
+y = 6 ỳ ý ỷ ỹ ỵ
+u = 7 ư ù ú ủ ũ ụ ừ ứ ử ữ ự
+i = 8 ì í ỉ ĩ ị
+o = 9 ô ơ ò ó ỏ õ ọ ồ ố ổ ỗ ộ ờ ớ ở ỡ ợ
+p = 0
+a = ă â à á ả ã ạ ằ ắ ẳ ẵ ặ ầ ấ ẩ ẫ ậ
+d = đ
+. = … , ? \! ' " : ; - @ / ( )
+, = ; :

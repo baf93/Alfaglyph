@@ -1,0 +1,26 @@
+# Russian: ЙЦУКЕН.
+name = ЙЦУКЕН
+languages = ru
+direction = ltr
+base = common
+
+[letters]
+й ц у к е н г ш щ з х
+ф ы в а п р о л д ж э
+!shift я ч с м и т ь б ю !delete
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+й = 1
+ц = 2
+у = 3
+к = 4
+е = 5 ё
+н = 6
+г = 7
+ш = 8
+щ = 9
+з = 0
+ь = ъ
+. = … , ? \! ' " « » : ; - @ / ( )
+, = ; :

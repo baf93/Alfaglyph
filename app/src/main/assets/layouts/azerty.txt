@@ -1,0 +1,28 @@
+# French: AZERTY.
+name = AZERTY
+languages = fr
+direction = ltr
+base = common
+
+[letters]
+a z e r t y u i o p
+q s d f g h j k l m
+!shift*1.5 w x c v b n ' !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+a = 1 à â æ á ä
+z = 2
+e = 3 é è ê ë
+r = 4
+t = 5
+y = 6 ÿ
+u = 7 ù û ü ú
+i = 8 î ï í
+o = 9 ô œ ö ó
+p = 0
+c = ç
+n = ñ
+' = ’ « » "
+. = … , ? \! ' " « » : ; - @ / ( )
+, = ; :

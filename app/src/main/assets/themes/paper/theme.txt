@@ -6,7 +6,8 @@ background.image = background.png
 background.image.mode = tile
 strip = #00000000
 strip.text = #464650
-font = casual
+font = cursive
+text.size = 118%
 
 key = #00000000
 key.text = #33333C
@@ -38,3 +39,5 @@ popup.selected = #FFEC5A
 popup.selected.text = #33333C
 border = #00000000
 key.gap = 0dp
+
+key.hint.position = inside

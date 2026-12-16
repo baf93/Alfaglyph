@@ -41,7 +41,13 @@ class Theme(
     val popupSelected: Int,
     val popupSelectedText: Int,
     val shadow: Int,
+    /** Where the shadow falls, in dp: a soft 1 dp below by default, a hard offset for bold themes. */
+    val shadowX: Float,
+    val shadowY: Float,
     val border: Int,
+    val borderWidthDp: Float,
+    /** Where the small digit sits on a key: corner, inside (further from the edge) or top (centred). */
+    val hintPosition: String,
     val radiusDp: Float,
     val gapDp: Float,
     val textScale: Float,
@@ -60,17 +66,30 @@ class Theme(
 
         /** Built-in themes, in the order shown in the settings. */
         val BUILT_IN = listOf(
-            "light", "dark", "black", "system", "contrast", "sand", "ocean", "forest", "rose",
+            "alfa-dark", "alfa-light", "light", "dark", "black", "system", "contrast", "sand", "ocean", "forest", "rose",
             "minimal", "line", "bubbles", "capsule", "brutal",
             "typewriter", "retro", "mechanical", "neon", "glass", "paper", "pixel",
         )
 
-        fun load(context: Context, id: String): Theme {
+        /** The theme [id]; if it has no accent of its own, the user's [accent] (see [Accent]). */
+        fun load(context: Context, id: String, accent: String = Accent.DEFAULT): Theme {
             val realId = if (id == AUTO) autoId(context) else id
             val files = files(context, realId)
             val text = files?.invoke(THEME_FILE)?.toString(Charsets.UTF_8)
                 ?: return parse(context, "light", files(context, "light")!!)
-            return parse(context, realId, files, text)
+            val values = readValues(text)
+            if ("action" in values) return parse(context, realId, files, text)
+            val background = values["background"]?.let { parseColor(context, it) } ?: 0xFFE8EAED.toInt()
+            val (color, on) = Accent.of(accent).forBackground(background)
+            fun hex(c: Int) = "#%08X".format(c)
+            val accented = buildString {
+                append(text).append("\naction = ").append(hex(color))
+                if ("action.text" !in values) append("\naction.text = ").append(hex(on))
+                if ("popup.selected" !in values) append("\npopup.selected = ").append(hex(color))
+                if ("popup.selected.text" !in values) append("\npopup.selected.text = ").append(hex(on))
+                append("\n")
+            }
+            return parse(context, realId, files, accented)
         }
 
         /** Themes the user imported, oldest first. */
@@ -109,7 +128,7 @@ class Theme(
 
         fun autoId(context: Context): String {
             val night = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
-            return if (night == Configuration.UI_MODE_NIGHT_YES) "dark" else "light"
+            return if (night == Configuration.UI_MODE_NIGHT_YES) "alfa-dark" else "alfa-light"
         }
 
         /** The theme's name in the user's language, without parsing the whole file. */
@@ -169,7 +188,11 @@ class Theme(
                 popupSelected = color("popup.selected", action),
                 popupSelectedText = color("popup.selected.text", Color.WHITE),
                 shadow = color("shadow", Color.TRANSPARENT),
+                shadowX = number("shadow.x", 0f, -8f..8f),
+                shadowY = number("shadow.y", 1f, -8f..8f),
                 border = color("border", Color.TRANSPARENT),
+                borderWidthDp = number("border.width", 1f, 0.5f..8f),
+                hintPosition = choice(values, known, problems, "key.hint.position", listOf("corner", "inside", "top"), "corner"),
                 radiusDp = number("key.radius", 6f, 0f..40f),
                 gapDp = number("key.gap", 3f, 0f..12f),
                 textScale = number("text.size", 100f, 50f..200f) / 100f,

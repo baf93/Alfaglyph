@@ -28,8 +28,11 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import app.alfaglyph.R
+import app.alfaglyph.layout.Layout
+import app.alfaglyph.theme.Accent
 import app.alfaglyph.theme.Theme
 import app.alfaglyph.theme.ThemeImport
+import java.util.Locale
 
 /**
  * First run (turn the keyboard on, choose it) and the settings. Built in code,
@@ -40,8 +43,12 @@ class SettingsActivity : Activity() {
 
     private lateinit var prefs: Prefs
     private lateinit var pal: Palette
-    private lateinit var setupCard: LinearLayout
-    private lateinit var readyRow: View
+    private var setupCard: LinearLayout? = null
+    private var readyRow: View? = null
+    private lateinit var scroll: ScrollView
+    /** The page shown: [MAIN], or one of the sections. */
+    private var page = MAIN
+    private var backCallback: Any? = null
     private val tiles = ArrayList<Pair<String, View>>()
     private lateinit var grid: LinearLayout
 
@@ -67,30 +74,91 @@ class SettingsActivity : Activity() {
             )
         }
 
-        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        column.addView(header())
-        setupCard = setupCard()
-        column.addView(setupCard)
-        column.addView(appearanceCard())
-        column.addView(typingCard())
-        column.addView(privacyCard())
-        column.addView(footer())
-
         // The page stays where it is when the keyboard changes size (height, theme):
         // without this it jumps back to the test field at every change.
-        val scroll = object : ScrollView(this) {
+        scroll = object : ScrollView(this) {
             override fun computeScrollDeltaToGetChildRectOnScreen(rect: android.graphics.Rect) = 0
-        }.apply {
-            isFillViewport = true
-            addView(column, MATCH_PARENT, WRAP_CONTENT)
-        }
-        val pad = px(16f)
+        }.apply { isFillViewport = true }
+        setContentView(scroll)
+        // The system bars: remembered, because Android sends them once, not at every page.
         scroll.setOnApplyWindowInsetsListener { _, insets ->
             @Suppress("DEPRECATION")
-            column.setPadding(pad, pad + insets.systemWindowInsetTop, pad, pad + insets.systemWindowInsetBottom)
+            barTop = insets.systemWindowInsetTop
+            @Suppress("DEPRECATION")
+            barBottom = insets.systemWindowInsetBottom
+            padColumn()
             insets
         }
-        setContentView(scroll)
+        show(savedInstanceState?.getInt(PAGE, MAIN) ?: MAIN)
+    }
+
+    private var barTop = 0
+    private var barBottom = 0
+
+    /** Room around the page, below the status bar and above the navigation bar. */
+    private fun padColumn() {
+        val column = scroll.getChildAt(0) ?: return
+        val pad = px(16f)
+        column.setPadding(pad, pad + barTop, pad, pad + barBottom)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(PAGE, page)
+    }
+
+    /**
+     * Shows the main page (setup, a field to try the keyboard, the list of sections) or one
+     * section on its own page, with a back arrow; back returns to the main page.
+     */
+    private fun show(which: Int) {
+        page = which
+        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        setupCard = null
+        readyRow = null
+        if (which == MAIN) {
+            column.addView(header())
+            column.addView(setupCard().also { setupCard = it })
+            column.addView(tryCard())
+            column.addView(sectionsCard())
+            column.addView(footer())
+        } else if (which == LEARNED) {
+            column.addView(pageHeader(R.string.learned_title))
+            column.addView(learnedCard())
+        } else {
+            column.addView(pageHeader(SECTIONS.first { it.id == which }.title))
+            when (which) {
+                LANGUAGES -> { column.addView(languagesCard()); column.addView(layoutsCard()) }
+                APPEARANCE -> { column.addView(tryCard()); column.addView(heightCard()); column.addView(themeCard()) }
+                CORRECTION -> { column.addView(correctionCard()); column.addView(shortcutsCard()) }
+                KEYS -> { column.addView(feedbackCard()); column.addView(keysCard()) }
+                ABOUT -> { column.addView(privacyCard()); column.addView(backupCard()); column.addView(licencesCard()); column.addView(footer()) }
+            }
+        }
+        scroll.removeAllViews()
+        scroll.addView(column, MATCH_PARENT, WRAP_CONTENT)
+        scroll.scrollTo(0, 0)
+        padColumn()
+        setBackHandling(which != MAIN)
+        updateStatus()
+    }
+
+    /** Back on a section returns to the main page; on the main page it leaves as usual. */
+    private fun setBackHandling(onSection: Boolean) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val dispatcher = onBackInvokedDispatcher
+        (backCallback as? android.window.OnBackInvokedCallback)?.let { dispatcher.unregisterOnBackInvokedCallback(it) }
+        backCallback = null
+        if (onSection) {
+            val cb = android.window.OnBackInvokedCallback { show(parentOf(page)) }
+            dispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
+            backCallback = cb
+        }
+    }
+
+    @Deprecated("Activity API, for Android 12 and older")
+    override fun onBackPressed() {
+        if (page != MAIN) show(parentOf(page)) else @Suppress("DEPRECATION") super.onBackPressed()
     }
 
     override fun onResume() {
@@ -130,28 +198,69 @@ class SettingsActivity : Activity() {
         })
     }
 
-    private fun appearanceCard() = card().apply {
-        addView(sectionTitle(R.string.appearance))
-        readyRow = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(label(getString(R.string.status_ready), 14f, pal.secondary).apply {
-                setPadding(0, 0, 0, px(8f))
-            })
-            addView(EditText(context).apply {
-                setHint(R.string.try_here)
-                textSize = 16f
-                setTextColor(pal.text)
-                setHintTextColor(pal.secondary)
-                background = rounded(pal.field, px(14f).toFloat())
-                setPadding(px(16f), px(14f), px(16f), px(14f))
-            }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(12f) })
-        }
-        addView(readyRow)
+    /** A field to try the keyboard in, once it is chosen. */
+    private fun tryCard() = card().apply {
+        readyRow = this
+        addView(label(getString(R.string.status_ready), 14f, pal.secondary).apply {
+            setPadding(0, 0, 0, px(8f))
+        })
+        addView(EditText(context).apply {
+            setHint(R.string.try_here)
+            textSize = 16f
+            setTextColor(pal.text)
+            setHintTextColor(pal.secondary)
+            background = rounded(pal.field, px(14f).toFloat())
+            setPadding(px(16f), px(14f), px(16f), px(14f))
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
 
-        addView(subTitle(R.string.theme))
+    /** Every section, one row each: a tap opens it on its own page. */
+    private fun sectionsCard() = card().apply {
+        setPadding(px(8f), px(6f), px(8f), px(6f))
+        SECTIONS.forEachIndexed { i, sec ->
+            if (i > 0) addView(divider())
+            val summary = if (sec.id == LANGUAGES) {
+                prefs.languages.joinToString(", ") { languageName(it) } + " · " +
+                    prefs.layouts.joinToString(", ") { id -> Layout.available(assets).firstOrNull { it.id == id }?.name ?: id }
+            } else getString(sec.summary)
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(px(12f), px(14f), px(8f), px(14f))
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(label(getString(sec.title), 16f, pal.text, bold = true))
+                    addView(label(summary, 13f, pal.secondary).apply {
+                        maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(0, px(2f), 0, 0)
+                    })
+                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                addView(label("›", 26f, pal.secondary).apply { setPadding(px(12f), 0, 0, px(4f)) })
+                background = android.graphics.drawable.RippleDrawable(
+                    ColorStateList.valueOf(pal.accentSoft), null, rounded(Color.WHITE, px(16f).toFloat()))
+                setOnClickListener { show(sec.id) }
+            })
+        }
+    }
+
+    /** A section's own title, with an arrow back to the main page. */
+    private fun pageHeader(title: Int) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, px(8f), 0, px(16f))
+        addView(label("←", 24f, pal.text).apply {
+            gravity = Gravity.CENTER
+            contentDescription = getString(R.string.back)
+            setOnClickListener { show(parentOf(page)) }
+        }, LinearLayout.LayoutParams(px(48f), px(48f)))
+        addView(label(getString(title), 24f, pal.text, bold = true).apply { setPadding(px(4f), 0, 0, 0) })
+    }
+
+    private fun themeCard() = card().apply {
+        addView(sectionTitle(R.string.theme))
         grid = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         addView(grid)
         fillGrid()
+        addView(accentRow())
         addView(label(getString(R.string.import_theme), 15f, pal.accent, bold = true).apply {
             gravity = Gravity.CENTER
             background = GradientDrawable().apply {
@@ -165,7 +274,10 @@ class SettingsActivity : Activity() {
             setPadding(0, px(2f), 0, px(8f))
         })
 
-        addView(subTitle(R.string.height))
+    }
+
+    private fun heightCard() = card().apply {
+        addView(sectionTitle(R.string.height))
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -216,7 +328,26 @@ class SettingsActivity : Activity() {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
-        if (requestCode != PICK_THEME || resultCode != RESULT_OK || uri == null) return
+        if (resultCode != RESULT_OK || uri == null) return
+        if (requestCode == EXPORT_LEARNED) {
+            askPassword(export = true) { pw ->
+                runCatching { app.alfaglyph.backup.BackupFile.export(this, uri, pw); R.string.exported }
+                    .getOrDefault(R.string.export_failed)
+            }
+            return
+        }
+        if (requestCode == IMPORT_LEARNED) {
+            askPassword(export = false) { pw ->
+                try {
+                    app.alfaglyph.backup.BackupFile.import(this, uri, pw)
+                    runOnUiThread { recreate() } // the settings shown change too
+                    R.string.imported
+                } catch (_: app.alfaglyph.backup.BackupFile.WrongPassword) { R.string.wrong_password
+                } catch (_: Exception) { R.string.not_learned_file }
+            }
+            return
+        }
+        if (requestCode != PICK_THEME) return
         val result = runCatching { ThemeImport.import(this, uri) }
             .getOrElse { ThemeImport.Result(null, null, listOf(it.message ?: it.javaClass.simpleName)) }
         if (result.id != null) {
@@ -250,8 +381,9 @@ class SettingsActivity : Activity() {
     }
 
     private fun themeTile(id: String): View {
-        val themes = if (id == Theme.AUTO) listOf(Theme.load(this, "light"), Theme.load(this, "dark"))
-        else listOf(Theme.load(this, id))
+        val accent = prefs.accent
+        val themes = if (id == Theme.AUTO) listOf(Theme.load(this, "alfa-light", accent), Theme.load(this, "alfa-dark", accent))
+        else listOf(Theme.load(this, id, accent))
         val name = if (id == Theme.AUTO) getString(R.string.theme_auto_short) else Theme.displayName(this, id)
         val tile = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -292,22 +424,375 @@ class SettingsActivity : Activity() {
         }
     }
 
-    private fun typingCard() = card().apply {
-        addView(sectionTitle(R.string.typing))
+    private fun languageName(code: String): String {
+        val shown = Locale.getDefault()
+        return Locale.forLanguageTag(code).getDisplayName(shown).replaceFirstChar { it.titlecase(shown) }
+    }
+
+    /** Adds [id] to [list] or takes it away; refuses to leave the list empty. */
+    private fun switchIn(list: List<String>, id: String, on: Boolean, save: (List<String>) -> Unit): Boolean = when {
+        on -> { if (id !in list) save(list + id); true }
+        list.size <= 1 -> false
+        else -> { save(list - id); true }
+    }
+
+    /** The languages the keyboard recognises while you write: not the same thing as the keys. */
+    private fun languagesCard() = card().apply {
+        addView(sectionTitle(R.string.languages))
+        addView(label(getString(R.string.languages_sub), 13f, pal.secondary).apply { setPadding(0, 0, 0, px(4f)) })
+        val codes = Layout.languages(assets).sortedBy { languageName(it) }
+        for ((i, code) in codes.withIndex()) {
+            if (i > 0) addView(divider())
+            addView(toggle(languageName(code), null, code in prefs.languages) { on ->
+                switchIn(prefs.languages, code, on) { prefs.languages = it }
+            })
+        }
+    }
+
+    /** The layouts of keys to switch between with a long press on the space bar. */
+    private fun layoutsCard() = card().apply {
+        addView(sectionTitle(R.string.layouts))
+        addView(label(getString(R.string.layouts_sub), 13f, pal.secondary).apply { setPadding(0, 0, 0, px(4f)) })
+        for ((i, info) in Layout.available(assets).withIndex()) {
+            if (i > 0) addView(divider())
+            val suits = getString(R.string.layout_suits, info.languages.take(4).joinToString(", ") { languageName(it) } +
+                if (info.languages.size > 4) ", …" else "")
+            addView(toggle(info.name, suits, info.id in prefs.layouts) { on ->
+                switchIn(prefs.layouts, info.id, on) { prefs.layouts = it }
+            })
+        }
+    }
+
+    /** What a key does under the finger: vibration and sound. */
+    private fun feedbackCard() = card().apply {
+        addView(sectionTitle(R.string.feedback))
         addView(toggle(R.string.vibration, R.string.vibration_sub, prefs.vibration) { prefs.vibration = it })
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, px(8f))
+            addView(label(getString(R.string.softer), 13f, pal.secondary))
+            addView(SeekBar(context).apply {
+                max = 99
+                progress = prefs.vibrationStrength - 1
+                progressTintList = ColorStateList.valueOf(pal.accent)
+                thumbTintList = ColorStateList.valueOf(pal.accent)
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(s: SeekBar, value: Int, fromUser: Boolean) {
+                        if (fromUser) { prefs.vibrationStrength = value + 1; buzz(value + 1) }
+                    }
+                    override fun onStartTrackingTouch(s: SeekBar) {}
+                    override fun onStopTrackingTouch(s: SeekBar) {}
+                })
+            }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+            addView(label(getString(R.string.stronger), 13f, pal.secondary))
+        })
         addView(divider())
         addView(toggle(R.string.sound, R.string.sound_sub, prefs.sound) { prefs.sound = it })
+    }
+
+    /** The keys themselves: the digits on the top row, one-handed mode. */
+    private fun keysCard() = card().apply {
+        addView(sectionTitle(R.string.keys))
+        addView(toggle(R.string.hints, R.string.hints_sub, prefs.hints) { prefs.hints = it })
+        addView(divider())
+        addView(toggle(R.string.one_hand, R.string.one_hand_sub, prefs.oneHand != 0) { prefs.oneHand = if (it) 2 else 0 })
+        addView(divider())
+        addView(toggle(R.string.clip_passwords, R.string.clip_passwords_sub, prefs.clipPasswords) { prefs.clipPasswords = it })
+    }
+
+    /** What the keyboard changes in what you write. */
+    private fun correctionCard() = card().apply {
+        addView(toggle(R.string.swipe, R.string.swipe_sub, prefs.swipe) { prefs.swipe = it })
+        addView(divider())
+        addView(choice(R.string.autocorrect, R.string.autocorrect_sub,
+            listOf(R.string.autocorrect_off, R.string.autocorrect_prudent, R.string.autocorrect_decisive), prefs.autocorrect) { prefs.autocorrect = it })
         addView(divider())
         addView(toggle(R.string.auto_caps, R.string.auto_caps_sub, prefs.autoCaps) { prefs.autoCaps = it })
         addView(divider())
         addView(toggle(R.string.double_space, R.string.double_space_sub, prefs.doubleSpacePeriod) { prefs.doubleSpacePeriod = it })
         addView(divider())
-        addView(toggle(R.string.hints, R.string.hints_sub, prefs.hints) { prefs.hints = it })
+        addView(toggle(R.string.learn, R.string.learn_sub, prefs.learn) { prefs.learn = it })
+        addView(label(getString(R.string.forget), 15f, pal.accent, bold = true).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                cornerRadius = px(20f).toFloat(); setStroke(px(1f), pal.divider)
+            }
+            setPadding(px(16f), px(12f), px(16f), px(12f))
+            setOnClickListener { confirmForget() }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(6f); bottomMargin = px(8f) })
+        addView(label(getString(R.string.learned_open), 15f, pal.accent, bold = true).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                cornerRadius = px(20f).toFloat(); setStroke(px(1f), pal.divider)
+            }
+            setPadding(px(16f), px(12f), px(16f), px(12f))
+            setOnClickListener { show(LEARNED) }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(8f) })
     }
+
+    private fun parentOf(which: Int) = if (which == LEARNED) CORRECTION else MAIN
+
+    // ------------------------------------------------------------ what was learned
+
+    private var learnedModel: app.alfaglyph.dict.UserModel? = null
+    private var learnedList: LinearLayout? = null
+    private var learnedCount: TextView? = null
+    private var learnedQuery = ""
+
+    /**
+     * The words the keyboard learned: search, forget one, and how long unused words stay.
+     * Read from the file the keyboard writes (it saves when it hides); each change is written
+     * at once and the keyboard reads the file again.
+     */
+    private fun learnedCard() = card().apply {
+        val model = app.alfaglyph.dict.UserModel.open(this@SettingsActivity, prefs.learnExpiry)
+        learnedModel = model
+        learnedQuery = ""
+        val days = listOf(0, 90, 180, 365)
+        addView(choice(R.string.learn_expiry, R.string.learn_expiry_sub,
+            listOf(R.string.expiry_never, R.string.expiry_3m, R.string.expiry_6m, R.string.expiry_1y),
+            days.indexOf(prefs.learnExpiry).coerceAtLeast(0)) { i ->
+            prefs.learnExpiry = days[i]
+            learnedModel?.let { m -> m.expire(days[i]); m.saveNow(); prefs.reloadLearned(); fillLearned() }
+        })
+        addView(divider())
+        if (model == null) {
+            addView(label(getString(R.string.learned_locked), 14f, pal.secondary).apply { setPadding(0, px(12f), 0, px(12f)) })
+            return@apply
+        }
+        addView(android.widget.EditText(context).apply {
+            setHint(R.string.learned_search); setSingleLine()
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) { learnedQuery = s?.toString().orEmpty(); fillLearned() }
+            })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(8f) })
+        learnedCount = label("", 13f, pal.secondary).apply { setPadding(0, px(8f), 0, px(4f)) }
+        addView(learnedCount)
+        learnedList = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        addView(learnedList)
+        fillLearned()
+    }
+
+    private fun fillLearned() {
+        val box = learnedList ?: return
+        val model = learnedModel ?: return
+        box.removeAllViews()
+        val all = model.entries()
+        val q = app.alfaglyph.dict.Dictionary.fold(learnedQuery.trim())
+        val found = all.filter { q.isEmpty() || app.alfaglyph.dict.Dictionary.fold(it.word).contains(q) }
+            .sortedWith(compareByDescending<app.alfaglyph.dict.UserModel.Entry> { it.count }.thenBy { it.word })
+        learnedCount?.text = if (q.isEmpty()) resources.getQuantityString(R.plurals.learned_count, all.size, all.size)
+            else resources.getQuantityString(R.plurals.learned_found, found.size, found.size)
+        val today = app.alfaglyph.dict.UserModel.today()
+        for (e in found.take(LEARNED_SHOWN)) {
+            box.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, px(6f), 0, px(6f))
+                val ago = today - e.day
+                val whenText = when {
+                    ago <= 0 -> getString(R.string.learned_today)
+                    ago < 60 -> resources.getQuantityString(R.plurals.learned_days, ago, ago)
+                    else -> resources.getQuantityString(R.plurals.learned_months, ago / 30, ago / 30)
+                }
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(label(e.word, 16f, pal.text, bold = true))
+                    addView(label(resources.getQuantityString(R.plurals.learned_times, e.count, e.count) + " · " + whenText, 12f, pal.secondary))
+                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                addView(label("✕", 18f, pal.secondary).apply {
+                    gravity = Gravity.CENTER
+                    contentDescription = getString(R.string.learned_remove, e.word)
+                    setOnClickListener {
+                        model.remove(e.word)
+                        model.saveNow()
+                        prefs.reloadLearned()
+                        fillLearned()
+                    }
+                }, LinearLayout.LayoutParams(px(48f), px(48f)))
+            })
+        }
+        if (found.size > LEARNED_SHOWN) box.addView(label(getString(R.string.learned_more), 13f, pal.secondary).apply { setPadding(0, px(8f), 0, px(8f)) })
+    }
+
+    private fun exportLearned() {
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "application/octet-stream"
+            putExtra(Intent.EXTRA_TITLE, "alfaglyph-backup.agb")
+        }
+        @Suppress("DEPRECATION")
+        runCatching { startActivityForResult(intent, EXPORT_LEARNED) }
+    }
+
+    private fun importLearned() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        @Suppress("DEPRECATION")
+        runCatching { startActivityForResult(intent, IMPORT_LEARNED) }
+    }
+
+    /** Asks for the file's password (twice when exporting), then runs [then] off the main thread. */
+    private fun askPassword(export: Boolean, then: (CharArray) -> Int) {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(24f), px(8f), px(24f), 0) }
+        fun field(hint: Int) = android.widget.EditText(this).apply {
+            setHint(hint)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }.also { box.addView(it) }
+        val first = field(R.string.password)
+        val again = if (export) field(R.string.password_again) else null
+        AlertDialog.Builder(this)
+            .setTitle(if (export) R.string.export_learned else R.string.import_learned)
+            .setMessage(if (export) R.string.export_sub else R.string.import_sub)
+            .setView(box)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val p = first.text.toString()
+                val message = when {
+                    p.length < 6 -> R.string.password_short
+                    again != null && again.text.toString() != p -> R.string.password_mismatch
+                    else -> null
+                }
+                if (message != null) { toast(message); return@setPositiveButton }
+                Thread {
+                    val result = then(p.toCharArray())
+                    runOnUiThread { toast(result) }
+                }.start()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun toast(text: Int) = android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show()
+
+    /** Text shortcuts: each short word and the start of its text; a tap edits, + adds. */
+    private var shortcutsBox: LinearLayout? = null
+
+    private fun shortcutsCard() = card().apply {
+        addView(sectionTitle(R.string.shortcuts))
+        addView(label(getString(R.string.shortcuts_sub), 13f, pal.secondary).apply {
+            setLineSpacing(0f, 1.15f); setPadding(0, 0, 0, px(6f))
+        })
+        val box = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        shortcutsBox = box
+        addView(box)
+        fillShortcuts()
+        addView(label(getString(R.string.shortcut_add), 15f, pal.accent, bold = true).apply {
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply { cornerRadius = px(20f).toFloat(); setStroke(px(1f), pal.divider) }
+            setPadding(px(16f), px(12f), px(16f), px(12f))
+            setOnClickListener { editShortcut(null) }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(6f); bottomMargin = px(8f) })
+    }
+
+    private fun fillShortcuts() {
+        val box = shortcutsBox ?: return
+        box.removeAllViews()
+        for ((k, v) in app.alfaglyph.dict.Shortcuts.load(this)) {
+            box.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, px(10f), 0, px(10f))
+                addView(label(k, 15f, pal.text, bold = true), LinearLayout.LayoutParams(px(96f), WRAP_CONTENT))
+                addView(label(v.replace('\n', ' '), 14f, pal.secondary).apply {
+                    maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                setOnClickListener { editShortcut(k) }
+            })
+        }
+    }
+
+    /** Adds a shortcut (null) or changes or deletes the one for [key]. */
+    private fun editShortcut(key: String?) {
+        val all = app.alfaglyph.dict.Shortcuts.load(this)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(24f), px(8f), px(24f), 0) }
+        val short = android.widget.EditText(this).apply {
+            setHint(R.string.shortcut_key); setSingleLine(); setText(key.orEmpty())
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        }
+        val text = android.widget.EditText(this).apply {
+            setHint(R.string.shortcut_text); setText(key?.let { all[it] }.orEmpty())
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            minLines = 2; maxLines = 6
+        }
+        box.addView(short); box.addView(text)
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(if (key == null) R.string.shortcut_add else R.string.shortcut_edit)
+            .setView(box)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val k = app.alfaglyph.dict.Shortcuts.key(short.text.toString())
+                val v = text.text.toString().trimEnd()
+                if (k == null || v.isEmpty()) {
+                    android.widget.Toast.makeText(this, R.string.shortcut_invalid, android.widget.Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                val next = LinkedHashMap<String, String>()
+                for ((a, b) in all) if (a != key) next[a] = b
+                next[k] = v
+                app.alfaglyph.dict.Shortcuts.save(this, next)
+                prefs.shortcutsChanged()
+                fillShortcuts()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+        if (key != null) dialog.setNeutralButton(R.string.delete) { _, _ ->
+            app.alfaglyph.dict.Shortcuts.save(this, all.filterKeys { it != key })
+            prefs.shortcutsChanged()
+            fillShortcuts()
+        }
+        dialog.show()
+    }
+
+    private fun confirmForget() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.forget)
+            .setMessage(R.string.forget_sub)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                app.alfaglyph.dict.UserModel.forget(this)
+                prefs.forgetLearned()
+                android.widget.Toast.makeText(this, R.string.forgotten, android.widget.Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Android's encrypted backup, and a file of everything to carry by hand. */
+    private fun backupCard() = card().apply {
+        addView(sectionTitle(R.string.backup_title))
+        addView(toggle(R.string.backup, R.string.backup_sub, prefs.backup) { prefs.backup = it })
+        addView(divider())
+        addView(label(getString(R.string.backup_file_sub), 13f, pal.secondary).apply {
+            setLineSpacing(0f, 1.15f); setPadding(0, px(10f), 0, px(8f))
+        })
+        addView(LinearLayout(context).apply {
+            for ((text, action) in listOf(R.string.export_learned to ::exportLearned, R.string.import_learned to ::importLearned)) {
+                addView(label(getString(text), 15f, pal.accent, bold = true).apply {
+                    gravity = Gravity.CENTER
+                    background = GradientDrawable().apply { cornerRadius = px(20f).toFloat(); setStroke(px(1f), pal.divider) }
+                    setPadding(px(8f), px(12f), px(8f), px(12f))
+                    setOnClickListener { action() }
+                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = px(2f); marginEnd = px(2f) })
+            }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(8f) })
+    }
+
 
     private fun privacyCard() = card().apply {
         addView(sectionTitle(R.string.privacy))
         addView(label(getString(R.string.privacy_text), 14f, pal.secondary).apply { setLineSpacing(0f, 1.2f) })
+    }
+
+    /** Where the words come from: the licences ask to say so. */
+    private fun licencesCard() = card().apply {
+        addView(sectionTitle(R.string.licences))
+        addView(label(getString(R.string.licences_text), 14f, pal.secondary).apply {
+            setLineSpacing(0f, 1.2f)
+            setTextIsSelectable(true)
+        })
     }
 
     private fun footer() = label(getString(R.string.footer, versionName()), 12f, pal.secondary).apply {
@@ -322,10 +807,10 @@ class SettingsActivity : Activity() {
         val enabled = imm.enabledInputMethodList.any { it.packageName == packageName }
         val current = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD).orEmpty()
         val chosen = current.startsWith("$packageName/")
-        setupCard.visibility = if (chosen) View.GONE else View.VISIBLE
-        readyRow.visibility = if (chosen) View.VISIBLE else View.GONE
-        (setupCard.getChildAt(1) as? StepRow)?.set(done = enabled, active = !enabled)
-        (setupCard.getChildAt(2) as? StepRow)?.set(done = chosen, active = enabled && !chosen)
+        setupCard?.visibility = if (chosen) View.GONE else View.VISIBLE
+        readyRow?.visibility = if (chosen) View.VISIBLE else View.GONE
+        (setupCard?.getChildAt(1) as? StepRow)?.set(done = enabled, active = !enabled)
+        (setupCard?.getChildAt(2) as? StepRow)?.set(done = chosen, active = enabled && !chosen)
     }
 
 
@@ -363,8 +848,15 @@ class SettingsActivity : Activity() {
     }
 
     @Suppress("DEPRECATION")
-    private fun toggle(title: Int, subtitle: Int, value: Boolean, onChange: (Boolean) -> Unit): View {
+    private fun toggle(title: Int, subtitle: Int, value: Boolean, onChange: (Boolean) -> Unit): View =
+        toggle(getString(title), getString(subtitle), value) { onChange(it); true }
+
+    /** A row with a switch; [onChange] returns false to refuse the change. */
+    private fun toggle(title: String, subtitle: String?, value: Boolean, onChange: (Boolean) -> Boolean): View {
         val switch = Switch(this).apply {
+            // The settings are the truth: Android must not restore an old state here, which
+            // would also run the listener and write it back.
+            isSaveEnabled = false
             isChecked = value
             thumbTintList = ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
@@ -374,7 +866,7 @@ class SettingsActivity : Activity() {
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
                 intArrayOf(pal.accentSoft, pal.divider),
             )
-            setOnCheckedChangeListener { _, checked -> onChange(checked) }
+            setOnCheckedChangeListener { button, checked -> if (!onChange(checked)) button.isChecked = !checked }
         }
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -382,12 +874,190 @@ class SettingsActivity : Activity() {
             setPadding(0, px(12f), 0, px(12f))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(label(getString(title), 16f, pal.text))
-                addView(label(getString(subtitle), 13f, pal.secondary).apply { setPadding(0, px(2f), px(8f), 0) })
+                addView(label(title, 16f, pal.text))
+                if (subtitle != null) addView(label(subtitle, 13f, pal.secondary).apply { setPadding(0, px(2f), px(8f), 0) })
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(switch)
             setOnClickListener { switch.toggle() }
         }
+    }
+
+    /** A setting with a few values: title, explanation, and a row of buttons, one chosen. */
+    private val accentDots = ArrayList<Pair<String, View>>()
+    private var showAccents: () -> Unit = {}
+
+    /**
+     * The accent colour: a row of colour dots, the chosen one ringed, and a last rainbow dot
+     * that opens a picker for any colour. It colours themes that have no accent of their own.
+     */
+    private fun accentRow(): View {
+        val names = mapOf(
+            "vermilion" to R.string.accent_vermilion, "amber" to R.string.accent_amber, "lime" to R.string.accent_lime,
+            "teal" to R.string.accent_teal, "blue" to R.string.accent_blue, "violet" to R.string.accent_violet,
+            "pink" to R.string.accent_pink, "graphite" to R.string.accent_graphite,
+        )
+        val dark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(10f), 0, 0) }
+        val custom = View(this).apply {
+            contentDescription = getString(R.string.accent_custom)
+            setOnClickListener { pickAccent() }
+        }
+        fun ring(id: String) = if (id == prefs.accent) pal.text else Color.TRANSPARENT
+        showAccents = {
+            val chosen = prefs.accent
+            accentDots.forEach { (id, dot) ->
+                val a = Accent.of(id)
+                dot.background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(if (dark) a.dark else a.light)
+                    setStroke(px(3f), ring(id))
+                }
+            }
+            custom.background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                if (Accent.isCustom(chosen)) setColor(Accent.of(chosen).dark)
+                else {
+                    gradientType = GradientDrawable.SWEEP_GRADIENT
+                    colors = intArrayOf(0xFFFF5A5A.toInt(), 0xFFFFD84A.toInt(), 0xFF5BE37D.toInt(), 0xFF4AC8FF.toInt(), 0xFF9D7BFF.toInt(), 0xFFFF5A5A.toInt())
+                }
+                setStroke(px(3f), if (Accent.isCustom(chosen)) pal.text else Color.TRANSPARENT)
+            }
+        }
+        accentDots.clear()
+        fun cell(v: View) = row.addView(FrameLayout(this).apply {
+            addView(v, FrameLayout.LayoutParams(px(32f), px(32f), Gravity.CENTER))
+        }, LinearLayout.LayoutParams(0, px(42f), 1f))
+        Accent.ALL.forEach { a ->
+            val dot = View(this).apply {
+                contentDescription = getString(names.getValue(a.id))
+                setOnClickListener { prefs.accent = a.id; showAccents(); fillGrid() }
+            }
+            accentDots += a.id to dot
+            cell(dot)
+        }
+        cell(custom)
+        showAccents()
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, px(8f), 0, px(14f))
+            addView(label(getString(R.string.accent), 16f, pal.text))
+            addView(label(getString(R.string.accent_sub), 13f, pal.secondary).apply { setPadding(0, px(2f), px(8f), 0) })
+            addView(row)
+        }
+    }
+
+    /** Any accent colour: hue, saturation and brightness sliders, or a hex code, with a preview. */
+    private fun pickAccent() {
+        val start = Accent.of(prefs.accent).dark
+        val hsv = FloatArray(3).also { Color.colorToHSV(start, it) }
+        val preview = label("↵  " + getString(R.string.accent_preview), 16f, Color.WHITE, bold = true).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, px(12f), 0, px(12f))
+        }
+        val hex = android.widget.EditText(this).apply {
+            setSingleLine()
+            textSize = 15f
+            setTextColor(pal.text)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        }
+        var updating = false
+        fun color() = Color.HSVToColor(hsv)
+        fun refresh(fromHex: Boolean = false) {
+            val c = color()
+            preview.background = rounded(c, px(22f).toFloat())
+            preview.setTextColor(Accent.textOn(c))
+            if (!fromHex) { updating = true; hex.setText("#%06X".format(c and 0xFFFFFF)); updating = false }
+        }
+        val bars = ArrayList<SeekBar>()
+        fun bar(title: Int, max: Int, value: Float, set: (Float) -> Unit): View {
+            val sb = SeekBar(this).apply {
+                this.max = max
+                progress = value.toInt()
+                progressTintList = ColorStateList.valueOf(pal.accent)
+                thumbTintList = ColorStateList.valueOf(pal.accent)
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(s: SeekBar, v: Int, fromUser: Boolean) { if (fromUser) { set(v.toFloat()); refresh() } }
+                    override fun onStartTrackingTouch(s: SeekBar) {}
+                    override fun onStopTrackingTouch(s: SeekBar) {}
+                })
+            }
+            bars += sb
+            return LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, px(10f), 0, 0)
+                addView(label(getString(title), 13f, pal.secondary))
+                addView(sb)
+            }
+        }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(22f), px(12f), px(22f), 0)
+            addView(preview)
+            addView(bar(R.string.hue, 360, hsv[0]) { hsv[0] = it })
+            addView(bar(R.string.saturation, 100, hsv[1] * 100) { hsv[1] = it / 100f })
+            addView(bar(R.string.brightness, 100, hsv[2] * 100) { hsv[2] = it / 100f })
+            addView(hex)
+        }
+        hex.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(e: android.text.Editable) {
+                if (updating) return
+                val c = runCatching { Color.parseColor(e.toString().trim().let { if (it.startsWith("#")) it else "#$it" }) }.getOrNull() ?: return
+                if (e.length !in 6..7) return
+                Color.colorToHSV(c, hsv)
+                bars[0].progress = hsv[0].toInt(); bars[1].progress = (hsv[1] * 100).toInt(); bars[2].progress = (hsv[2] * 100).toInt()
+                refresh(fromHex = true)
+            }
+            override fun beforeTextChanged(s: CharSequence, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence, a: Int, b: Int, c: Int) {}
+        })
+        refresh()
+        AlertDialog.Builder(this)
+            .setTitle(R.string.accent_custom)
+            .setView(body)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                prefs.accent = "#%06X".format(color() and 0xFFFFFF)
+                showAccents(); fillGrid()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun choice(title: Int, subtitle: Int, options: List<Int>, value: Int, onPick: (Int) -> Unit): View {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, px(10f), 0, 0) }
+        val buttons = options.map { label(getString(it), 14f, pal.text).apply { gravity = Gravity.CENTER; setPadding(px(8f), px(9f), px(8f), px(9f)) } }
+        fun show(chosen: Int) = buttons.forEachIndexed { i, b ->
+            b.background = rounded(if (i == chosen) pal.accent else pal.divider, px(18f).toFloat())
+            b.setTextColor(if (i == chosen) pal.onAccent else pal.text)
+        }
+        buttons.forEachIndexed { i, b ->
+            b.setOnClickListener { show(i); onPick(i) }
+            row.addView(b, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { if (i > 0) marginStart = px(8f) })
+        }
+        show(value)
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, px(12f), 0, px(12f))
+            addView(label(getString(title), 16f, pal.text))
+            addView(label(getString(subtitle), 13f, pal.secondary).apply { setPadding(0, px(2f), px(8f), 0) })
+            addView(row)
+        }
+    }
+
+    private var lastBuzz = 0L
+
+    /** Lets the user feel the strength while moving the slider. */
+    private fun buzz(strength: Int) {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - lastBuzz < 80) return
+        lastBuzz = now
+        val v = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S)
+            (getSystemService(VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
+        else @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as? android.os.Vibrator
+        if (v == null || !v.hasVibrator() || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
+        val s = strength / 100f
+        val amp = if (v.hasAmplitudeControl()) (20 + 235 * s).toInt().coerceIn(1, 255) else android.os.VibrationEffect.DEFAULT_AMPLITUDE
+        v.vibrate(android.os.VibrationEffect.createOneShot((6 + 24 * s).toLong(), amp))
     }
 
     private fun step(number: Int, text: Int, button: Int, action: () -> Unit) =
@@ -463,7 +1133,28 @@ class SettingsActivity : Activity() {
         runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull().orEmpty()
 
     private companion object {
+        const val PAGE = "page"
+        const val MAIN = 0
+        const val LANGUAGES = 1
+        const val APPEARANCE = 2
+        const val CORRECTION = 3
+        const val KEYS = 4
+        const val ABOUT = 5
+        const val LEARNED = 6
+        const val LEARNED_SHOWN = 200
+
+        class Section(val id: Int, val title: Int, val summary: Int)
+
+        val SECTIONS = listOf(
+            Section(LANGUAGES, R.string.section_languages, 0),
+            Section(APPEARANCE, R.string.appearance, R.string.appearance_sum),
+            Section(CORRECTION, R.string.section_correction, R.string.correction_sum),
+            Section(KEYS, R.string.section_keys, R.string.keys_sum),
+            Section(ABOUT, R.string.section_about, R.string.about_sum),
+        )
         const val PICK_THEME = 1
+        const val EXPORT_LEARNED = 2
+        const val IMPORT_LEARNED = 3
         const val MIN_HEIGHT = 70
         const val MAX_HEIGHT = 160
     }

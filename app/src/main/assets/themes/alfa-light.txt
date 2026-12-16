@@ -1,0 +1,10 @@
+# The default light theme: warm paper, no accent of its own: the enter key takes the accent the user chose (theme/Accent.kt).
+name = Alfaglyph light
+name.it = Alfaglyph chiaro
+background = #EFEBE4
+key = #FFFDF9
+key.text = #26221E
+special = #DDD6CB
+shadow = #22000000
+key.radius = 9dp
+key.gap = 4dp

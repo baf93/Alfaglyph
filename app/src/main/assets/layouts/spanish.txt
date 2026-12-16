@@ -1,0 +1,29 @@
+# Spanish: QWERTY with ñ on the keyboard.
+name = QWERTY ñ
+languages = es
+direction = ltr
+base = qwerty
+
+[letters]
+q w e r t y u i o p
+a s d f g h j k l ñ
+!shift*1.5 z x c v b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+q = 1
+w = 2
+e = 3 é è ê ë
+r = 4
+t = 5
+y = 6
+u = 7 ú ü ù û
+i = 8 í ï ì î
+o = 9 ó ò ô ö º
+p = 0
+a = á à â ä ª
+s = ß
+c = ç
+n = ñ
+. = … , ? \! ¿ ¡ ' " : ; - @ / ( )
+, = ; :

@@ -40,3 +40,5 @@ popup.selected = #58C848
 popup.selected.text = #141020
 key.radius = 0dp
 key.gap = 1dp
+
+key.hint.position = inside

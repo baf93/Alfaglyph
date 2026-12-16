@@ -1,0 +1,60 @@
+# Bengali: InScript, made by tools/layouts/inscript.py from hindi.txt. Do not edit by hand.
+name = বাংলা ইনস্ক্রিপ্ট
+languages = bn as
+direction = ltr
+case = none
+base = common
+
+[letters]
+ৌ ৈ া ী ূ ব হ গ দ জ ড
+ো ে ্ ি ু প র ক ত চ ট
+!shift*1.5 ং ম ন ল স য !delete*1.5
+!symbols*1.5 !emoji , । !space*4 !enter*1.5
+
+[shift]
+ৌ = ঔ
+ৈ = ঐ
+া = আ
+ী = ঈ
+ূ = ঊ
+ব = ভ
+হ = ঙ
+গ = ঘ
+দ = ধ
+জ = ঝ
+ড = ঢ
+ো = ও
+ে = এ
+্ = অ
+ি = ই
+ু = উ
+প = ফ
+ক = খ
+ত = থ
+চ = ছ
+ট = ঠ
+ং = ঁ
+ম = ণ
+স = শ
+য = য়
+
+[long]
+ৌ = ১ 1
+ৈ = ২ 2
+া = ৩ 3
+ী = ৪ 4
+ূ = ৫ 5
+ব = ৬ 6
+হ = ৭ 7 ঃ
+গ = ৮ 8 গ়
+দ = ৯ 9
+জ = ০ 0 জ্ঞ জ় ঞ
+ড = ড় ঢ়
+র = ৃ ঋ র্
+ক = ক্ষ ক় খ়
+ত = ত্র
+স = শ ষ শ্র
+ি = ়
+ফ = ফ়
+। = ॥ . , ? \! ' " : ; - @ / ( ) ₹
+, = ; :

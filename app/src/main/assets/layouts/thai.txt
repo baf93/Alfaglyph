@@ -1,0 +1,67 @@
+# Thai: Kedmanee, the standard layout. Vowel and tone marks join the letter before
+# them; Shift gives the second level (Thai digits, rarer letters). No capitals, and no
+# spaces between words.
+name = เกษมณี
+languages = th
+direction = ltr
+case = none
+base = common
+
+[letters]
+ๅ / - ภ ถ ุ ึ ค ต จ ข ช
+ๆ ไ ำ พ ะ ั ี ร น ย บ ล
+ฟ ห ก ด เ ้ ่ า ส ว ง
+!shift ผ ป แ อ ิ ื ท ม ใ ฝ !delete
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[shift]
+ๅ = +
+/ = ๑
+- = ๒
+ภ = ๓
+ถ = ๔
+ุ = ู
+ึ = ฿
+ค = ๕
+ต = ๖
+จ = ๗
+ข = ๘
+ช = ๙
+ๆ = ๐
+ไ = "
+ำ = ฎ
+พ = ฑ
+ะ = ธ
+ั = ํ
+ี = ๊
+ร = ณ
+น = ฯ
+ย = ญ
+บ = ฐ
+ล = ฅ
+ฟ = ฤ
+ห = ฆ
+ก = ฏ
+ด = โ
+เ = ฌ
+้ = ็
+่ = ๋
+า = ษ
+ส = ศ
+ว = ซ
+ผ = (
+ป = )
+แ = ฉ
+อ = ฮ
+ิ = ฺ
+ื = ์
+ท = ?
+ม = ฒ
+ใ = ฬ
+ฝ = ฦ
+
+[long]
+ข = ฃ
+ค = ฅ
+. = … , ? \! ' " : ; - @ / ( ) ฿
+, = ; :

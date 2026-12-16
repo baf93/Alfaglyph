@@ -1,6 +1,6 @@
-# QWERTY for Italian and English (and other languages that use it).
+# QWERTY, with the accents of many languages on long press.
 name = QWERTY
-languages = it en
+languages = en it pt pl nl id ms sw ro
 direction = ltr
 base = common
 
@@ -8,21 +8,21 @@ base = common
 q w e r t y u i o p
 a s d f g h j k l
 !shift*1.5 z x c v b n m !delete*1.5
-!symbols*1.5 , . !space*5 !enter*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
 
 [long]
 q = 1
 w = 2
 e = 3 è é ê ë ē ę ė
 r = 4
-t = 5 þ
+t = 5 ț þ
 y = 6 ý ÿ
 u = 7 ù ú û ü ū
 i = 8 ì í î ï ī į ı
 o = 9 ò ó ô ö õ ø œ ō
 p = 0
-a = à á â ä ã å æ ā ą
-s = ß ś š ş
+a = à á â ä ã å æ ā ą ă
+s = ß ś š ş ș
 d = ð ď
 g = ğ
 l = ł ľ

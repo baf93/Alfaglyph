@@ -5,9 +5,10 @@ Each keyboard layout is a plain text file. Adding a language or a layout means a
 ```
 # Comments start with '#'.
 name = QWERTY
-languages = it en        # ISO 639 codes, used for case rules and (later) dictionaries
+languages = en it        # ISO 639 codes: the languages these keys are made for
 direction = ltr          # ltr or rtl
-base = common            # optional: start from the sections of another file (e.g. symbols)
+case = none              # optional: the script has no capital letters (Georgian, Arabic, Hebrew): Shift changes nothing
+base = common            # optional: start from the sections of another file (which may have its own base)
 
 [letters]                # a page; one line per row, keys separated by spaces
 q w e r t y u i o p
@@ -22,7 +23,13 @@ e = 3 è é ê ë
 Keys:
 - Any text is a key that types that text (`q`, `,`, `ß`, `क्ष`).
 - `*N` after a key sets its width in key units (default 1). Rows are centred.
-- Special keys start with `!`: `!shift`, `!delete`, `!enter`, `!space`, `!globe` (switch keyboard, hidden when the system does not need it; the built-in layouts leave it out: a long press on the space bar does the same), `!symbols`, `!symbols2`, `!letters`.
+- Special keys start with `!`: `!shift`, `!delete`, `!enter`, `!space`, `!globe` (switch keyboard, hidden when the system does not need it; the built-in layouts leave it out: a long press on the space bar does the same), `!symbols`, `!symbols2`, `!letters`, `!emoji` (opens the emoji page).
 - `\` makes the next character literal: `\!` types an exclamation mark, `\#` a hash, `\\` a backslash.
+
+Keys and languages are two different things. A file with `languages` shows up in the settings under Keyboards; a file without it (like `common`) only lends pages to others. With more than one keyboard on, a long press on the space bar picks one. The languages the user writes in are chosen apart (settings, Languages): any language works on any keyboard. `languages` only says which keyboards suit which languages (to pick sensible ones at first) and gives the case rules when the keys belong to a language, like the Turkish i/İ.
+
+`[shift]` says what a key types with Shift when that is not simply the capital letter (Korean `ㅂ = ㅃ`, InScript `क = ख`). `composer = hangul` joins Korean letters into syllables while typing.
+
+`[slide]` gives keys that type by sliding: `e = c d u m p h g b` lists what sliding from `e` up-left, up, up-right, left, right, down-left, down and down-right types, `-` for nothing (`\-` for a hyphen). A tap still types the key itself. On a letters page with slides there is no swipe typing. `heights = 1.3 1.3 1.3 1` sets the rows of the letters page taller or shorter (in normal rows); the other pages stretch to the same height. `suggested = no` keeps a layout from being picked by itself for its languages: the user chooses it (see `grid.txt`).
 
 Pages: `letters` (required), `symbols`, `symbols2`, `numbers` (number fields), `phone` (phone fields). A page missing in a layout is taken from its `base`.

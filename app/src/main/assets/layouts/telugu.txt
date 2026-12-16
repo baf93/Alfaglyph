@@ -1,0 +1,59 @@
+# Telugu: InScript, made by tools/layouts/inscript.py from hindi.txt. Do not edit by hand.
+name = తెలుగు ఇన్‌స్క్రిప్ట్
+languages = te
+direction = ltr
+case = none
+base = common
+
+[letters]
+ౌ ై ా ీ ూ బ హ గ ద జ డ
+ో ే ్ ి ు ప ర క త చ ట
+!shift*1.5 ం మ న వ ల స య !delete*1.5
+!symbols*1.5 !emoji , । !space*4 !enter*1.5
+
+[shift]
+ౌ = ఔ
+ై = ఐ
+ా = ఆ
+ీ = ఈ
+ూ = ఊ
+బ = భ
+హ = ఙ
+గ = ఘ
+ద = ధ
+జ = ఝ
+డ = ఢ
+ో = ఓ
+ే = ఏ
+్ = అ
+ి = ఇ
+ు = ఉ
+ప = ఫ
+ర = ఱ
+క = ఖ
+త = థ
+చ = ఛ
+ట = ఠ
+ం = ఁ
+మ = ణ
+వ = ఴ
+ల = ళ
+స = శ
+
+[long]
+ౌ = ౧ 1
+ై = ౨ 2
+ా = ౩ 3
+ీ = ౪ 4
+ూ = ౫ 5
+బ = ౬ 6
+హ = ౭ 7 ః
+గ = ౮ 8
+ద = ౯ 9
+జ = ౦ 0 జ్ఞ ఞ
+ర = ృ ఋ ర్
+క = క్ష
+త = త్ర
+స = శ ష శ్ర
+। = ॥ . , ? \! ' " : ; - @ / ( ) ₹
+, = ; :

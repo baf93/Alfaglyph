@@ -1,0 +1,28 @@
+# Greek: the standard layout. Accented vowels on long press.
+name = ΕΡΤΥ
+languages = el
+direction = ltr
+base = common
+
+[letters]
+; ς ε ρ τ υ θ ι ο π
+α σ δ φ γ η ξ κ λ
+!shift*1.5 ζ χ ψ ω β ν μ !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+\; = 1 :
+ς = 2
+ε = 3 έ
+ρ = 4
+τ = 5
+υ = 6 ύ ϋ ΰ
+θ = 7
+ι = 8 ί ϊ ΐ
+ο = 9 ό
+π = 0
+α = ά
+η = ή
+ω = ώ
+. = … , ; \! ' " « » : - @ / ( )
+, = ; :

@@ -1,0 +1,47 @@
+# Tamil: InScript, made by tools/layouts/inscript.py from hindi.txt. Do not edit by hand.
+name = தமிழ் இன்ஸ்கிரிப்ட்
+languages = ta
+direction = ltr
+case = none
+base = common
+
+[letters]
+ௌ ை ா ீ ூ ஹ ஜ
+ோ ே ் ி ு ப ர க த ச ட
+!shift*1.5 ஂ ம ந வ ல ஸ ய !delete*1.5
+!symbols*1.5 !emoji , । !space*4 !enter*1.5
+
+[shift]
+ௌ = ஔ
+ை = ஐ
+ா = ஆ
+ீ = ஈ
+ூ = ஊ
+ஹ = ங
+ோ = ஓ
+ே = ஏ
+் = அ
+ி = இ
+ு = உ
+ர = ற
+ம = ண
+ந = ன
+வ = ழ
+ல = ள
+ஸ = ஶ
+
+[long]
+ௌ = ௧ 1
+ை = ௨ 2
+ா = ௩ 3
+ீ = ௪ 4
+ூ = ௫ 5
+ஹ = ௭ 7 ஃ
+ஜ = ௦ 0 ஜ்ஞ ஞ
+ர = ர்
+க = க்ஷ
+த = த்ர
+ஸ = ஶ ஷ ஶ்ர
+் = ௐ
+। = ॥ . , ? \! ' " : ; - @ / ( ) ₹
+, = ; :

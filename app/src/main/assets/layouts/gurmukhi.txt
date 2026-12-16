@@ -1,0 +1,61 @@
+# Gurmukhi: InScript, made by tools/layouts/inscript.py from hindi.txt. Do not edit by hand.
+name = ਗੁਰਮੁਖੀ ਇਨਸਕ੍ਰਿਪਟ
+languages = pa
+direction = ltr
+case = none
+base = common
+
+[letters]
+ੌ ੈ ਾ ੀ ੂ ਬ ਹ ਗ ਦ ਜ ਡ
+ੋ ੇ ੍ ਿ ੁ ਪ ਰ ਕ ਤ ਚ ਟ
+!shift*1.5 ਂ ਮ ਨ ਵ ਲ ਸ ਯ !delete*1.5
+!symbols*1.5 !emoji , । !space*4 !enter*1.5
+
+[shift]
+ੌ = ਔ
+ੈ = ਐ
+ਾ = ਆ
+ੀ = ਈ
+ੂ = ਊ
+ਬ = ਭ
+ਹ = ਙ
+ਗ = ਘ
+ਦ = ਧ
+ਜ = ਝ
+ਡ = ਢ
+ੋ = ਓ
+ੇ = ਏ
+੍ = ਅ
+ਿ = ਇ
+ੁ = ਉ
+ਪ = ਫ
+ਕ = ਖ
+ਤ = ਥ
+ਚ = ਛ
+ਟ = ਠ
+ਂ = ਁ
+ਮ = ਣ
+ਲ = ਲ਼
+ਸ = ਸ਼
+ਯ = ਯ਼
+
+[long]
+ੌ = ੧ 1
+ੈ = ੨ 2
+ਾ = ੩ 3
+ੀ = ੪ 4
+ੂ = ੫ 5
+ਬ = ੬ 6
+ਹ = ੭ 7 ਃ
+ਗ = ੮ 8 ਗ਼
+ਦ = ੯ 9
+ਜ = ੦ 0 ਜ੍ਞ ਜ਼ ਞ
+ਡ = ਡ਼ ਢ਼
+ਰ = ਰ੍
+ਕ = ਕ਼ ਖ਼
+ਤ = ਤ੍ਰ
+ਸ = ਸ਼ ਸ਼੍ਰ
+ਿ = ਼
+ਫ = ਫ਼
+। = ॥ . , ? \! ' " : ; - @ / ( ) ₹
+, = ; :

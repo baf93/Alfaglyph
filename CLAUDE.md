@@ -1,6 +1,6 @@
 # Alfaglyph
 
-**Alfaglyph**: tastiera Android nostra, scritta da zero: niente fork di HeliBoard, AOSP LatinIME, FUTO o altre, per non ereditare debito tecnico altrui. Deve coprire le lingue di tutto il mondo; previsioni prima per italiano e inglese. Progetto **pubblico** su GitHub: https://github.com/baf93/Alfaglyph (remoto `origin`), licenza **GPLv3**, **gratuita**, sul Play Store con l'account sviluppatore personale dell'utente. Iniziato il 15/12/2026. Stato: passo B0 della tastiera base ([docs/lingue.md](docs/lingue.md)).
+**Alfaglyph**: tastiera Android nostra, scritta da zero: niente fork di HeliBoard, AOSP LatinIME, FUTO o altre, per non ereditare debito tecnico altrui. Deve coprire le lingue di tutto il mondo; previsioni prima per italiano e inglese. Progetto **pubblico** su GitHub: https://github.com/baf93/Alfaglyph (remoto `origin`), licenza **GPLv3**, **gratuita**, sul Play Store con l'account sviluppatore personale dell'utente. Iniziato il 15/12/2026. Stato: passo B1 della tastiera base ([docs/lingue.md](docs/lingue.md)).
 
 Decisioni, principi e stato sono in [docs/idea.md](docs/idea.md): leggilo prima di lavorare al progetto e aggiornalo quando cambia una decisione. Architettura in [docs/architettura.md](docs/architettura.md), supporto di tutte le lingue in [docs/lingue.md](docs/lingue.md), fonti e licenze in [docs/fonti.md](docs/fonti.md), idee per dopo in [docs/innovazione.md](docs/innovazione.md), decisioni aperte in [docs/decisioni.md](docs/decisioni.md).
 
@@ -14,6 +14,6 @@ Pacchetto Android: `app.alfaglyph`. App in `app/`: servizio in `ime/`, vista dis
 
 Telefoni per le prove: dettagli (seriali, ruoli) in `CLAUDE.local.md`, che non va nel repository pubblico.
 
-Git: ramo `main`, nessun remoto finché l'utente non decide dove ospitarlo. Commit e push solo quando l'utente lo chiede.
+Git: ramo `main`, remoto `origin` su GitHub. Commit e push solo quando l'utente lo chiede.
 
 Lingua di lavoro con l'utente: italiano.

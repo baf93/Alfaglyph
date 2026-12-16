@@ -68,7 +68,7 @@ class ThemeSwatch(context: Context, private val themes: List<Theme>) : View(cont
         paint.color = color
         t.shape.draw(c, r, radius, paint, dp * 0.35f)
         if (t.border != 0) {
-            paint.style = Paint.Style.STROKE; paint.strokeWidth = dp * 0.6f; paint.color = t.border
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = t.borderWidthDp * dp * 0.6f; paint.color = t.border
             t.shape.draw(c, r, radius, paint, dp * 0.35f)
         }
     }

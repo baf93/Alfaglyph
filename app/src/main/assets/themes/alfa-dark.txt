@@ -1,0 +1,13 @@
+# The default dark theme: warm ink, no accent of its own: the enter key takes the accent the user chose (theme/Accent.kt).
+name = Alfaglyph dark
+name.it = Alfaglyph scuro
+background = #1B1A1F
+strip = #1B1A1F
+strip.text = #B9B3AB
+key = #2E2C33
+key.text = #F2EEE8
+key.pressed = #46424B
+special = #242228
+special.text = #CFC8BF
+key.radius = 9dp
+key.gap = 4dp

@@ -1,11 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No INTERNET permission, and no other permission: the keyboard never talks to anyone. -->
+<!-- No INTERNET permission, and no other network permission: the keyboard never talks to anyone.
+     The only permission is VIBRATE, for key vibration of the strength the user chooses.
+     Backup is done by Android itself, only if the user turns it on (backup/Backup.kt). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
-        android:allowBackup="false"
+        android:allowBackup="true"
+        android:backupAgent=".backup.Backup"
+        android:fullBackupOnly="true"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.DeviceDefault.DayNight">
 

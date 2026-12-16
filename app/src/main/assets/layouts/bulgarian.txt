@@ -1,0 +1,25 @@
+# Bulgarian: phonetic layout (Я В Е Р Т Ъ), the usual one on phones.
+name = ЯВЕРТЪ
+languages = bg
+direction = ltr
+base = common
+
+[letters]
+я в е р т ъ у и о п ч
+а с д ф г х й к л ш щ
+!shift*1.5 з ь ц ж б н м ю !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+я = 1
+в = 2
+е = 3
+р = 4
+т = 5
+ъ = 6
+у = 7
+и = 8 ѝ
+о = 9
+п = 0
+. = … , ? \! ' " „ “ : ; - @ / ( )
+, = ; :

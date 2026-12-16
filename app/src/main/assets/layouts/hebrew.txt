@@ -1,0 +1,26 @@
+# Hebrew: the standard layout. Right to left, no capitals; final letters have their own keys.
+name = עברית
+languages = he
+direction = rtl
+case = none
+base = common
+
+[letters]
+' ק ר א ט ו ן ם פ !delete
+ש ד ג כ ע י ח ל ך ף
+ז ס ב ה נ מ צ ת ץ
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+' = 1 ״ ׳
+ק = 2
+ר = 3
+א = 4
+ט = 5
+ו = 6 וּ
+ן = 7
+ם = 8
+פ = 9
+ש = שׁ שׂ
+. = … , ? \! ' " : ; - ־ @ / ( ) ₪
+, = ; :

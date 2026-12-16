@@ -1,0 +1,29 @@
+# German: QWERTZ with ü, ö, ä on the keyboard.
+name = QWERTZ
+languages = de
+direction = ltr
+base = common
+
+[letters]
+q w e r t z u i o p ü
+a s d f g h j k l ö ä
+!shift*1.5 y x c v b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+q = 1
+w = 2
+e = 3 é è ê ë
+r = 4
+t = 5
+z = 6
+u = 7 ú ù û
+i = 8
+o = 9 ó ò ô
+p = 0
+a = à á â
+s = ß
+c = ç
+n = ñ
+. = … , ? \! ' " „ “ : ; - @ / ( )
+, = ; :

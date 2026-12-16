@@ -1,0 +1,36 @@
+# Big keys, 3 by 3: tap for the letter in the middle, slide towards a small letter for that one.
+# The nine most common letters of Italian, English and Spanish sit in the middle of the keys;
+# the next eight around the e, the rarest one slide from the outer keys towards the centre.
+name = Grid 3×3
+languages = en it es
+direction = ltr
+base = common
+suggested = no               # never picked by itself: the user chooses it
+heights = 1.3 1.3 1.3 1
+
+[letters]
+a n i !delete
+t e o !shift
+s r l !enter
+!symbols !emoji !space*2
+
+[slide]
+# key = up-left up up-right left right down-left down down-right   (- for nothing)
+a = @ - - - - - - f
+n = - ' - - - - v -
+i = - - ? x - z - -
+t = - - - , y - - -
+e = c d u m p h g b
+o = - - - q . - - -
+s = - - k - - \- - -
+r = - w - - - - \! -
+l = j - - - - - - :
+
+[long]
+a = à á â ä ã å æ
+e = è é ê ë
+i = ì í î ï
+o = ò ó ô ö õ ø œ
+n = ñ ń
+s = ß ś š ş ç
+l = ł

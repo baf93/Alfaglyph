@@ -1,0 +1,26 @@
+# Danish and Norwegian: QWERTY with å, æ, ø.
+name = QWERTY å æ ø
+languages = da nb
+direction = ltr
+base = common
+
+[letters]
+q w e r t y u i o p å
+a s d f g h j k l æ ø
+!shift*1.5 z x c v b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+q = 1
+w = 2
+e = 3 é è
+r = 4
+t = 5
+y = 6
+u = 7 ü
+i = 8
+o = 9 ö ó ò ô
+p = 0
+a = ä á à
+. = … , ? \! ' " « » : ; - @ / ( )
+, = ; :

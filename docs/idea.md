@@ -2,7 +2,7 @@
 
 Progetto nato il 15/12/2026. Nome scelto il 15/12/2026.
 
-Stato: **passo B0** della tastiera base (15/12/2026): funziona su un telefono Android 16+ (prova con tocchi simulati: lettere, accenti, maiuscole, simboli, doppio spazio). Non ancora provati: orizzontale, tablet/schermo diviso, temi diversi dall'automatico.
+Stato: **passo B1** della tastiera base (16/12/2026). B0 funziona su un telefono Android 16+ (lettere, accenti, maiuscole, simboli, doppio spazio, temi, altezza). B1: lingue attive scelte nelle impostazioni e cambio con la pressione lunga sulla barra spaziatrice; disposizioni latine principali (vedi [lingue.md](lingue.md)). Non ancora provati: orizzontale, tablet/schermo diviso.
 
 ## Perché
 
@@ -21,7 +21,7 @@ FUTO Keyboard, provata per qualche giorno, è risultata scomoda: impostazioni co
 - **Licenza GPLv3**.
 - **Play Store**: sì, è la destinazione (oltre eventualmente a F-Droid).
 - **Modelli e dizionari aperti**: solo se la licenza lo permette e solo se servono davvero. Licenza verificata sulla fonte.
-- **Nessun permesso internet.**
+- **Nessun permesso internet.** L'unico permesso è `VIBRATE`, per la vibrazione dei tasti.
 - **Apprendimento solo locale.** Niente apprendimento dai campi password né da quelli che chiedono di non registrare (modalità incognito delle app).
 - **Lingue**: italiano e inglese insieme, nella stessa tastiera.
 - **Prima la tastiera classica**, poi le funzioni nuove e i metodi di inserimento alternativi.
