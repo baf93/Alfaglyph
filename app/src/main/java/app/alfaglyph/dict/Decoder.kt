@@ -114,7 +114,7 @@ class Decoder(private val keys: Keys) {
 
     companion object {
         /** How widely taps for a key spread, in key sizes (one standard deviation). */
-        private const val SPREAD = 0.55f
+        const val SPREAD = 0.55f
         /** Weight of one step of the dictionary's frequency (1-255), tuned with tools/dict/evaluate.py. */
         const val NATS_PER_STEP = 0.03f
         /** Slips, tuned with tools/dict/evaluate.py --errors: a letter left out or a tap too many, doubled letters, swapped letters. */

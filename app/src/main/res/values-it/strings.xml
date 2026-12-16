@@ -80,6 +80,11 @@
     <string name="keys">Tasti</string>
     <string name="back">Indietro</string>
     <string name="swipe">Scrittura a gesti</string>
+    <string name="layout_per_app">Tastiera per ogni app</string>
+    <string name="layout_per_app_sub">Ogni app ritrova la tastiera che ci hai usato l\'ultima volta. L\'elenco delle app resta sul telefono, fuori dai backup, e si cancella con "Cancella quello che ha imparato".</string>
+    <string name="text_size">Dimensione delle lettere</string>
+    <string name="smaller">Più piccole</string>
+    <string name="bigger">Più grandi</string>
     <string name="swipe_sub">Scrivi una parola facendo scorrere il dito sulle lettere, senza staccarlo. Funziona nelle lingue che hanno un dizionario.</string>
     <string name="learn">Impara da come scrivo</string>
     <string name="learn_sub">Le parole che usi, i nomi, la parola che di solito ne segue un\'altra, le correzioni che annulli. Resta solo su questo telefono; mai dalle password o dai campi in incognito.</string>

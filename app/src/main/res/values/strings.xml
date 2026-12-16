@@ -81,6 +81,11 @@
     <string name="keys">Keys</string>
     <string name="back">Back</string>
     <string name="swipe">Swipe typing</string>
+    <string name="layout_per_app">Layout per app</string>
+    <string name="layout_per_app_sub">Each app gets back the layout you last used in it. Which apps stays on this phone, out of backups, and goes with "Delete what it learned".</string>
+    <string name="text_size">Letter size</string>
+    <string name="smaller">Smaller</string>
+    <string name="bigger">Bigger</string>
     <string name="swipe_sub">Write a word by sliding your finger over its letters without lifting it. Works in languages that have a dictionary.</string>
     <string name="learn">Learn from my writing</string>
     <string name="learn_sub">Words you use, names, the word that usually follows another, corrections you undo. Kept only on this phone; never from passwords or incognito fields.</string>

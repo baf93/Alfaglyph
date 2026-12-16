@@ -278,26 +278,31 @@ class SettingsActivity : Activity() {
 
     private fun heightCard() = card().apply {
         addView(sectionTitle(R.string.height))
-        addView(LinearLayout(context).apply {
+        addView(slider(R.string.lower, R.string.higher, MIN_HEIGHT, MAX_HEIGHT, prefs.heightPercent) { prefs.heightPercent = it })
+        addView(sectionTitle(R.string.text_size))
+        addView(slider(R.string.smaller, R.string.bigger, MIN_TEXT, MAX_TEXT, prefs.textPercent) { prefs.textPercent = it })
+    }
+
+    private fun slider(low: Int, high: Int, min: Int, maxValue: Int, value: Int, onChange: (Int) -> Unit) =
+        LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            addView(label(getString(R.string.lower), 13f, pal.secondary))
+            addView(label(getString(low), 13f, pal.secondary))
             addView(SeekBar(context).apply {
-                max = MAX_HEIGHT - MIN_HEIGHT
-                progress = prefs.heightPercent - MIN_HEIGHT
+                max = maxValue - min
+                progress = value - min
                 progressTintList = ColorStateList.valueOf(pal.accent)
                 thumbTintList = ColorStateList.valueOf(pal.accent)
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(s: SeekBar, value: Int, fromUser: Boolean) {
-                        if (fromUser) { prefs.heightPercent = MIN_HEIGHT + value }
+                        if (fromUser) onChange(min + value)
                     }
                     override fun onStartTrackingTouch(s: SeekBar) {}
                     override fun onStopTrackingTouch(s: SeekBar) {}
                 })
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-            addView(label(getString(R.string.higher), 13f, pal.secondary))
-        })
-    }
+            addView(label(getString(high), 13f, pal.secondary))
+        }
 
     private fun fillGrid() {
         grid.removeAllViews()
@@ -495,6 +500,11 @@ class SettingsActivity : Activity() {
     private fun keysCard() = card().apply {
         addView(sectionTitle(R.string.keys))
         addView(toggle(R.string.hints, R.string.hints_sub, prefs.hints) { prefs.hints = it })
+        addView(divider())
+        addView(toggle(R.string.layout_per_app, R.string.layout_per_app_sub, prefs.layoutPerApp) {
+            prefs.layoutPerApp = it
+            if (!it) AppLayouts(this@SettingsActivity).clear()
+        })
         addView(divider())
         addView(toggle(R.string.one_hand, R.string.one_hand_sub, prefs.oneHand != 0) { prefs.oneHand = if (it) 2 else 0 })
         addView(divider())
@@ -753,7 +763,9 @@ class SettingsActivity : Activity() {
             .setMessage(R.string.forget_sub)
             .setPositiveButton(R.string.delete) { _, _ ->
                 app.alfaglyph.dict.UserModel.forget(this)
+                app.alfaglyph.dict.TouchModel.forget(this)
                 prefs.forgetLearned()
+                AppLayouts(this).clear()
                 android.widget.Toast.makeText(this, R.string.forgotten, android.widget.Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(android.R.string.cancel, null)
@@ -1156,6 +1168,8 @@ class SettingsActivity : Activity() {
         const val EXPORT_LEARNED = 2
         const val IMPORT_LEARNED = 3
         const val MIN_HEIGHT = 70
+        const val MIN_TEXT = 70
+        const val MAX_TEXT = 130
         const val MAX_HEIGHT = 160
     }
 

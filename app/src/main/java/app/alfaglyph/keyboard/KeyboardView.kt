@@ -55,6 +55,11 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         fun onDeleteSelectEnd()
         fun onNextKeyboard()
         fun onKeyboardPicker()
+        /**
+         * For keys that grow where a letter is likely: ln P of each next letter after what
+         * is being typed, and the keys as this user taps them; null when no word is under way.
+         */
+        fun letterOdds(): Pair<Map<Char, Float>, app.alfaglyph.dict.Decoder.Keys>? = null
         fun onLanguage(index: Int)
         fun onSuggestion(word: String)
         fun onSettings()
@@ -83,6 +88,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     class Options(
         val heightPercent: Int = 100,
+        /** Size of the letters, in percent of the default: its own setting, not the system font size. */
+        val textPercent: Int = 100,
         val vibration: Boolean = true,
         /** 1 to 100. */
         val vibrationStrength: Int = 60,
@@ -239,6 +246,24 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** Words offered in the strip, best first: the best goes in the middle. */
     var suggestions: List<String> = emptyList()
         set(v) { if (v != field) { field = v; invalidate() } }
+
+    /**
+     * Several next words very likely together ("ci vediamo domani"): drawn over the left and
+     * middle cells, one tap writes them all; the right cell keeps the second suggestion.
+     */
+    var phrase: String? = null
+        set(v) { if (v != field) { field = v; invalidate() } }
+
+    /** The suggestion under the strip point x, with a phrase in place of the first two cells. */
+    private fun suggestionAt(x: Float, y: Float): String? {
+        val p = phrase
+        if (p != null && suggestions.isNotEmpty() && x < cells[1].right && y >= cells[0].top && y < cells[0].bottom && x >= cells[0].left) return p
+        for (slot in 0 until 3) if (cells[slot].contains(x, y)) {
+            if (p != null && slot == 2) return suggestions.getOrNull(1)
+            return suggestions.getOrNull(CELL_ORDER[slot])
+        }
+        return null
+    }
 
     /** The middle suggestion will replace the word at the next space: drawn on the accent colour. */
     var autoPick = false
@@ -627,7 +652,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
      * much, both ways, within -15% and +12%: the keys are drawn to fit, and a full follow
      * made them look too big next to the rest of the phone.
      */
-    private val fontScale get() = (1f + (resources.configuration.fontScale - 1f) * 0.5f).coerceIn(0.85f, 1.12f)
+    private val fontScale get() = options.textPercent / 100f
 
     var privateMode = false
         set(v) { if (v != field) { field = v; invalidate() } }
@@ -666,6 +691,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val words = suggestions
         if (words.isEmpty() || stripCovered) return
         val t = theme
+        val p = phrase
+        if (p != null) {
+            drawPhrase(canvas, p)
+            words.getOrNull(1)?.let { drawCellText(canvas, it, cells[2]) }
+            return
+        }
         for (slot in 0 until 3) {
             val word = words.getOrNull(CELL_ORDER[slot]) ?: continue
             val r = cells[slot]
@@ -702,6 +733,37 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 canvas.drawRect(r.right - dp / 2, r.top + r.height() * 0.28f, r.right + dp / 2, r.bottom - r.height() * 0.28f, paint)
             }
         }
+    }
+
+    private fun fitText(text: String, room: Float): String {
+        textPaint.textSize = stripHeight * 0.42f * theme.textScale * fontScale
+        val w = textPaint.measureText(text)
+        if (w > room) textPaint.textSize *= max(0.75f, room / w)
+        return if (textPaint.measureText(text) > room) shorten(text, room) else text
+    }
+
+    private fun drawCellText(canvas: Canvas, word: String, r: RectF) {
+        textPaint.color = theme.stripText
+        val text = fitText(word, r.width() * 0.88f)
+        canvas.drawText(text, r.centerX(), r.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
+    }
+
+    /** A phrase over the left and middle cells, in a light pill so it reads as one choice. */
+    private fun drawPhrase(canvas: Canvas, phrase: String) {
+        val t = theme
+        val r = RectF(cells[0].left, cells[0].top, cells[1].right, cells[0].bottom)
+        val text = fitText(phrase, r.width() * 0.9f)
+        val pw = min(r.width() * 0.97f, textPaint.measureText(text) + stripHeight * 0.7f)
+        val ph = stripHeight * 0.66f
+        tmp.set(r.centerX() - pw / 2, r.centerY() - ph / 2, r.centerX() + pw / 2, r.centerY() + ph / 2)
+        paint.style = Paint.Style.FILL
+        paint.color = (t.stripText and 0x00FFFFFF) or 0x1F000000
+        canvas.drawRoundRect(tmp, ph / 2, ph / 2, paint)
+        textPaint.color = t.stripText
+        canvas.drawText(text, r.centerX(), r.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
+        paint.color = (t.stripText and 0x00FFFFFF) or 0x33000000
+        val sep = cells[2].left
+        canvas.drawRect(sep - dp / 2, r.top + r.height() * 0.28f, sep + dp / 2, r.bottom - r.height() * 0.28f, paint)
     }
 
     private fun isPressed(box: Box): Boolean {
@@ -946,6 +1008,36 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     // --------------------------------------------------------------- touches
 
+    /**
+     * Keys that grow where a letter is likely, without showing it: a tap close to the border
+     * of two letters goes to the one that more often comes next in the words being typed
+     * (never the first letter of a word). tools/dict/keybias.py measured it: letters typed
+     * as meant 86.6% → 91.8%, words it does not know barely worse.
+     */
+    private fun grow(box: Box, x: Float, y: Float): Box {
+        if (pageName != Layout.LETTERS || page?.slides == true || box.key.type != KeyType.CHAR || box.key.text.length != 1) return box
+        val (odds, keys) = listener.letterOdds() ?: return box
+        val sx = keys.keyWidth * app.alfaglyph.dict.Decoder.SPREAD
+        val sy = keys.keyHeight * app.alfaglyph.dict.Decoder.SPREAD
+        var best: Box? = null; var bestCost = Float.MAX_VALUE
+        var second: Box? = null; var secondCost = Float.MAX_VALUE
+        val letterOf = HashMap<Box, Char>()
+        for (b in boxes) {
+            if (b.key.type != KeyType.CHAR || b.key.text.length != 1) continue
+            val ch = app.alfaglyph.dict.Dictionary.fold(b.key.text).firstOrNull() ?: continue
+            val c = keys.center(ch) ?: continue
+            val dx = (x - c[0]) / sx; val dy = (y - c[1]) / sy
+            val cost = 0.5f * (dx * dx + dy * dy)
+            letterOf[b] = ch
+            if (cost < bestCost) { second = best; secondCost = bestCost; best = b; bestCost = cost }
+            else if (cost < secondCost) { second = b; secondCost = cost }
+        }
+        if (best == null || second == null || secondCost - bestCost >= GROW_BAND) return box
+        val pa = odds[letterOf[best]] ?: GROW_UNSEEN
+        val pb = odds[letterOf[second]] ?: GROW_UNSEEN
+        return if (secondCost - GROW_WEIGHT * pb < bestCost - GROW_WEIGHT * pa) second else if (bestCost <= secondCost) best else box
+    }
+
     private fun boxAt(x: Float, y: Float): Box? {
         if (y < stripHeight) return null
         var best: Box? = null
@@ -1012,10 +1104,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             if (clipRect.contains(x, y)) return r.getString(app.alfaglyph.R.string.a11y_paste)
             if (editArrows && undoRect.contains(x, y)) return r.getString(app.alfaglyph.R.string.menu_undo)
             if (editArrows && redoRect.contains(x, y)) return r.getString(app.alfaglyph.R.string.menu_redo)
-            for (slot in 0 until 3) if (cells[slot].contains(x, y)) {
-                return suggestions.getOrNull(CELL_ORDER[slot])
-            }
-            return null
+            return suggestionAt(x, y)
         }
         if (emojiShown) return emojiPanel?.describe(x, y)
         if (clipShown) return clipPanel?.describe(x, y)
@@ -1139,10 +1228,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             if (clipRect.contains(x, y)) { feedback(KeyType.SHIFT); showClipboard(!clipShown); return }
             if (editArrows && undoRect.contains(x, y)) { feedback(KeyType.SHIFT); listener.onUndo(); return }
             if (editArrows && redoRect.contains(x, y)) { feedback(KeyType.SHIFT); listener.onRedo(); return }
-            for (slot in 0 until 3) if (cells[slot].contains(x, y)) {
-                suggestions.getOrNull(CELL_ORDER[slot])?.let { feedback(KeyType.CHAR); listener.onSuggestion(it) }
-                return
-            }
+            suggestionAt(x, y)?.let { feedback(KeyType.CHAR); listener.onSuggestion(it) }
             return
         }
         if (side != 0) {
@@ -1155,7 +1241,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             lastTapX = other.downX; lastTapY = other.downY
             fire(other.box!!.key); other.mode = Mode.DONE
         }
-        val box = boxAt(x, y) ?: return
+        val box = grow(boxAt(x, y) ?: return, x, y)
         val t = Touch().apply { this.id = id; this.box = box; downX = x; downY = y; lastCursorX = x; lastCursorY = y; lastMoveX = x }
         // ?123 from the letters shows the symbols at once: slide to one and let go to write it
         // and come back to the letters; a plain tap stays on the symbols as before.
@@ -1525,6 +1611,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         private const val KEYBOARDS = "\u0000keyboards"
         /** How far the finger must slide from a letter, in key widths, before it is a swipe. */
         private const val SWIPE_START = 0.6f
+        /** Keys that grow: taps this close to a border (nats) are decided by the next letter's odds, with this weight. */
+        private const val GROW_BAND = 1.0f
+        private const val GROW_WEIGHT = 0.5f
+        private const val GROW_UNSEEN = -12f
         /** Held delete starts repeating after this long. */
         /** Pointer id for taps made from TalkBack's hover events. */
         private const val A11Y_POINTER = 9999

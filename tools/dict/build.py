@@ -67,6 +67,9 @@ def main():
     ap.add_argument("--max-words", type=int, default=200_000)
     ap.add_argument("--min-count", type=int, default=5)
     ap.add_argument("--next-per-word", type=int, default=NEXT_PER_WORD, help="words kept after each word")
+    ap.add_argument("--spell", help="a Hunspell .dic (with its .aff): lower-case words it lacks are slips "
+                    "or rarer; see spelling.py")
+    ap.add_argument("--unlisted", type=float, default=UNLISTED, help="with --spell: count factor of words the list lacks")
     args = ap.parse_args()
     lang = args.lang
 
@@ -113,6 +116,8 @@ def main():
         if len(form) > 1 and form.isupper() and total < 200:
             continue  # rare acronyms
         entries.append((total, form))
+    if args.spell:
+        entries = spell_check(entries, args.spell, args.unlisted)
     entries.sort(reverse=True)
     entries = entries[: args.max_words]
     top = entries[0][0]
@@ -206,6 +211,42 @@ def main():
     print(f"{args.out}: {nodes_start + len(fixed):,} bytes", file=sys.stderr)
 
     write_next(args, {low_of(form): form for _, form in entries})
+
+
+UNLISTED = 0.25
+SLIP_SHARE = 0.5
+
+
+def spell_check(entries, dic, unlisted):
+    """
+    With a spelling list: a lower-case word it lacks goes when a word with the same letters
+    but other accents or apostrophes is in it and at least twice as common ("perchè" next
+    to "perché", "qual'è" next to "quale"); else it stays, its count times unlisted (slang, loanwords and
+    slips alike, so not out). Names (capitals) and elided words ("dell'") are left alone.
+    """
+    import spelling
+    listed = spelling.forms(dic, keep={f.lower() for _, f in entries})
+    by_fold = defaultdict(int)  # folded letters -> count of the most common listed word with them
+    for total, form in entries:
+        if form.lower() in listed:
+            by_fold[fold(form)] = max(by_fold[fold(form)], total)
+    out, dropped, lowered = [], [], 0
+    for total, form in entries:
+        low = form.lower()
+        if form != low or low in listed or low.endswith("'") or not any(c.isalpha() for c in low):
+            out.append((total, form))
+            continue
+        # A slip is much rarer than the word it misspells; a real variant ("café" next to
+        # "cafe", Argentine "tenés") is not.
+        if total < SLIP_SHARE * by_fold.get(fold(form), 0):
+            dropped.append((total, form))
+            continue
+        out.append((max(1, int(total * unlisted)), form))
+        lowered += 1
+    dropped.sort(reverse=True)
+    print(f"spelling: {len(listed):,} words listed; {len(dropped):,} slips dropped "
+          f"({', '.join(f for _, f in dropped[:12])}...), {lowered:,} unlisted lowered", file=sys.stderr)
+    return out
 
 
 def low_of(form):

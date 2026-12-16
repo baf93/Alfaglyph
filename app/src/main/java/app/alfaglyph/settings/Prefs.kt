@@ -57,6 +57,11 @@ class Prefs(context: Context) {
         set(v) = raw.edit().putBoolean(BACKUP, v).apply()
 
     /** Show passwords copied from a password manager in clear on the clipboard page (else as dots). */
+    /** Size of the keyboard's letters, in percent: on its own, not following the system font size. */
+    var textPercent: Int
+        get() = raw.getInt(TEXT_SIZE, 90)
+        set(v) = raw.edit().putInt(TEXT_SIZE, v).apply()
+
     var clipPasswords: Boolean
         get() = raw.getBoolean(CLIP_PASSWORDS, false)
         set(v) = raw.edit().putBoolean(CLIP_PASSWORDS, v).apply()
@@ -105,6 +110,11 @@ class Prefs(context: Context) {
     var layout: String
         get() = raw.getString(LAYOUT, null)?.takeIf { it in layouts } ?: layouts.first()
         set(v) = raw.edit().putString(LAYOUT, v).apply()
+
+    /** Each app gets back the layout last used in it ([AppLayouts]). */
+    var layoutPerApp: Boolean
+        get() = raw.getBoolean(LAYOUT_PER_APP, true)
+        set(v) = raw.edit().putBoolean(LAYOUT_PER_APP, v).apply()
 
     var hints: Boolean
         get() = raw.getBoolean(HINTS, true)
@@ -156,6 +166,7 @@ class Prefs(context: Context) {
         const val THEME = "theme"
         const val ACCENT = "accent"
         const val HEIGHT = "height"
+        const val TEXT_SIZE = "text_size"
         const val VIBRATION = "vibration"
         const val SOUND = "sound"
         const val DOUBLE_SPACE = "double_space"
@@ -165,5 +176,6 @@ class Prefs(context: Context) {
         const val LAYOUTS = "layouts"
         const val LANGUAGES = "languages"
         const val LAYOUT = "layout"
+        const val LAYOUT_PER_APP = "layout_per_app"
     }
 }
