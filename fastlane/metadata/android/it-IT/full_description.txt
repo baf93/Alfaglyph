@@ -9,6 +9,9 @@ Alfaglyph è una tastiera per Android scritta da zero, gratuita e open source (G
 
 <b>Scrivere</b>
 • Suggerimenti e correzione, prudente o decisa, che imparano le tue parole e i nomi.
+• Impara dove appoggi il dito: se tocchi sempre un po' a destra della e, se ne accorge.
+• Le frasi più probabili in un tocco ("ci vediamo domani"), e una correzione sbagliata si cambia dalla barra anche dopo.
+• Apostrofi a posto: "lamico" diventa "l'amico", "un altra" diventa "un'altra".
 • Scrittura a gesti: scorri sulle lettere per scrivere una parola.
 • Previsioni in italiano, inglese e spagnolo, costruite da Wikipedia e Tatoeba; altre lingue in arrivo.
 • Scrivi in due lingue insieme, senza cambiare tastiera.
@@ -17,7 +20,8 @@ Alfaglyph è una tastiera per Android scritta da zero, gratuita e open source (G
 • I suggerimenti del tuo password manager direttamente nella tastiera.
 
 <b>Ogni alfabeto</b>
-• Più di 30 disposizioni: QWERTY, AZERTY, QWERTZ, greco, cirillico, arabo, ebraico, armeno, georgiano, devanagari e altre scritture indiane, coreano e altre.
+• Più di 40 disposizioni: QWERTY, AZERTY, QWERTZ, ceco, ungherese, baltiche, greco, cirillico, arabo, ebraico, armeno, georgiano, devanagari e altre scritture indiane, coreano, vietnamita telex, lao, khmer, birmano e altre.
+• Ogni app ritrova la tastiera che ci hai usato l'ultima volta.
 • Una griglia 3×3 a tasti grandi, per una mano: tocchi per la lettera grande, scorri per quelle piccole.
 • Emoji divise per gruppo, con i toni della pelle.
 
@@ -29,11 +33,11 @@ Alfaglyph è una tastiera per Android scritta da zero, gratuita e open source (G
 <b>Il tuo stile</b>
 • Più di 20 temi, dal semplice alla macchina da scrivere, al neon, alla carta; qualunque colore d'accento.
 • Importa i tuoi temi: sono semplici file di testo, anche con immagini.
-• Modalità a una mano, altezza regolabile.
+• Modalità a una mano, altezza e dimensione delle lettere regolabili.
 
 <b>Accessibile</b>
 • TalkBack legge il tasto sotto il dito e scrive quando lo stacchi.
-• Tema ad alto contrasto; le scritte seguono la dimensione del testo del telefono.
+• Tema ad alto contrasto e lettere grandi quanto vuoi.
 
 <b>Backup come vuoi tu</b>
 • Spento in partenza. Se lo accendi, il backup di Android si usa solo quando è cifrato end-to-end con il blocco schermo.

@@ -9,6 +9,9 @@ Alfaglyph is a keyboard for Android written from scratch, free and open source (
 
 <b>Writing</b>
 • Suggestions and autocorrect, gentle or decisive, that learn your words and names.
+• It learns where your finger lands: if you always tap a little right of the e, it notices.
+• The likeliest phrases in one tap ("see you tomorrow"), and a wrong correction can be changed from the strip even later.
+• Italian apostrophes put right: "lamico" becomes "l'amico".
 • Swipe typing: slide over the letters to write a word.
 • Predictions in Italian, English and Spanish, built from Wikipedia and Tatoeba; more languages are coming.
 • Write in two languages at once, without switching.
@@ -17,9 +20,10 @@ Alfaglyph is a keyboard for Android written from scratch, free and open source (
 • Suggestions from your password manager right in the keyboard.
 
 <b>Every alphabet</b>
-• More than 30 layouts: QWERTY, AZERTY, QWERTZ, Greek, Cyrillic, Arabic, Hebrew, Armenian, Georgian, Devanagari and other Indian scripts, Korean and more.
+• More than 40 layouts: QWERTY, AZERTY, QWERTZ, Czech, Hungarian, Baltic, Greek, Cyrillic, Arabic, Hebrew, Armenian, Georgian, Devanagari and other Indian scripts, Korean, Vietnamese Telex, Lao, Khmer, Burmese and more.
+• Each app gets back the layout you last used in it.
 • A 3×3 grid with big keys, for one hand: tap for the big letter, slide for the small ones.
-• Emoji with search by group and skin tones.
+• Emoji sorted by group, with skin tones.
 
 <b>Gestures</b>
 • Slide on the space bar to move the cursor, up and down too; with Shift held, select.
@@ -29,11 +33,11 @@ Alfaglyph is a keyboard for Android written from scratch, free and open source (
 <b>Your look</b>
 • More than 20 themes, from plain to typewriter, neon and paper; any accent colour.
 • Import your own themes: they are plain text files, with pictures if you like.
-• One-handed mode, adjustable height.
+• One-handed mode, adjustable height and letter size.
 
 <b>Accessible</b>
 • TalkBack reads the key under your finger and types when you lift it.
-• High contrast theme; labels follow the text size of your phone.
+• High contrast theme and letters as big as you like.
 
 <b>Backup, your way</b>
 • Off by default. If you turn it on, Android's backup is used only when it is end-to-end encrypted with your screen lock.

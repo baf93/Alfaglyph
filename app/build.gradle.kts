@@ -17,6 +17,38 @@ android {
         versionName = "0.1"
     }
 
+    // The Play upload key is never on disk: signing/release.sh derives it from a password and passes it here.
+    val uploadKey = System.getenv("ALFAGLYPH_KEYSTORE")?.let { file(it) }
+    signingConfigs {
+        if (uploadKey != null) create("upload") {
+            storeFile = uploadKey
+            storePassword = System.getenv("ALFAGLYPH_STORE_PASSWORD")
+            keyAlias = "upload"
+            keyPassword = System.getenv("ALFAGLYPH_STORE_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        release {
+            if (uploadKey != null) signingConfig = signingConfigs.getByName("upload")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+        // Test builds sit beside the one from Play, each with its own data.
+        debug {
+            applicationIdSuffix = ".debug"
+        }
+        // Like the Play build (R8, optimised) but with the debug key, in place of the debug app:
+        // to try what Play will ship, and feel its real speed.
+        create("fast") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".debug"
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
+    }
+
     // Dictionaries are read straight from the APK (memory-mapped): they must not be compressed.
     androidResources {
         noCompress += listOf("dict", "next")
