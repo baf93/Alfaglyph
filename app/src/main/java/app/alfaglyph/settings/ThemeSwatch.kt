@@ -35,7 +35,7 @@ class ThemeSwatch(context: Context, private val themes: List<Theme>) : View(cont
         paint.style = Paint.Style.FILL
         paint.color = t.background
         c.drawRect(0f, 0f, w, h, paint)
-        t.images.background?.let { ThemeImages.drawBackground(c, it, t.images.backgroundMode, w, h, dp * 0.35f) }
+        t.images.background?.let { ThemeImages.drawBackground(c, it, t.images.backgroundMode, w, h, dp * 0.35f, t.images.smooth) }
         val pad = w * 0.05f
         val rowH = (h - 2 * pad) / 4f
         val unit = (w - 2 * pad) / 10f
@@ -63,13 +63,13 @@ class ThemeSwatch(context: Context, private val themes: List<Theme>) : View(cont
 
     private fun key(c: Canvas, t: Theme, l: Float, top: Float, rt: Float, b: Float, color: Int, radius: Float, image: ThemeImages.Slice?) {
         r.set(l, top, rt, b)
-        if (image != null) { ThemeImages.drawSlice(c, image, r, dp * 0.35f); return }
+        if (image != null) { ThemeImages.drawSlice(c, image, r, dp * 0.35f, smooth = t.images.smooth); return }
         paint.style = Paint.Style.FILL
         paint.color = color
-        c.drawRoundRect(r, radius, radius, paint)
+        t.shape.draw(c, r, radius, paint, dp * 0.35f)
         if (t.border != 0) {
             paint.style = Paint.Style.STROKE; paint.strokeWidth = dp * 0.6f; paint.color = t.border
-            c.drawRoundRect(r, radius, radius, paint)
+            t.shape.draw(c, r, radius, paint, dp * 0.35f)
         }
     }
 }

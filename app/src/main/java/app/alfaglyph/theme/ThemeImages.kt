@@ -30,10 +30,12 @@ class ThemeImages(
     val actionPressed: Slice?,
     /** Single keys by name: a character ("a", "è", ".") or a key's role ("shift", "enter", ...). */
     val single: Map<String, Bitmap>,
+    /** False for pixel art: pictures are enlarged without blurring. */
+    val smooth: Boolean = true,
 ) {
     enum class Mode { COVER, STRETCH, TILE }
 
-    /** A picture stretched like a frame: its [edge] pixels at each side keep their shape. */
+    /** A picture stretched like a frame: its [edge] pixels at each side keep their shape; [FIT]: not stretched. */
     class Slice(val bitmap: Bitmap, val edge: Int)
 
     val isEmpty get() = background == null && key == null && special == null && action == null && single.isEmpty()
@@ -43,6 +45,7 @@ class ThemeImages(
 
         /** Pictures are drawn as made for a 3× screen: 3 pixels of picture are 1 dp. */
         const val PICTURE_DENSITY = 3f
+        const val FIT = -1
 
         /** Files larger than this are refused, so a theme cannot fill the memory. */
         const val MAX_FILE_BYTES = 2 * 1024 * 1024
@@ -68,6 +71,8 @@ class ThemeImages(
                 val b = bitmap(setting, MAX_KEY_SIDE) ?: return null
                 known += "$setting.edge"
                 val raw = values["$setting.edge"]
+                // "fit": the picture is shown whole, not stretched (round keys stay round).
+                if (raw?.trim()?.lowercase() == "fit") return Slice(b, FIT)
                 val edge = raw?.removeSuffix("px")?.trim()?.toIntOrNull()
                 if (raw != null && (edge == null || edge < 0)) problems += "$setting.edge: \"$raw\" is not valid"
                 // Keep at least one pixel in the middle to stretch.
@@ -99,6 +104,7 @@ class ThemeImages(
                 action = slice("action.image"),
                 actionPressed = slice("action.pressed.image"),
                 single = single,
+                smooth = Theme.choice(values, known, problems, "images.smooth", listOf("yes", "no"), "yes") == "yes",
             )
         }
 
@@ -123,8 +129,10 @@ class ThemeImages(
         private val dst = RectF()
 
         /** A key's picture with its frame kept: [dp] is the screen's density, [tint] darkens a pressed key. */
-        fun drawSlice(canvas: Canvas, slice: Slice, r: RectF, dp: Float, tint: Int = 0) {
+        fun drawSlice(canvas: Canvas, slice: Slice, r: RectF, dp: Float, tint: Int = 0, smooth: Boolean = true) {
+            paint.isFilterBitmap = smooth
             val b = slice.bitmap
+            if (slice.edge == FIT) { drawFit(canvas, slice.bitmap, r, tint, smooth); return }
             paint.colorFilter = if (tint != 0) PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_ATOP) else null
             val e = slice.edge
             if (e == 0) {
@@ -150,7 +158,8 @@ class ThemeImages(
         }
 
         /** A single key's picture, whole and centred in the key. */
-        fun drawFit(canvas: Canvas, b: Bitmap, r: RectF, tint: Int = 0) {
+        fun drawFit(canvas: Canvas, b: Bitmap, r: RectF, tint: Int = 0, smooth: Boolean = true) {
+            paint.isFilterBitmap = smooth
             paint.colorFilter = if (tint != 0) PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_ATOP) else null
             val scale = min(r.width() / b.width, r.height() / b.height)
             val w = b.width * scale; val h = b.height * scale
@@ -160,7 +169,8 @@ class ThemeImages(
             paint.colorFilter = null
         }
 
-        fun drawBackground(canvas: Canvas, b: Bitmap, mode: Mode, width: Float, height: Float, dp: Float) {
+        fun drawBackground(canvas: Canvas, b: Bitmap, mode: Mode, width: Float, height: Float, dp: Float, smooth: Boolean = true) {
+            paint.isFilterBitmap = smooth
             src.set(0, 0, b.width, b.height)
             when (mode) {
                 Mode.STRETCH -> { dst.set(0f, 0f, width, height); canvas.drawBitmap(b, src, dst, paint) }
@@ -173,7 +183,7 @@ class ThemeImages(
                     canvas.restore()
                 }
                 Mode.TILE -> {
-                    val tile = Paint(Paint.FILTER_BITMAP_FLAG)
+                    val tile = Paint().apply { isFilterBitmap = smooth }
                     tile.shader = BitmapShader(b, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT).apply {
                         setLocalMatrix(android.graphics.Matrix().apply { val s = dp / PICTURE_DENSITY; setScale(s, s) })
                     }

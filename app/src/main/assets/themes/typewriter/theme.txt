@@ -1,7 +1,8 @@
 # Typewriter: a theme with pictures. The pictures are drawn by
-# tools/themes/typewriter.py; this file says where they go.
+# tools/themes/draw.py; this file says where they go.
 name = Typewriter
 name.it = Macchina da scrivere
+font = serif-mono
 
 background = #2C221C
 background.image = background.png

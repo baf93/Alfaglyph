@@ -1,0 +1,40 @@
+# Paper: keys drawn in pencil on paper, a highlighter when pressed. Pictures: tools/themes/draw.py
+name = Paper
+name.it = Carta
+background = #F6F0E2
+background.image = background.png
+background.image.mode = tile
+strip = #00000000
+strip.text = #464650
+font = casual
+
+key = #00000000
+key.text = #33333C
+key.hint = #8A8A94
+key.image = key.png
+key.image.edge = 36
+key.pressed.image = key-pressed.png
+key.pressed.image.edge = 36
+
+special = #00000000
+special.text = #284696
+special.image = special.png
+special.image.edge = 36
+special.pressed.image = special-pressed.png
+special.pressed.image.edge = 36
+
+action = #00000000
+action.text = #C82828
+action.image = action.png
+action.image.edge = 36
+action.pressed.image = action-pressed.png
+action.pressed.image.edge = 36
+
+preview = #FFF6C8
+preview.text = #33333C
+popup = #FFFDF6
+popup.text = #33333C
+popup.selected = #FFEC5A
+popup.selected.text = #33333C
+border = #00000000
+key.gap = 0dp

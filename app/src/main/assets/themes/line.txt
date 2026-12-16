@@ -1,0 +1,22 @@
+# Line: no keys, a thin line under each letter; the key lights up only when touched.
+name = Line
+name.it = Linea
+key.shape = underline
+font = light
+background = #0E0F12
+strip = #0E0F12
+strip.text = #8A8D98
+key = #3C3F4A
+key.text = #E9E9EE
+key.hint = #5C5F6A
+key.pressed = #23252D
+special = #3C3F4A
+special.text = #8A8D98
+action = #5B6CFF
+action.text = #A9B2FF
+preview = #5B6CFF
+preview.text = #FFFFFF
+popup = #1A1C22
+popup.text = #E9E9EE
+popup.selected = #5B6CFF
+key.gap = 4dp

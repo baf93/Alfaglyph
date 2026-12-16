@@ -36,12 +36,17 @@ such as `@system:accent1_600`, with a fallback for older phones: `@system:accent
 | `key.radius` | corner radius, in dp (0–40) | 6 |
 | `key.gap` | space between keys, in dp (0–12) | 3 |
 | `text.size` | size of the labels, in % (50–200) | 100 |
+| `font` | font of the labels, from the phone's own: `sans`, `serif`, `mono`, `condensed`, `light`, `medium`, `casual`, `cursive`, `serif-mono`, `smallcaps` | `sans` |
+| `font.bold` | `yes` or `no` | `no` |
+| `key.shape` | `rounded` (by `key.radius`), `square`, `pill`, `circle` (wide keys become pills), `underline` (a line under the letter; the whole key shows when pressed) | `rounded` |
+| `label.case` | `upper` shows letters in capitals on the keys (what is typed does not change) | `lower` |
 
 ## Pictures
 
 A theme can use pictures (PNG, JPEG or WebP, at most 2 MB each). Put the theme file, named
 `theme.txt`, and the pictures together in a `.zip`, and import it from the settings
-("Import a theme"). Built-in themes with pictures are folders here, like [typewriter](typewriter/).
+("Import a theme"). Built-in themes with pictures are folders here, like [typewriter](typewriter/); their pictures
+are drawn by [tools/themes/draw.py](../../../../../tools/themes/draw.py).
 Pictures are drawn as made for a 3× screen: 3 pixels of picture are 1 dp.
 
 ```
@@ -58,9 +63,12 @@ action.pressed.image = ...
 
 key[a] = a.png                    # one key: the picture replaces the whole key, label included
 key[space] = spacebar.png         # roles: shift, delete, enter, space, globe, symbols, symbols2, letters
+
+images.smooth = no                # pixel art: enlarge without blurring
 ```
 
-`*.edge` works like a picture frame: the corners stay as they are, the sides and the middle
+`*.edge = fit` shows the picture whole, keeping its proportions (round keys stay circles).
+Otherwise `*.edge` works like a picture frame: the corners stay as they are, the sides and the middle
 stretch to the size of the key, so a round corner stays round on keys of any width. With no
 edge the whole picture is stretched. A picture for a single key (`key[...]`) is shown whole,
 keeping its proportions, centred on the key; with shift on, `key[A]` is used if there is one.

@@ -1,0 +1,26 @@
+# Brutal: square keys, thick black outlines and hard shadows, loud yellow.
+name = Brutal
+name.it = Brutale
+key.shape = square
+font = mono
+font.bold = yes
+label.case = upper
+background = #FFE94A
+strip = #FFE94A
+strip.text = #000000
+key = #FFFFFF
+key.text = #000000
+key.hint = #555555
+key.pressed = #FFB0A0
+special = #FF5A36
+special.text = #000000
+action = #000000
+action.text = #FFE94A
+border = #000000
+shadow = #000000
+preview = #000000
+preview.text = #FFE94A
+popup = #FFFFFF
+popup.selected = #000000
+popup.selected.text = #FFE94A
+key.gap = 6dp

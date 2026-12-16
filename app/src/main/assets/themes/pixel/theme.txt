@@ -1,0 +1,42 @@
+# Pixel: 8-bit keys under a night sky, drawn without smoothing. Pictures: tools/themes/draw.py
+name = Pixel
+background = #181438
+background.image = background.png
+background.image.mode = tile
+images.smooth = no
+strip = #00000000
+strip.text = #FFDC78
+font = mono
+font.bold = yes
+label.case = upper
+
+key = #CECED6
+key.text = #141020
+key.hint = #5C5C74
+key.image = key.png
+key.image.edge = 12
+key.pressed.image = key-pressed.png
+key.pressed.image.edge = 12
+
+special = #5C5C78
+special.text = #FFFFFF
+special.image = special.png
+special.image.edge = 12
+special.pressed.image = special-pressed.png
+special.pressed.image.edge = 12
+
+action = #58C848
+action.text = #141020
+action.image = action.png
+action.image.edge = 12
+action.pressed.image = action-pressed.png
+action.pressed.image.edge = 12
+
+preview = #FFDC78
+preview.text = #141020
+popup = #CECED6
+popup.text = #141020
+popup.selected = #58C848
+popup.selected.text = #141020
+key.radius = 0dp
+key.gap = 1dp

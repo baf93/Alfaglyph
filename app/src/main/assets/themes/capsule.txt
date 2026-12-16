@@ -1,0 +1,21 @@
+# Capsule: dark, every key a capsule, amber enter.
+name = Capsule
+key.shape = pill
+font = medium
+background = #121418
+strip = #121418
+strip.text = #9AA0AC
+key = #23262E
+key.text = #EDEFF3
+key.hint = #6C7280
+key.pressed = #353945
+special = #1A1C22
+special.text = #B8BDC8
+action = #FFB547
+action.text = #2A1E00
+preview = #FFB547
+preview.text = #2A1E00
+popup = #23262E
+popup.selected = #FFB547
+popup.selected.text = #2A1E00
+key.gap = 4dp

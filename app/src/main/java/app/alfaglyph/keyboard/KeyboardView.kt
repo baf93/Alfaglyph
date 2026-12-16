@@ -146,9 +146,14 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         }
     }
 
+    /** Height of the clear band above the keyboard, in pixels. */
+    var overlay = 0f
+        private set
+
     fun configure(layout: Layout, theme: Theme, options: Options) {
         this.layout = layout
         this.theme = theme
+        textPaint.typeface = theme.typeface
         this.options = options
         locale = layout.languages.firstOrNull()?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()
         spaceLabel = layout.languages.joinToString(" · ") { it.uppercase(Locale.ROOT) }
@@ -191,7 +196,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         rowHeight = computeRowHeight()
         stripHeight = (rowHeight * 0.8f).coerceIn(5.5f * mm, 9f * mm)
         val rows = page?.rows?.size ?: 4
-        val height = stripHeight + rows * rowHeight + 1.2f * mm + navInset
+        // A clear band above the keyboard, so the bubble over the top row has room
+        // like the others. It is not part of the keyboard: see the IME's onComputeInsets.
+        overlay = (rowHeight * 0.6f).toInt().toFloat()
+        val height = overlay + stripHeight + rows * rowHeight + 1.2f * mm + navInset
         setMeasuredDimension(width, height.toInt())
     }
 
@@ -241,9 +249,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     override fun onDraw(canvas: Canvas) {
         val t = theme
+        canvas.save()
+        canvas.translate(0f, overlay)
+        canvas.clipRect(0f, 0f, width.toFloat(), height - overlay)
         canvas.drawColor(t.background)
         t.images.background?.let {
-            ThemeImages.drawBackground(canvas, it, t.images.backgroundMode, width.toFloat(), height.toFloat(), dp)
+            ThemeImages.drawBackground(canvas, it, t.images.backgroundMode, width.toFloat(), height - overlay, dp, t.images.smooth)
         }
         paint.style = Paint.Style.FILL
         if (t.strip != t.background) { paint.color = t.strip; canvas.drawRect(0f, 0f, width.toFloat(), stripHeight, paint) }
@@ -252,8 +263,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val gap = t.gapDp * dp
         val radius = t.radiusDp * dp
         for (box in boxes) drawKey(canvas, box, gap, radius)
+        canvas.restore()
+        // Bubble and long-press choices may rise into the clear band.
+        canvas.save()
+        canvas.translate(0f, overlay)
         preview?.let { drawPreview(canvas, it, radius) }
         if (popupTouch != null) drawPopup(canvas, radius)
+        canvas.restore()
     }
 
     private fun isPressed(box: Box): Boolean {
@@ -271,13 +287,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             KeyType.ENTER -> t.action to t.actionText
             else -> t.special to t.specialText
         }
+        val img = t.images
         // A picture for this very key replaces the whole key, label included.
         val single = singleImage(key)
         if (single != null) {
-            ThemeImages.drawFit(canvas, single, tmp, if (pressed) ThemeImages.pressedTint(ink) else 0)
+            ThemeImages.drawFit(canvas, single, tmp, if (pressed) ThemeImages.pressedTint(ink) else 0, img.smooth)
             return
         }
-        val img = t.images
         val (normal, down) = when (key.type) {
             KeyType.CHAR, KeyType.SPACE -> img.key to img.keyPressed
             KeyType.ENTER -> (img.action ?: img.special) to (img.actionPressed ?: img.specialPressed)
@@ -285,28 +301,29 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         }
         if (normal != null) {
             when {
-                pressed && down != null -> ThemeImages.drawSlice(canvas, down, tmp, dp)
-                pressed -> ThemeImages.drawSlice(canvas, normal, tmp, dp, ThemeImages.pressedTint(ink))
-                else -> ThemeImages.drawSlice(canvas, normal, tmp, dp)
+                pressed && down != null -> ThemeImages.drawSlice(canvas, down, tmp, dp, smooth = img.smooth)
+                pressed -> ThemeImages.drawSlice(canvas, normal, tmp, dp, ThemeImages.pressedTint(ink), img.smooth)
+                else -> ThemeImages.drawSlice(canvas, normal, tmp, dp, smooth = img.smooth)
             }
         } else {
+            val shape = t.shape
             if (t.shadow != 0) {
                 paint.style = Paint.Style.FILL; paint.color = t.shadow
-                canvas.drawRoundRect(tmp.left, tmp.top + dp, tmp.right, tmp.bottom + dp, radius, radius, paint)
+                tmp.offset(0f, dp); shape.draw(canvas, tmp, radius, paint, dp); tmp.offset(0f, -dp)
             }
             paint.style = Paint.Style.FILL
             paint.color = if (pressed) (if (key.type == KeyType.ENTER) blend(t.action, t.actionText, 0.25f) else t.keyPressed) else fill
-            canvas.drawRoundRect(tmp, radius, radius, paint)
+            shape.draw(canvas, tmp, radius, paint, dp, full = pressed)
             if (t.border != 0) {
                 paint.style = Paint.Style.STROKE; paint.strokeWidth = dp; paint.color = t.border
-                canvas.drawRoundRect(tmp, radius, radius, paint)
+                shape.draw(canvas, tmp, radius, paint, dp)
             }
         }
         val cx = tmp.centerX(); val cy = tmp.centerY()
         val icon = min(tmp.height(), tmp.width()) * 0.42f
         when (key.type) {
             KeyType.CHAR -> {
-                val label = label(key.text)
+                val label = shown(key.text)
                 textPaint.color = ink
                 textPaint.textSize = rowHeight * (if (label.length > 1) 0.32f else 0.42f) * t.textScale
                 canvas.drawText(label, cx, cy - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
@@ -355,6 +372,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         }
     }
 
+    /** What a key shows: as typed, or in capitals if the theme says so. */
+    private fun shown(text: String): String =
+        if (theme.upperLabels) text.uppercase(locale) else label(text)
+
     private fun label(text: String): String =
         if (shift != ShiftState.OFF && pageName == Layout.LETTERS) text.uppercase(locale) else text
 
@@ -365,7 +386,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val left = (r.centerX() - w / 2).coerceIn(0f, width - w)
         // Well above the key, so the finger does not hide it.
         val bottom = r.top - rowHeight * 0.12f
-        val top = max(0f, bottom - h)
+        val top = max(-overlay, bottom - h)
         tmp.set(left, top, left + w, top + h)
         if (theme.shadow != 0) {
             paint.style = Paint.Style.FILL; paint.color = theme.shadow
@@ -379,7 +400,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         }
         textPaint.color = theme.previewText
         textPaint.textSize = rowHeight * 0.6f * theme.textScale
-        canvas.drawText(label(box.key.text), tmp.centerX(), tmp.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
+        canvas.drawText(shown(box.key.text), tmp.centerX(), tmp.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
     }
 
     private fun drawPopup(canvas: Canvas, radius: Float) {
@@ -402,7 +423,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 canvas.drawRoundRect(tmp, radius, radius, paint)
             }
             textPaint.color = if (i == selected) t.popupSelectedText else t.popupText
-            canvas.drawText(label(option), left + popupCell / 2, popupRect.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
+            canvas.drawText(shown(option), left + popupCell / 2, popupRect.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
         }
     }
 
@@ -432,7 +453,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val i = e.actionIndex
-                down(e.getPointerId(i), e.getX(i), e.getY(i))
+                down(e.getPointerId(i), e.getX(i), e.getY(i) - overlay)
             }
             MotionEvent.ACTION_MOVE -> for (i in 0 until e.pointerCount) {
                 val t = find(e.getPointerId(i)) ?: continue
@@ -440,7 +461,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 val i = e.actionIndex
-                find(e.getPointerId(i))?.let { up(it, e.getX(i), e.getY(i)) }
+                find(e.getPointerId(i))?.let { up(it, e.getX(i), e.getY(i) - overlay) }
             }
             MotionEvent.ACTION_CANCEL -> cancelTouches()
         }
@@ -450,6 +471,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private fun find(id: Int): Touch? = touches.firstOrNull { it.id == id }
 
     private fun down(id: Int, x: Float, y: Float) {
+        if (y < 0) return // the clear band above the keyboard
         if (y < stripHeight) {
             if (settingsRect.contains(x, y)) { feedback(KeyType.SHIFT); listener.onSettings() }
             return
@@ -555,7 +577,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 val w = cell * popupOptions.size
                 val left = (box.rect.centerX() - cell / 2).coerceIn(0f, width - w)
                 val h = rowHeight * 0.95f
-                val top = max(0f, box.rect.top - h - rowHeight * 0.05f)
+                val top = max(-overlay, box.rect.top - h - rowHeight * 0.05f)
                 popupRect.set(left, top, left + w, top + h)
                 t.mode = Mode.POPUP
                 t.popupIndex = 0

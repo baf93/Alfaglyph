@@ -3,6 +3,7 @@ package app.alfaglyph.theme
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
 import android.os.Build
 import java.io.File
 import java.util.Locale
@@ -44,6 +45,11 @@ class Theme(
     val radiusDp: Float,
     val gapDp: Float,
     val textScale: Float,
+    /** The font of the labels: one of the phone's own fonts, chosen by family. */
+    val typeface: Typeface,
+    /** Letters shown in capitals on the keys (what is typed does not change). */
+    val upperLabels: Boolean,
+    val shape: KeyShape,
     val images: ThemeImages,
     val problems: List<String>,
 ) {
@@ -54,7 +60,9 @@ class Theme(
 
         /** Built-in themes, in the order shown in the settings. */
         val BUILT_IN = listOf(
-            "light", "dark", "black", "system", "contrast", "sand", "ocean", "forest", "rose", "typewriter",
+            "light", "dark", "black", "system", "contrast", "sand", "ocean", "forest", "rose",
+            "minimal", "line", "bubbles", "capsule", "brutal",
+            "typewriter", "retro", "mechanical", "neon", "glass", "paper", "pixel",
         )
 
         fun load(context: Context, id: String): Theme {
@@ -165,11 +173,45 @@ class Theme(
                 radiusDp = number("key.radius", 6f, 0f..40f),
                 gapDp = number("key.gap", 3f, 0f..12f),
                 textScale = number("text.size", 100f, 50f..200f) / 100f,
+                typeface = font(values, known, problems),
+                upperLabels = choice(values, known, problems, "label.case", listOf("lower", "upper"), "lower") == "upper",
+                shape = KeyShape.parse(
+                    choice(values, known, problems, "key.shape", listOf("rounded", "square", "pill", "circle", "round", "underline", "line"), "rounded"),
+                )!!,
                 images = ThemeImages.read(values, files, known, problems),
                 problems = problems,
             )
             values.keys.filter { it !in known }.forEach { problems += "unknown setting \"$it\"" }
             return theme
+        }
+
+        /** Families every Android phone has; anything else would depend on the phone. */
+        private val FONTS = mapOf(
+            "sans" to "sans-serif",
+            "serif" to "serif",
+            "mono" to "monospace",
+            "condensed" to "sans-serif-condensed",
+            "light" to "sans-serif-light",
+            "medium" to "sans-serif-medium",
+            "casual" to "casual",
+            "cursive" to "cursive",
+            "serif-mono" to "serif-monospace",
+            "smallcaps" to "sans-serif-smallcaps",
+        )
+
+        private fun font(values: Map<String, String>, known: MutableSet<String>, problems: MutableList<String>): Typeface {
+            val family = choice(values, known, problems, "font", FONTS.keys.toList(), "sans")
+            val bold = choice(values, known, problems, "font.bold", listOf("no", "yes"), "no") == "yes"
+            return Typeface.create(FONTS[family], if (bold) Typeface.BOLD else Typeface.NORMAL)
+        }
+
+        internal fun choice(
+            values: Map<String, String>, known: MutableSet<String>, problems: MutableList<String>,
+            name: String, options: List<String>, fallback: String,
+        ): String {
+            known += name
+            val v = values[name]?.lowercase() ?: return fallback
+            return if (v in options) v else fallback.also { problems += "$name: use ${options.joinToString(", ")}" }
         }
 
         internal fun readValues(text: String): Map<String, String> {

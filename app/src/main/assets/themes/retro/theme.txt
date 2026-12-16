@@ -1,0 +1,39 @@
+# Retro: round domed keys in seventies colours. Pictures: tools/themes/draw.py
+# "edge = fit" shows each picture whole, so the keys stay perfect circles.
+name = Retro
+background = #342822
+background.image = background.png
+background.image.mode = tile
+strip = #00000000
+strip.text = #F4E8CE
+font = medium
+
+key = #F4E8CE
+key.text = #3A2A1E
+key.hint = #9C8A70
+key.image = key.png
+key.image.edge = fit
+key.pressed.image = key-pressed.png
+key.pressed.image.edge = fit
+
+special = #2E8C8C
+special.text = #F4E8CE
+special.image = special.png
+special.image.edge = fit
+special.pressed.image = special-pressed.png
+special.pressed.image.edge = fit
+
+action = #EC7A2C
+action.text = #FFFFFF
+action.image = action.png
+action.image.edge = fit
+action.pressed.image = action-pressed.png
+action.pressed.image.edge = fit
+
+key[space] = space.png
+preview = #F4E8CE
+preview.text = #3A2A1E
+popup = #F4E8CE
+popup.text = #3A2A1E
+popup.selected = #EC7A2C
+key.gap = 1dp

@@ -76,7 +76,11 @@ class SettingsActivity : Activity() {
         column.addView(privacyCard())
         column.addView(footer())
 
-        val scroll = ScrollView(this).apply {
+        // The page stays where it is when the keyboard changes size (height, theme):
+        // without this it jumps back to the test field at every change.
+        val scroll = object : ScrollView(this) {
+            override fun computeScrollDeltaToGetChildRectOnScreen(rect: android.graphics.Rect) = 0
+        }.apply {
             isFillViewport = true
             addView(column, MATCH_PARENT, WRAP_CONTENT)
         }
@@ -167,13 +171,13 @@ class SettingsActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             addView(label(getString(R.string.lower), 13f, pal.secondary))
             addView(SeekBar(context).apply {
-                max = 60
-                progress = prefs.heightPercent - 70
+                max = MAX_HEIGHT - MIN_HEIGHT
+                progress = prefs.heightPercent - MIN_HEIGHT
                 progressTintList = ColorStateList.valueOf(pal.accent)
                 thumbTintList = ColorStateList.valueOf(pal.accent)
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(s: SeekBar, value: Int, fromUser: Boolean) {
-                        if (fromUser) { prefs.heightPercent = 70 + value }
+                        if (fromUser) { prefs.heightPercent = MIN_HEIGHT + value }
                     }
                     override fun onStartTrackingTouch(s: SeekBar) {}
                     override fun onStopTrackingTouch(s: SeekBar) {}
@@ -460,6 +464,8 @@ class SettingsActivity : Activity() {
 
     private companion object {
         const val PICK_THEME = 1
+        const val MIN_HEIGHT = 70
+        const val MAX_HEIGHT = 160
     }
 
 }

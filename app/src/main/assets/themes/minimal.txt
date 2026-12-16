@@ -1,0 +1,24 @@
+# Minimal: no keys at all, only the letters, on a quiet background. Colours only.
+name = Minimal
+name.it = Essenziale
+background = #F4F3EF
+strip = #F4F3EF
+strip.text = #6B6A66
+font = light
+key = #00000000
+key.text = #1F1E1C
+key.hint = #A3A19B
+key.pressed = #E3E1DA
+special = #00000000
+special.text = #6B6A66
+action = #1F1E1C
+action.text = #F4F3EF
+preview = #1F1E1C
+preview.text = #F4F3EF
+popup = #FFFFFF
+popup.text = #1F1E1C
+popup.selected = #1F1E1C
+popup.selected.text = #F4F3EF
+key.radius = 20dp
+key.gap = 4dp
+text.size = 110%

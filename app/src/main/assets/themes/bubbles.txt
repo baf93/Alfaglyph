@@ -1,0 +1,20 @@
+# Bubbles: round keys in soft candy colours. Colours only, the shape does the rest.
+name = Bubbles
+name.it = Bolle
+key.shape = circle
+background = #FDECEF
+strip = #FDECEF
+strip.text = #7A5468
+key = #FFFFFF
+key.text = #3A2A35
+key.hint = #C29AAE
+key.pressed = #FFD6E0
+special = #FFD6E0
+special.text = #7A5468
+action = #FF6F91
+action.text = #FFFFFF
+shadow = #1A7A5468
+preview = #FF6F91
+preview.text = #FFFFFF
+popup.selected = #FF6F91
+key.gap = 3dp

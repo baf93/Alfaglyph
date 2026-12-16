@@ -1,0 +1,39 @@
+# Glass: frosted panes over coloured light. Pictures: tools/themes/draw.py
+name = Glass
+name.it = Vetro
+background = #22184A
+background.image = background.png
+background.image.mode = cover
+strip = #00000000
+strip.text = #FFFFFF
+font = light
+
+key = #26FFFFFF
+key.text = #FFFFFF
+key.hint = #B3FFFFFF
+key.image = key.png
+key.image.edge = 32
+key.pressed.image = key-pressed.png
+key.pressed.image.edge = 32
+
+special = #10FFFFFF
+special.text = #FFFFFF
+special.image = special.png
+special.image.edge = 32
+special.pressed.image = special-pressed.png
+special.pressed.image.edge = 32
+
+action = #E6FFFFFF
+action.text = #2A1E5C
+action.image = action.png
+action.image.edge = 32
+action.pressed.image = action-pressed.png
+action.pressed.image.edge = 32
+
+preview = #F2FFFFFF
+preview.text = #2A1E5C
+popup = #F2FFFFFF
+popup.text = #2A1E5C
+popup.selected = #2A1E5C
+popup.selected.text = #FFFFFF
+key.gap = 2dp

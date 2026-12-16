@@ -1,0 +1,39 @@
+# Mechanical: raised keycaps on brushed aluminium. Pictures: tools/themes/draw.py
+name = Mechanical
+name.it = Meccanica
+background = #3A3C40
+background.image = background.png
+background.image.mode = tile
+strip = #00000000
+strip.text = #E6E3DC
+font = medium
+
+key = #ECE9E2
+key.text = #2E2C28
+key.hint = #8E8A82
+key.image = key.png
+key.image.edge = 34
+key.pressed.image = key-pressed.png
+key.pressed.image.edge = 34
+
+special = #96948E
+special.text = #FFFFFF
+special.image = special.png
+special.image.edge = 34
+special.pressed.image = special-pressed.png
+special.pressed.image.edge = 34
+
+action = #F07034
+action.text = #FFFFFF
+action.image = action.png
+action.image.edge = 34
+action.pressed.image = action-pressed.png
+action.pressed.image.edge = 34
+
+preview = #ECE9E2
+preview.text = #2E2C28
+popup = #ECE9E2
+popup.text = #2E2C28
+popup.selected = #F07034
+popup.selected.text = #FFFFFF
+key.gap = 0dp

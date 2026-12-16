@@ -1,7 +1,9 @@
 package app.alfaglyph.ime
 
 import android.content.Intent
+import android.content.SharedPreferences
 import android.inputmethodservice.InputMethodService
+import android.inputmethodservice.InputMethodService.Insets
 import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
@@ -27,18 +29,23 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     private var theme: Theme? = null
     private var lastSpace = 0L
 
+    /** Settings changed while the keyboard is open (height, theme...): show them at once. */
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        if (isInputViewShown) applySettings()
+    }
+
     override fun onCreate() {
         super.onCreate()
         prefs = Prefs(this)
+        prefs.raw.registerOnSharedPreferenceChangeListener(settingsListener)
     }
 
-    override fun onCreateInputView(): View = KeyboardView(this, this).also { view = it }
+    override fun onDestroy() {
+        prefs.raw.unregisterOnSharedPreferenceChangeListener(settingsListener)
+        super.onDestroy()
+    }
 
-    /** The phone's own text box in landscape takes half the screen: we never want it. */
-    override fun onEvaluateFullscreenMode(): Boolean = false
-
-    override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
-        super.onStartInputView(info, restarting)
+    private fun applySettings() {
         val v = view ?: return
         val l = layout ?: Layout.load(assets, DEFAULT_LAYOUT).also { layout = it }
         val themeId = prefs.theme.let { if (it == Theme.AUTO) Theme.autoId(this) else it }
@@ -52,6 +59,29 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
                 hints = prefs.hints,
             ),
         )
+    }
+
+    override fun onCreateInputView(): View = KeyboardView(this, this).also { view = it }
+
+    /**
+     * The keyboard view starts with a clear band where the key bubbles of the top row
+     * can rise: the app keeps that space and its touches, as if the band were not there.
+     */
+    override fun onComputeInsets(outInsets: Insets) {
+        super.onComputeInsets(outInsets)
+        val band = view?.takeIf { it.isShown }?.overlay?.toInt() ?: return
+        outInsets.contentTopInsets += band
+        outInsets.visibleTopInsets += band
+        outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_CONTENT
+    }
+
+    /** The phone's own text box in landscape takes half the screen: we never want it. */
+    override fun onEvaluateFullscreenMode(): Boolean = false
+
+    override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
+        super.onStartInputView(info, restarting)
+        val v = view ?: return
+        applySettings()
         v.setPage(
             when (info.inputType and InputType.TYPE_MASK_CLASS) {
                 InputType.TYPE_CLASS_NUMBER, InputType.TYPE_CLASS_DATETIME -> Layout.NUMBERS

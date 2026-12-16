@@ -1,0 +1,41 @@
+# Neon: glowing tubes on a dark floor. Pictures: tools/themes/draw.py
+name = Neon
+background = #08061A
+background.image = background.png
+background.image.mode = tile
+strip = #00000000
+strip.text = #28E6FF
+font = condensed
+font.bold = yes
+label.case = upper
+
+key = #00000000
+key.text = #CFFAFF
+key.hint = #28E6FF
+key.image = key.png
+key.image.edge = 40
+key.pressed.image = key-pressed.png
+key.pressed.image.edge = 40
+
+special = #00000000
+special.text = #FF8CE0
+special.image = special.png
+special.image.edge = 40
+special.pressed.image = special-pressed.png
+special.pressed.image.edge = 40
+
+action = #78FF5A
+action.text = #D8FFCC
+action.image = action.png
+action.image.edge = 40
+action.pressed.image = action-pressed.png
+action.pressed.image.edge = 40
+
+preview = #14102E
+preview.text = #28E6FF
+popup = #14102E
+popup.text = #CFFAFF
+popup.selected = #FF3CC8
+popup.selected.text = #FFFFFF
+border = #00000000
+key.gap = 0dp
