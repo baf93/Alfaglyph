@@ -63,6 +63,13 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     /** Words the user took back from a correction: not corrected again in this session. */
     private val rejected = HashSet<String>()
 
+    /**
+     * The word being typed, as last read from the editor plus the letters typed since: for
+     * the keys that grow ([letterOdds]), asked at every touch, where reading the editor
+     * (another app) would slow the key down.
+     */
+    private var typing = ""
+
     /** Where each letter of the word being typed was tapped (null: not known, e.g. from a popup). */
     private val taps = ArrayList<Decoder.Tap?>()
 
@@ -77,14 +84,20 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         // What was learned was deleted in the settings, or learning was turned off: forget the copy here.
         if (key == Prefs.FORGOTTEN) learned?.forgetAll()
-        if (key == Prefs.FORGOTTEN || key == Prefs.LEARN) { learned?.save(); learned = null; learnedOpened = false }
-        if (key == Prefs.FORGOTTEN || key == Prefs.LEARN) { if (key == Prefs.LEARN) touch?.save(); touch = null; touchOpened = false }
+        if (key == Prefs.FORGOTTEN || key == Prefs.LEARN) {
+            learned?.save(); learned = null; learnedOpened = false
+            if (key == Prefs.LEARN) touch?.save()
+            touch = null; touchOpened = false
+        }
         // A file was imported in its place: read it again, without writing the old copy over it.
         if (key == Prefs.RELOAD_LEARNED) { learned = null; learnedOpened = false; shortcutCache = null }
         if (key == Prefs.SHORTCUTS) shortcutCache = null
         // Recent emoji change at every emoji: nothing to re-apply for them.
-        if (key != Prefs.RECENT_EMOJI && isInputViewShown) applySettings()
+        if (key != Prefs.RECENT_EMOJI && isInputViewShown && !starting) applySettings()
     }
+
+    /** True inside onStartInputView, which applies the settings itself once at its end. */
+    private var starting = false
 
     /** What the keyboard learned from the user's writing; null if turned off or the phone is still locked. */
     private var learned: UserModel? = null
@@ -146,7 +159,13 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         r.put("out", outcome); if (word != null) r.put("word", word)
         val line = r.toString() + "\n"
         val file = java.io.File(filesDir, "swipe-log.txt")
-        swipeLogIo.execute { runCatching { if (file.length() < 20_000_000) file.appendText(line) } }
+        swipeLogIo.execute {
+            runCatching {
+                // Test builds only: the newest few megabytes are enough; the older half goes.
+                if (file.length() > SWIPE_LOG_MAX) file.readLines().let { l -> file.writeText(l.drop(l.size / 2).joinToString("\n", postfix = "\n")) }
+                file.appendText(line)
+            }
+        }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -170,6 +189,8 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     }
 
     private val appLayouts by lazy { app.alfaglyph.settings.AppLayouts(this) }
+    /** Names of the layouts for the language popup: reading a layout file for its name only once. */
+    private val layoutNames = HashMap<String, String>()
 
     private fun applySettings() {
         val v = view ?: return
@@ -196,7 +217,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         )
         val ids = prefs.layouts
         v.recentEmoji = prefs.recentEmoji
-        v.layoutNames = ids.map { id -> if (id == l.id) l.name else Layout.load(assets, id).name }
+        v.layoutNames = ids.map { id -> layoutNames.getOrPut(id) { if (id == l.id) l.name else Layout.load(assets, id).name } }
         v.currentLayout = ids.indexOf(l.id)
         // Capitals follow the written language the keys are made for (Turkish keys: Turkish rules).
         val writing = prefs.languages
@@ -206,19 +227,10 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onCreateInputView(): View {
         val v = KeyboardView(this, this).also { view = it }
-        val chips = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-        }
-        autofillChips = chips
-        autofillBar = android.widget.HorizontalScrollView(this).apply {
-            isHorizontalScrollBarEnabled = false
-            visibility = View.GONE
-            addView(chips, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
-        }
+        val bar = AutofillBar(this).also { autofill = it }
         return android.widget.FrameLayout(this).apply {
             addView(v)
-            addView(autofillBar, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0))
+            addView(bar.view, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0))
         }
     }
 
@@ -265,7 +277,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onClip(text: String) {
         flushSwipe()
-        endStep(); beginStep(Kind.WRITE)
+        endStep(); beginStep(EditHistory.Kind.WRITE)
         clipInner(text)
         endStep()
     }
@@ -285,101 +297,17 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     // ------------------------------------------------- password managers (autofill)
 
-    /**
-     * Suggestions of the user's password manager (1Password, Bitwarden, Google...) for login
-     * fields, shown as chips over the strip (Android 11+). The keyboard never sees the
-     * passwords: each chip is drawn by the password manager in its own view, and a tap fills
-     * the field through Android's autofill.
-     */
-    private var autofillBar: android.widget.HorizontalScrollView? = null
-    private var autofillChips: android.widget.LinearLayout? = null
-    private var autofillShown = 0
+    private var autofill: AutofillBar? = null
 
     override fun onCreateInlineSuggestionsRequest(uiExtras: android.os.Bundle): android.view.inputmethod.InlineSuggestionsRequest? {
         if (android.os.Build.VERSION.SDK_INT < 30) return null
-        val v = view ?: return null
-        val t = v.currentTheme
-        val h = (v.stripHeight * 0.74f).toInt().coerceAtLeast(px(32f))
-        val spec = android.widget.inline.InlinePresentationSpec.Builder(
-            android.util.Size(px(48f), h), android.util.Size(resources.displayMetrics.widthPixels * 2 / 3, h),
-        ).setStyle(inlineStyle(t)).build()
-        return android.view.inputmethod.InlineSuggestionsRequest.Builder(listOf(spec))
-            .setMaxSuggestionCount(6)
-            .build()
+        return autofill?.request(view ?: return null)
     }
 
     override fun onInlineSuggestionsResponse(response: android.view.inputmethod.InlineSuggestionsResponse): Boolean {
         if (android.os.Build.VERSION.SDK_INT < 30) return false
-        val v = view ?: return false
-        val bar = autofillBar ?: return false
-        val chips = autofillChips ?: return false
-        val list = response.inlineSuggestions
-        val round = ++autofillShown
-        chips.removeAllViews()
-        if (list.isEmpty()) { bar.visibility = View.GONE; v.stripCovered = false; return true }
-        val h = (v.stripHeight * 0.74f).toInt().coerceAtLeast(px(32f))
-        val views = arrayOfNulls<View>(list.size)
-        var left = list.size
-        // Pinned ones (the manager's own button) go last; each inflates on its own: show them when all are ready.
-        val order = list.indices.sortedBy { if (list[it].info.isPinned) 1 else 0 }
-        for (i in order) {
-            list[i].inflate(this, android.util.Size(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, h), mainExecutor) { chip ->
-                views[i] = chip
-                if (--left == 0 && round == autofillShown) {
-                    for (j in order) views[j]?.let { c ->
-                        chips.addView(c, android.widget.LinearLayout.LayoutParams(
-                            android.view.ViewGroup.LayoutParams.WRAP_CONTENT, h).apply { marginStart = px(4f); marginEnd = px(4f) })
-                    }
-                    bar.setBackgroundColor(v.currentTheme.strip.takeIf { android.graphics.Color.alpha(it) == 255 } ?: v.currentTheme.background)
-                    (bar.layoutParams as android.widget.FrameLayout.LayoutParams).apply {
-                        topMargin = v.overlay.toInt(); height = v.stripHeight.toInt()
-                    }
-                    bar.requestLayout()
-                    bar.visibility = if (chips.childCount > 0) View.VISIBLE else View.GONE
-                    v.stripCovered = chips.childCount > 0
-                }
-            }
-        }
-        return true
+        return autofill?.show(view ?: return false, response) ?: false
     }
-
-    /**
-     * The look asked of the password manager's chips, in the format of AndroidX's
-     * autofill.inline v1 (the format the managers read; built by hand, no library).
-     */
-    private fun inlineStyle(t: app.alfaglyph.theme.Theme): android.os.Bundle {
-        fun view(marker: String) = android.os.Bundle().apply { putBoolean(marker, true) }
-        val chip = view("view_style").apply {
-            putInt("background_color", t.key)
-            putIntArray("padding", intArrayOf(px(12f), 0, px(12f), 0))
-        }
-        val title = view("text_view_style").apply {
-            putInt("text_color", t.keyText); putFloat("text_size", 15f)
-        }
-        val subtitle = view("text_view_style").apply {
-            putInt("text_color", t.keyHint); putFloat("text_size", 12f)
-            putIntArray("layout_margin", intArrayOf(px(6f), 0, 0, 0))
-        }
-        val icon = view("image_view_style").apply {
-            putInt("image_max_width", px(20f)); putInt("image_max_height", px(20f))
-            putIntArray("layout_margin", intArrayOf(0, 0, px(6f), 0))
-        }
-        val v1 = view("style_v1").apply {
-            putBundle("chip_style", chip)
-            putBundle("title_style", title)
-            putBundle("subtitle_style", subtitle)
-            putBundle("start_icon_style", icon)
-            putBundle("end_icon_style", icon)
-            putBundle("single_icon_chip_style", chip)
-            putBundle("single_icon_chip_icon_style", icon)
-        }
-        return android.os.Bundle().apply {
-            putStringArrayList("androidx.autofill.inline.ui.version:key", arrayListOf("androidx.autofill.inline.ui.version:v1"))
-            putBundle("androidx.autofill.inline.ui.version:v1", v1)
-        }
-    }
-
-    private fun px(dp: Float) = (dp * resources.displayMetrics.density).toInt()
 
     /**
      * The keyboard view starts with a clear band where the key bubbles of the top row
@@ -400,7 +328,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         flushSwipe()
         view?.editArrows = false
         showPrivate()
-        if (!restarting) { history.clear(); historyAt = 0; openKind = null; openSnapshot = null } // another field
+        if (!restarting) history.clear() // another field
         view?.showEmoji(false)
         view?.showClipboard(false)
         view?.showMenu(false)
@@ -408,7 +336,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val v = view ?: return
         suggest = wantsSuggestions(info) // before the settings: swipe depends on it
         // Another app: the layout last used there ("per app" in the settings).
-        if (!restarting && prefs.layoutPerApp) appLayouts.get(info.packageName)?.takeIf { it in prefs.layouts && it != prefs.layout }?.let { prefs.layout = it }
+        if (!restarting && prefs.layoutPerApp) appLayouts.get(info.packageName)?.takeIf { it in prefs.layouts && it != prefs.layout }?.let {
+            starting = true; prefs.layout = it; starting = false
+        }
         applySettings()
         v.setPage(
             when (info.inputType and InputType.TYPE_MASK_CLASS) {
@@ -418,7 +348,6 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
             },
         )
         v.enter = enterKind(info)
-        suggest = wantsSuggestions(info)
         pickedSpace = false
         updateSuggestions()
         v.showGlobe = shouldOfferSwitchingToNextInputMethod()
@@ -546,9 +475,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     }
 
     /** Words likely to come next, for the strip before anything is typed. */
-    private fun predictions(): List<String> {
+    private fun predictions(context: Map<String, Float> = context("")): List<String> {
         val previous = previousWord("")
-        val next = context("").entries.sortedByDescending { it.value }.map { it.key }
+        val next = context.entries.sortedByDescending { it.value }.map { it.key }
         return if (previous == NextWords.START && prefs.autoCaps) {
             val locale = java.util.Locale.forLanguageTag(prefs.languages.first())
             next.map { w -> w.replaceFirstChar { it.titlecase(locale) } }.distinct()
@@ -561,10 +490,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
      * PHRASE_P; two or three words, else null. tools/dict/phrases.py measured it: at 0.3 a
      * phrase shows after 3% of words and is right half the time.
      */
-    private fun phrase(first: String): String? {
-        val (before2, previous) = previousTwo("")
-        if (previous == null) return null
-        var lp = context("")[first] ?: context("")[first.lowercase()] ?: return null
+    private fun phrase(first: String, context: Map<String, Float>): String? {
+        val previous = previousWord("") ?: return null
+        var lp = context[first] ?: context[first.lowercase()] ?: return null
         val minLp = kotlin.math.ln(PHRASE_P)
         if (lp < minLp) return null
         val words = arrayListOf(first)
@@ -596,11 +524,11 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val word = WORD_END.find(before)?.value?.trimStart('\'', '’').orEmpty()
         // Right after an elided word ("l'") the next word has not started yet.
         if ((word.endsWith("'") || word.endsWith("’")) &&
-            prefs.languages.any { it in ELIDING && (dictionary(it)?.frequency(word.replace('’', '\'')) ?: 0) > 0 }) return ""
+            prefs.languages.any { it in Elision.LANGUAGES && (dictionary(it)?.frequency(word.replace('’', '\'')) ?: 0) > 0 }) return ""
         val cut = word.dropLast(1).indexOfLast { it == '\'' || it == '’' }
         if (cut > 0) {
             val head = word.substring(0, cut) + "'"
-            if (prefs.languages.any { it in ELIDING && (dictionary(it)?.frequency(head) ?: 0) > 0 }) return word.substring(cut + 1)
+            if (prefs.languages.any { it in Elision.LANGUAGES && (dictionary(it)?.frequency(head) ?: 0) > 0 }) return word.substring(cut + 1)
         }
         return word
     }
@@ -619,6 +547,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
             swiped = null
         }
         val word = if (suggest) currentWord() else ""
+        typing = word
         if (word.isEmpty()) {
             taps.clear()
             v.autoPick = false
@@ -629,8 +558,10 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
                 v.suggestions = (listOf(undo) + fixAlts + predictions()).distinctBy { it.lowercase() }.take(3)
                 return
             }
-            v.suggestions = if (suggest && composer == null) predictions().take(3) else emptyList()
-            if (v.suggestions.isNotEmpty()) v.phrase = phrase(v.suggestions[0])
+            if (!suggest || composer != null) { v.suggestions = emptyList(); return }
+            val next = context("")
+            v.suggestions = predictions(next).take(3)
+            if (v.suggestions.isNotEmpty()) v.phrase = phrase(v.suggestions[0], next)
             return
         }
         // Back at the end of a word fixed earlier: the word as typed and the other candidates.
@@ -655,7 +586,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         fun offer(text: String, score: Float) {
             val k = text.lowercase()
             val p = context[text] ?: context[k]
-            val s = (if (p != null) score - CONTEXT * maxOf(0f, p + CONTEXT_FLOOR) else score) + (user?.bonus(text) ?: 0f)
+            val s = score - Scores.context(p) + (user?.bonus(text) ?: 0f)
             if ((found[k]?.second ?: Float.MAX_VALUE) > s) found[k] = text to s
         }
         var known = false
@@ -667,7 +598,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
                 offer(w.text, typedCost - w.frequency * Decoder.NATS_PER_STEP + if (longer) COMPLETION else 0f)
             }
             if (points.size == folded.length && folded.length >= 2) {
-                for (c in decoder.decode(dict, points, 6)) offer(c.word, c.score)
+                for (c in decoded(decoder, dict, points)) offer(c.word, c.score)
             }
         }
         // Words only the user writes: completions and close matches.
@@ -723,6 +654,16 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         }
     }
 
+    /**
+     * The decoder's best words for these taps in [dict]: the strip and the correction both
+     * ask at every key, so the last answer per language is kept (same taps, same answer).
+     */
+    private val decodedLast = HashMap<String, Pair<List<Decoder.Tap>, List<Decoder.Candidate>>>()
+    private fun decoded(decoder: Decoder, dict: Dictionary, points: List<Decoder.Tap>): List<Decoder.Candidate> {
+        decodedLast[dict.language]?.let { (p, c) -> if (p == points) return c }
+        return decoder.decode(dict, points, 6).also { decodedLast[dict.language] = points.toList() to it }
+    }
+
     /** Where each letter of [folded] was tapped; where it is not known, the middle of its key. */
     private fun points(folded: String, keys: Decoder.Keys): List<Decoder.Tap> {
         while (taps.size > folded.length) taps.removeAt(0)
@@ -753,15 +694,15 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         // before ("meta" stays: it is a word too, and "metà" not likely enough).
         val variants = dicts.flatMap { it.variants(word) }
         val asTyped = variants.filter { it.first.equals(word, ignoreCase = true) }.maxOfOrNull { it.second } ?: 0
-        val before = context(word)
+        val before = context(word) // also decides between close candidates below
         fun accentScore(w: String, q: Int): Float =
-            q * Decoder.NATS_PER_STEP + ((before[w] ?: before[w.lowercase()])?.let { CONTEXT * maxOf(0f, it + CONTEXT_FLOOR) } ?: 0f)
+            q * Decoder.NATS_PER_STEP + Scores.context(before[w] ?: before[w.lowercase()])
         val accented = variants.filter { !it.first.equals(word, ignoreCase = true) && it.first[0].isLowerCase() }
             .maxByOrNull { accentScore(it.first, it.second) }
         val ownScore = if (asTyped > 0) accentScore(word.lowercase(), asTyped) else Float.NEGATIVE_INFINITY
         if (accented != null && accentScore(accented.first, accented.second) >= ownScore + ACCENT_MARGIN) return matchCase(accented.first, word)
         // An apostrophe left out: "lamico" → "l'amico".
-        joinedElision(word, variants)?.let { return matchCase(it, word) }
+        elision.joined(prefs.languages, word, variants)?.let { return matchCase(it, word) }
         // Names and "I": typed in lower case, known only with a capital ("london" → "London").
         // The dictionary keeps the lower-case form of any word written so at least a fifth of
         // the time. But a rare name loses to a common word one slip away ("cisa": cosa, not Cisa).
@@ -777,7 +718,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val points = points(folded, keys)
         if (points.size != folded.length) return null
         val decoder = Decoder(keys)
-        val all = (dicts.flatMap { decoder.decode(it, points, 3) } +
+        val all = (dicts.flatMap { decoded(decoder, it, points).take(3) } +
             learnedCandidates(points, folded, decoder, decoder.cost(points, folded)))
             .map { c -> user?.bonus(c.word)?.takeIf { it != 0f }?.let { Decoder.Candidate(c.word, c.score + it, c.frequency) } ?: c }
             .sortedBy { it.score }.distinctBy { it.word.lowercase() }
@@ -795,10 +736,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         }
         // The word before decides between close candidates ("io vengi": vengo, not venti);
         // whether to correct at all still depends on the letters alone.
-        val context = context(word)
         fun ranked(c: Decoder.Candidate): Float {
-            val p = context[c.word] ?: context[c.word.lowercase()] ?: return c.score
-            return c.score - CONTEXT * maxOf(0f, p + CONTEXT_FLOOR)
+            val p = before[c.word] ?: before[c.word.lowercase()] ?: return c.score
+            return c.score - Scores.context(p)
         }
         val order = all.sortedBy { ranked(it) }
         val best = order.firstOrNull() ?: return null
@@ -831,71 +771,12 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     // ------------------------------------------------------------ apostrophes
 
-    /**
-     * "lamico" → "l'amico": letters typed without the apostrophe of an elision (Italian,
-     * French, Catalan), when they are no word themselves, or only a rare slip or name
-     * ("luomo"), and the word after the apostrophe is common. tools/dict/sentences.py joined().
-     */
-    private fun joinedElision(word: String, variants: List<Pair<String, Int>>): String? {
-        val folded = Dictionary.fold(word)
-        val own = variants.filter { it.first[0].isLowerCase() }.maxOfOrNull { it.second } ?: 0
-        if (own >= JOINED_MAX_Q || folded.length < 3 || folded.length != word.length) return null
-        var best: Pair<Float, String>? = null
-        for (language in prefs.languages) {
-            if (language !in ELIDING) continue
-            val dict = dictionary(language) ?: continue
-            val next = nextWords(language)
-            for (k in 1 until minOf(6, folded.length - 1)) {
-                val head = folded.substring(0, k); val tail = folded.substring(k)
-                if (tail[0] !in SwipeDecoder.ELISION_START_LETTERS) continue
-                val el = dict.variants(head).firstOrNull { it.first.endsWith('\'') && it.first[0].isLowerCase() }?.first ?: continue
-                val after = elisionNext(next, language, el) ?: continue
-                val (form, q) = dict.variants(tail).filter { it.first[0].isLowerCase() }.maxByOrNull { it.second } ?: continue
-                if (q < ELISION_MIN_Q || q < own + JOINED_AHEAD) continue
-                val p = after[form.lowercase()]
-                val score = q * Decoder.NATS_PER_STEP + (p?.let { CONTEXT * maxOf(0f, it + CONTEXT_FLOOR) } ?: 0f)
-                if (best == null || score > best.first) best = score to el + form
-            }
-        }
-        return best?.second
-    }
+    private val elision = Elision(::dictionary, ::nextWords)
 
-    /**
-     * "un altra" → "un'altra" and "qual'è" → "qual è": the pair the texts have far more often
-     * wins (the next-word data). Returns the text before the cursor to replace and its
-     * replacement, or null. tools/dict/sentences.py spaced().
-     */
     private fun spacedElision(ic: android.view.inputmethod.InputConnection, word: String): Pair<String, String>? {
         if (word.isEmpty() || prefs.autocorrect == 0 || !suggest || composer != null) return null
-        if (Dictionary.fold(word).firstOrNull()?.let { it in SwipeDecoder.ELISION_START_LETTERS } != true) return null
         val before = ic.getTextBeforeCursor(MAX_WORD * 2, 0)?.toString() ?: return null
-        if (!before.endsWith(word)) return null
-        val rest = before.dropLast(word.length)
-        val glued = rest.endsWith("'") || rest.endsWith("’")
-        val spaced = rest.endsWith(" ") && !rest.endsWith("  ")
-        if (!glued && !spaced) return null
-        val headText = rest.dropLast(1).takeLastWhile { it.isLetter() }
-        if (headText.isEmpty()) return null
-        val head = headText.lowercase()
-        for (language in prefs.languages) {
-            if (language !in ELIDING) continue
-            val dict = dictionary(language) ?: continue
-            val next = nextWords(language) ?: continue
-            val w = word.lowercase()
-            val plain = next.after(head).firstOrNull { it.first.lowercase() == w }?.second
-            val elided = next.after("$head'").firstOrNull { it.first.lowercase() == w }?.second
-            if (glued) {
-                // "qual'è": the words apart are far more common.
-                if (dict.variants(head).none { !it.first.endsWith('\'') }) continue
-                if (plain != null && (elided == null || plain > elided + ELISION_GAP)) return rest.takeLast(headText.length + 1) + word to "$headText $word"
-            } else {
-                // "un altra": the elided pair is far more common.
-                if (dict.variants(head).none { it.first == "$head'" }) continue
-                if (elisionNext(next, language, "$head'") == null) continue
-                if (elided != null && (plain == null || elided > plain + ELISION_GAP)) return "$headText $word" to "$headText'$word"
-            }
-        }
-        return null
+        return elision.spaced(prefs.languages, before, word)
     }
 
     private fun remember(typed: String, written: String, alts: List<String>) {
@@ -984,7 +865,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onText(text: String) {
         flushSwipe()
-        beginStep(Kind.WRITE)
+        beginStep(EditHistory.Kind.WRITE)
         textInner(text)
         if (text.any { it in ".,;:!?\n " }) endStep()
     }
@@ -1022,6 +903,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
             return
         }
         ic.commitText(text, 1)
+        typing = if (text.length == 1 && text[0].isLetter()) typing + text else ""
         val v = view
         if (text.length == 1 && text[0].isLetter() && v != null) {
             taps += if (v.lastTapX.isNaN()) null else Decoder.Tap(v.lastTapX, v.lastTapY)
@@ -1066,7 +948,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
      */
     override fun onSwipe(path: List<SwipeDecoder.Point>, caps: Int) {
         flushSwipe()
-        endStep(); beginStep(Kind.WRITE)
+        endStep(); beginStep(EditHistory.Kind.WRITE)
         swipeInner(path, caps)
         // Decoding on its own thread: the step ends when the word is written.
         if (pendingSwipe == null) endStep()
@@ -1094,7 +976,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         // other input first waits for it (flushSwipe), so words keep their order.
         pendingSwipe = swipeThread.submit<List<Pair<String, Float>>> {
             val decoder = SwipeDecoder(keys)
-            val found = dicts.flatMap { d -> decoder.decode(d, path, 8) { elided -> elisionNext(nexts[d.language], d.language, elided) } }
+            val found = dicts.flatMap { d -> decoder.decode(d, path, 8) { elided -> elision.after(nexts[d.language], d.language, elided) } }
                 .map { it.word to it.score }.toMutableList()
             // Words the user taught the keyboard that the dictionaries lack (names, slang).
             if (user != null) {
@@ -1105,34 +987,20 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
                     val dx = (p.x - c[0]) / keys.keyWidth; val dy = (p.y - c[1]) / keys.keyHeight
                     return dx * dx + dy * dy <= 1.7f
                 }
-                for ((form, folded) in user.known()) {
-                    if (form.lowercase() in have || folded.length < 2) continue
-                    if (!near(folded.first(), start) || !near(folded.last(), end)) continue
+                val byEnds = user.knownByEnds()
+                val firsts = byEnds.keys.mapTo(HashSet()) { it[0] }.filter { near(it, start) }
+                val lasts = byEnds.keys.mapTo(HashSet()) { it[1] }.filter { near(it, end) }
+                for (a in firsts) for (b in lasts) for ((form, folded) in byEnds["$a$b"].orEmpty()) {
+                    if (form.lowercase() in have) continue
                     decoder.shape(path, folded)?.let { found += form to it - LEARNED_SWIPE_Q * SwipeDecoder.NATS_PER_STEP }
                 }
             }
             found.map { (w, sc) ->
                 val p = context[w] ?: context[w.lowercase()]
-                w to (if (p != null) sc - CONTEXT * maxOf(0f, p + CONTEXT_FLOOR) else sc) + (user?.bonus(w) ?: 0f)
+                w to sc - Scores.context(p) + (user?.bonus(w) ?: 0f)
             }.sortedBy { it.second }.distinctBy { it.first.lowercase() }
         }.also { f -> swipeThread.execute { runCatching { f.get() }; handler.post(swipeDone) } }
         pendingSwipeApply = { scored -> swipeCommit(v, path, caps, scored, space); endStep() }
-    }
-
-    /**
-     * For swipe: the words the next-word data has after an elided word ("c'" → è...), with
-     * ln P; null if it only looks elided, like "po'" (most words after it do not start with a
-     * vowel or h). tools/dict/sentences.py Model.elision() does the same.
-     */
-    private val elisionCache = java.util.concurrent.ConcurrentHashMap<String, Map<String, Float>>()
-    private fun elisionNext(next: NextWords?, language: String, elided: String): Map<String, Float>? {
-        val key = "$language $elided"
-        elisionCache[key]?.let { return it.takeIf { m -> m.isNotEmpty() } }
-        val after = next?.after(elided.lowercase()).orEmpty()
-        val vowel = after.take(10).count { Dictionary.fold(it.first).firstOrNull()?.let { c -> c in SwipeDecoder.ELISION_START_LETTERS } == true }
-        val out = if (after.isNotEmpty() && vowel * 2 > minOf(10, after.size)) after.associate { it.first.lowercase() to it.second } else emptyMap()
-        elisionCache[key] = out
-        return out.takeIf { it.isNotEmpty() }
     }
 
     // ------------------------------------------------------------ swipe on its own thread
@@ -1189,7 +1057,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onEmoji(emoji: String) {
         flushSwipe()
-        endStep(); beginStep(Kind.WRITE)
+        endStep(); beginStep(EditHistory.Kind.WRITE)
         emojiInner(emoji)
         endStep()
     }
@@ -1208,7 +1076,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onSuggestion(word: String) {
         flushSwipe()
-        beginStep(Kind.WRITE)
+        beginStep(EditHistory.Kind.WRITE)
         suggestionInner(word)
         endStep()
     }
@@ -1260,7 +1128,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onSpace() {
         flushSwipe()
-        beginStep(Kind.WRITE)
+        beginStep(EditHistory.Kind.WRITE)
         spaceInner()
         endStep()
     }
@@ -1296,7 +1164,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     override fun onDelete() {
         flushSwipe()
         val ic = currentInputConnection ?: return
-        beginStep(Kind.DELETE)
+        beginStep(EditHistory.Kind.DELETE)
         if (taps.isNotEmpty()) taps.removeAt(taps.size - 1)
         composer?.takeIf { it.isComposing }?.delete()?.let { r ->
             // Take back one letter of the syllable: 한 → 하 → ㅎ → nothing.
@@ -1328,7 +1196,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onEnter() {
         flushSwipe()
-        beginStep(Kind.WRITE)
+        beginStep(EditHistory.Kind.WRITE)
         enterInner()
         endStep()
     }
@@ -1397,7 +1265,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         corrected = null; swiped = null
         if (deleteAnchor < 0) {
             if (selStart != selEnd || selEnd < 0) return // already a selection: the plain delete handles it
-            beginStep(Kind.DELETE)
+            beginStep(EditHistory.Kind.DELETE)
             deleteAnchor = selEnd
         }
         // The text before where the slide began, however much is selected now.
@@ -1423,91 +1291,15 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     // ------------------------------------------------------------ undo and redo
 
-    /**
-     * The keyboard's own history of what it changed in the text (many apps keep none, or do
-     * not offer it to keyboards): the last [HISTORY] steps. A step is a word written (with
-     * its correction and the space or mark after it), a run of deletions, a swiped word, a
-     * suggestion, a paste. Undo goes one step back, redo one forward; writing after an undo
-     * drops the steps that were undone.
-     *
-     * Each step is found by comparing the text before and after it (the editor's own copy,
-     * read with getExtractedText), so it holds whatever the keyboard did, corrections included.
-     */
-    private class Step(val start: Int, val removed: String, val inserted: String)
-    private class Snapshot(val text: String, val start: Int, val cursor: Int)
-    private enum class Kind { WRITE, DELETE }
-
-    private val history = ArrayList<Step>()
-    private var historyAt = 0 // steps before this are done; from here on, undone
-    private var openKind: Kind? = null
-    private var openSnapshot: Snapshot? = null
-    private var replaying = false
-
-    private fun snapshot(): Snapshot? {
-        val ic = currentInputConnection ?: return null
-        val et = ic.getExtractedText(android.view.inputmethod.ExtractedTextRequest().apply { hintMaxChars = HISTORY_REACH }, 0) ?: return null
-        val text = et.text?.toString() ?: return null
-        return Snapshot(text, et.startOffset, et.startOffset + et.selectionEnd)
-    }
-
-    /** Starts (or continues) a step of this kind; a step of another kind ends the open one. */
-    private fun beginStep(kind: Kind) {
-        if (replaying || !suggest && kind == Kind.WRITE && passwordLike()) return
-        if (openKind != null && openKind != kind) endStep()
-        if (openKind == null) {
-            openSnapshot = snapshot() ?: return
-            openKind = kind
-        }
-    }
-
-    /** No history in password fields: nothing typed there is kept, not even for undo. */
-    private fun passwordLike() = !fieldMayLearn(currentInputEditorInfo)
-
-    /** Ends the open step: what changed since it began becomes one step of the history. */
-    private fun endStep() {
-        val before = openSnapshot
-        openKind = null; openSnapshot = null
-        if (before == null || replaying) return
-        val after = snapshot() ?: return
-        if (before.start != after.start) return // a text too long to compare whole: no step
-        val a = before.text; val b = after.text
-        var p = 0
-        while (p < a.length && p < b.length && a[p] == b[p]) p++
-        var q = 0
-        while (q < a.length - p && q < b.length - p && a[a.length - 1 - q] == b[b.length - 1 - q]) q++
-        val removed = a.substring(p, a.length - q)
-        val inserted = b.substring(p, b.length - q)
-        if (removed.isEmpty() && inserted.isEmpty()) return
-        while (history.size > historyAt) history.removeAt(history.size - 1) // writing drops what was undone
-        history += Step(before.start + p, removed, inserted)
-        if (history.size > HISTORY) history.removeAt(0)
-        historyAt = history.size
-    }
-
-    /** Replaces [old] at [start] with [new]; false if the text there is no longer [old]. */
-    private fun replaceAt(start: Int, old: String, new: String): Boolean {
-        val ic = currentInputConnection ?: return false
-        val now = snapshot() ?: return false
-        val from = start - now.start
-        if (from < 0 || from + old.length > now.text.length || now.text.substring(from, from + old.length) != old) return false
-        replaying = true
-        ic.beginBatchEdit()
-        ic.setSelection(start, start + old.length)
-        ic.commitText(new, 1)
-        ic.endBatchEdit()
-        replaying = false
-        return true
-    }
+    private val history = EditHistory({ currentInputConnection }, { fieldMayLearn(currentInputEditorInfo) })
+    private fun beginStep(kind: EditHistory.Kind) = history.begin(kind)
+    private fun endStep() = history.end()
 
     override fun onUndo() {
         flushSwipe()
         finishComposing()
         corrected = null; swiped = null; taps.clear()
-        endStep()
-        if (historyAt == 0) { editShortcut(KeyEvent.KEYCODE_Z, shift = false); return } // nothing of ours: ask the app
-        val step = history[historyAt - 1]
-        if (replaceAt(step.start, step.inserted, step.removed)) historyAt--
-        else { history.clear(); historyAt = 0 } // the text changed in other ways: the history no longer fits
+        if (!history.undo()) { editShortcut(KeyEvent.KEYCODE_Z, shift = false); return } // nothing of ours: ask the app
         view?.editArrows = true
     }
 
@@ -1515,11 +1307,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         flushSwipe()
         finishComposing()
         corrected = null; swiped = null; taps.clear()
-        endStep()
-        if (historyAt >= history.size) { editShortcut(KeyEvent.KEYCODE_Z, shift = true); return }
-        val step = history[historyAt]
-        if (replaceAt(step.start, step.removed, step.inserted)) historyAt++
-        else { history.clear(); historyAt = 0 }
+        if (!history.redo()) { editShortcut(KeyEvent.KEYCODE_Z, shift = true); return }
         view?.editArrows = true
     }
 
@@ -1565,7 +1353,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     override fun letterOdds(): Pair<Map<Char, Float>, Decoder.Keys>? {
         val v = view ?: return null
         if (!suggest || composer != null || swiped != null) return null
-        val word = currentWord()
+        val word = typing
         if (word.isEmpty()) return null
         val folded = Dictionary.fold(word)
         if (folded.length != word.length) return null
@@ -1602,30 +1390,23 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         /** What a completion costs against a word of the length typed, in nats. */
         private const val COMPLETION = 0.5f
         private const val RECENT_EMOJI = 32
-        /** Weight of the word before: a following word with ln P above -CONTEXT_FLOOR gains CONTEXT per nat. */
-        private const val CONTEXT = 1f
-        private const val CONTEXT_FLOOR = 7f
         /** A learned word is offered for taps at most this many nats further than the letters typed. */
         private const val LEARNED_REACH = 4f
         private const val CLIPS = 20
         /** Delete by sliding reaches back at most this many characters. */
         private const val MAX_SLIDE = 2000
-        /** Undo works on texts up to this long (read whole to compare). */
-        private const val HISTORY_REACH = 20_000
         /** A learned word the dictionaries lack counts, for swipe, like a word of this frequency step (tools/dict/sentences.py). */
         private const val LEARNED_SWIPE_Q = 120
         /** How long private mode lasts. */
         private const val PRIVATE_MS = 10 * 60_000L
-        /** Steps kept for undo. */
-        private const val HISTORY = 30
         private const val MAX_CLIP = 20_000
         private const val CLIP_LIFE_MS = 60 * 60 * 1000L
         private const val SENSITIVE_LIFE_MS = 2 * 60 * 1000L
         private val swipeLogIo = java.util.concurrent.Executors.newSingleThreadExecutor()
+        private const val SWIPE_LOG_MAX = 3_000_000L
         /** Autocorrect: how much more likely than the letters typed the fix must be (nats, lower is stricter). */
         private const val PRUDENT = 0f
         private const val DECISIVE = 1f
-        /** Autocorrect: frequency steps an accented word must be above the word typed (45 ≈ 20 times as common). */
         /** Nats an accented form must be ahead of the word as typed (tools/dict/sentences.py ACCENT_MARGIN). */
         private const val ACCENT_MARGIN = 1.0f
         /**
@@ -1643,20 +1424,11 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         private const val PRUDENT_REAL = 2.3f
         private const val DECISIVE_REAL = 2f
         private const val DECISIVE_AHEAD = 0f
-        /** Languages where "l'" + word is written together but suggested apart. */
-        private val ELIDING = setOf("it", "fr", "ca")
         /** Corrections remembered, to be changed later from the strip. */
         private const val MAX_FIXES = 20
         /** Phrases in the strip: at most this many words, together at least this likely. */
         private const val PHRASE_WORDS = 3
         private const val PHRASE_P = 0.3f
-        /** Apostrophes (tools/dict/sentences.py): "lamico" → "l'amico" when the letters are no word or one this rare... */
-        private const val JOINED_MAX_Q = 80
-        /** ...the word after the apostrophe at least this common, and this many steps more than the letters... */
-        private const val ELISION_MIN_Q = 100
-        private const val JOINED_AHEAD = 50
-        /** ..."un altra" ↔ "un'altra", "qual'è" ↔ "qual è" when one pair is this many nats ahead. */
-        private const val ELISION_GAP = 2f
         private val WORD_END = Regex("[\\p{L}\\p{M}'’]+$")
     }
 }

@@ -89,6 +89,8 @@ class Prefs(context: Context) {
     private val known: Set<String> by lazy { Layout.available(assets).map { it.id }.toSet() }
 
     private val knownLanguages: Set<String> by lazy { Layout.languages(assets).toSet() }
+    private var languagesMemo: Triple<String?, String, List<String>>? = null
+    private var layoutsMemo: Triple<String?, List<String>, List<String>>? = null
 
     /**
      * The languages the keyboard recognises while you write (case rules now; suggestions
@@ -96,14 +98,28 @@ class Prefs(context: Context) {
      * language plus English.
      */
     var languages: List<String>
-        get() = raw.getString(LANGUAGES, null)?.split(',')?.filter { it in knownLanguages }?.ifEmpty { null }
-            ?: listOf(java.util.Locale.getDefault().language, "en").filter { it in knownLanguages }.distinct().ifEmpty { listOf("en") }
+        get() {
+            // Read at every key, several times: worked out again only when the setting changes.
+            val stored = raw.getString(LANGUAGES, null)
+            val phone = java.util.Locale.getDefault().language
+            languagesMemo?.let { (s, ph, list) -> if (s == stored && ph == phone) return list }
+            val list = stored?.split(',')?.filter { it in knownLanguages }?.ifEmpty { null }
+                ?: listOf(phone, "en").filter { it in knownLanguages }.distinct().ifEmpty { listOf("en") }
+            languagesMemo = Triple(stored, phone, list)
+            return list
+        }
         set(v) = raw.edit().putString(LANGUAGES, v.joinToString(",")).apply()
 
     /** The layouts the user switches between, in order; never empty. By default, those made for [languages]. */
     var layouts: List<String>
-        get() = raw.getString(LAYOUTS, null)?.split(',')?.filter { it in known }?.ifEmpty { null }
-            ?: Layout.suited(assets, languages)
+        get() {
+            val stored = raw.getString(LAYOUTS, null)
+            val langs = languages
+            layoutsMemo?.let { (s, l, list) -> if (s == stored && l === langs) return list }
+            val list = stored?.split(',')?.filter { it in known }?.ifEmpty { null } ?: Layout.suited(assets, langs)
+            layoutsMemo = Triple(stored, langs, list)
+            return list
+        }
         set(v) = raw.edit().putString(LAYOUTS, v.joinToString(",")).apply()
 
     /** The layout in use now, one of [layouts]. */

@@ -67,7 +67,7 @@ object BackupFile {
      * Nothing is changed unless the whole file reads well.
      */
     fun import(context: Context, uri: Uri, password: CharArray) {
-        val all = context.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+        val all = context.contentResolver.openInputStream(uri)!!.use { readAtMost(it, MAX_SIZE + 64) } ?: throw NotOurs()
         if (all.size < 4 + 16 + 12 + 16 || !all.copyOfRange(0, 4).contentEquals(MAGIC)) throw NotOurs()
         val c = Cipher.getInstance("AES/GCM/NoPadding")
         c.init(Cipher.DECRYPT_MODE, key(password, all.copyOfRange(4, 20)), GCMParameterSpec(128, all.copyOfRange(20, 32)))
@@ -82,9 +82,9 @@ object BackupFile {
         ZipInputStream(ByteArrayInputStream(plain)).use { z ->
             while (true) {
                 val e = z.nextEntry ?: break
-                val bytes = z.readBytes()
+                // Never more than the limit in memory, however much an entry claims to unpack to.
+                val bytes = readAtMost(z, MAX_SIZE - total) ?: throw NotOurs()
                 total += bytes.size
-                if (total > MAX_SIZE) throw NotOurs()
                 when {
                     e.name == "settings.json" -> settings = JSONObject(String(bytes))
                     e.name == "learned.txt" -> learnedText = bytes
@@ -149,6 +149,18 @@ object BackupFile {
             })
         }
         return out.toString(1)
+    }
+
+    /** All of [input], or null if it is longer than [limit] bytes. */
+    private fun readAtMost(input: java.io.InputStream, limit: Int): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(1 shl 16)
+        while (true) {
+            val n = input.read(buf)
+            if (n < 0) return out.toByteArray()
+            if (out.size() + n > limit) return null
+            out.write(buf, 0, n)
+        }
     }
 
     private fun key(password: CharArray, salt: ByteArray): SecretKeySpec {

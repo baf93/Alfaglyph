@@ -22,6 +22,11 @@ android {
         noCompress += listOf("dict", "next")
     }
 
+    // Tests on the computer (./gradlew testDebugUnitTest): Android classes they touch return defaults.
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -59,3 +64,8 @@ val fetchDictionaries by tasks.registering {
     }
 }
 tasks.named("preBuild") { dependsOn(fetchDictionaries) }
+
+// For the tests on the computer only: nothing of it goes into the app.
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+}

@@ -42,6 +42,10 @@ Non servono: modelli neurali (per ora), dataset di gesti per lo swipe (l'algorit
 - **Tatoeba** (italiano e inglese scaricati il 16/12/2026, spagnolo anche, CC BY 2.0 FR, attribuzione nella schermata delle licenze): `tools/dict/count-tatoeba.py` conta parole, coppie e terne delle frasi per la lingua parlata, che Wikipedia non ha ("come stai"); `merge-counts.py` le somma ai conteggi di Wikipedia con un peso. Fuori dai conteggi le frasi con l'id che finisce per 0, che servono solo a misurare (`sentences.py`), e quelle con i personaggi fissi di Tatoeba (Tom, Mary...), che altrimenti diventerebbero fra le parole più comuni.
 - Da fare: controllo delle parole con il dizionario LibreOffice (italiano) e SCOWL (inglese).
 
+## Solo per i test
+
+- **JUnit 4.13.2** (Eclipse Public License 1.0): serve solo a far girare i test sul computer (`testImplementation`) e non entra nell'APK. Non viene distribuito con l'app, quindi la licenza EPL non tocca la GPLv3 dell'app.
+
 ## Fonti escluse
 
 | Fonte | Licenza trovata | Perché no |

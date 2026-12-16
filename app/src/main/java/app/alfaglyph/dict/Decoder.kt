@@ -21,7 +21,7 @@ class Decoder(private val keys: Keys) {
         val keyHeight: Float
     }
 
-    class Tap(val x: Float, val y: Float)
+    data class Tap(val x: Float, val y: Float)
 
     class Candidate(val word: String, val score: Float, val frequency: Int)
 

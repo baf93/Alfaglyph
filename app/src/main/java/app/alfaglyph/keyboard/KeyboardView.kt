@@ -101,7 +101,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val swipe: Boolean = true,
     )
 
-    private class Box(val key: Key, val rect: RectF)
+    private class Box(val key: Key, val rect: RectF) {
+        /** The folded letter of a one-letter key ("é" → 'e'), worked out once: read at every touch. */
+        val letter: Char? = if (key.type == KeyType.CHAR && key.text.length == 1) Dictionary.fold(key.text).firstOrNull() else null
+    }
 
     private enum class Mode { NORMAL, POPUP, CURSOR, SWIPE, SYMBOL, DELETE_SELECT, SLIDE, DONE }
 
@@ -229,12 +232,14 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         private set
 
     /** Where the letter keys are, for the decoder; null before the first layout. */
-    val keyMap: Decoder.Keys get() = object : Decoder.Keys {
+    val keyMap: Decoder.Keys get() = keyMapCache ?: buildKeyMap().also { keyMapCache = it }
+    /** Built again only when the keys move (a new layout, page, size): it is read at every key. */
+    private var keyMapCache: Decoder.Keys? = null
+
+    private fun buildKeyMap(): Decoder.Keys = object : Decoder.Keys {
         private val centers = HashMap<Char, FloatArray>().also { m ->
             if (pageName == Layout.LETTERS) for (b in boxes) {
-                val k = b.key
-                if (k.type != KeyType.CHAR || k.text.length != 1) continue
-                val letter = Dictionary.fold(k.text).firstOrNull() ?: continue // an apostrophe key folds to nothing
+                val letter = b.letter ?: continue // an apostrophe key folds to nothing
                 m[letter] = floatArrayOf(b.rect.centerX(), b.rect.centerY())
             }
         }
@@ -243,39 +248,14 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         override val keyHeight = rowHeight
     }
 
-    /** Words offered in the strip, best first: the best goes in the middle. */
-    var suggestions: List<String> = emptyList()
-        set(v) { if (v != field) { field = v; invalidate() } }
-
-    /**
-     * Several next words very likely together ("ci vediamo domani"): drawn over the left and
-     * middle cells, one tap writes them all; the right cell keeps the second suggestion.
-     */
-    var phrase: String? = null
-        set(v) { if (v != field) { field = v; invalidate() } }
-
-    /** The suggestion under the strip point x, with a phrase in place of the first two cells. */
-    private fun suggestionAt(x: Float, y: Float): String? {
-        val p = phrase
-        if (p != null && suggestions.isNotEmpty() && x < cells[1].right && y >= cells[0].top && y < cells[0].bottom && x >= cells[0].left) return p
-        for (slot in 0 until 3) if (cells[slot].contains(x, y)) {
-            if (p != null && slot == 2) return suggestions.getOrNull(1)
-            return suggestions.getOrNull(CELL_ORDER[slot])
-        }
-        return null
-    }
-
-    /** The middle suggestion will replace the word at the next space: drawn on the accent colour. */
-    var autoPick = false
-        set(v) { if (v != field) { field = v; invalidate() } }
-
-    /** The middle suggestion is the word just corrected away: a tap puts it back. */
-    var undoPick = false
-        set(v) { if (v != field) { field = v; invalidate() } }
-
-    /** Where each suggestion sits in the strip: left, middle, right. */
-    private val cells = Array(3) { RectF() }
-    private val CELL_ORDER = intArrayOf(1, 0, 2)
+    /** The words of the strip; the properties below are its state, for the keyboard service. */
+    private val strip = SuggestionStrip(dp) { invalidate() }
+    var suggestions by strip::words
+    var phrase by strip::phrase
+    var autoPick by strip::autoPick
+    var undoPick by strip::undoPick
+    /** A password manager's suggestions are shown over the strip: draw no words under them. */
+    var stripCovered by strip::covered
 
     /** The layouts to switch between, by name, and which one is in use. */
     var layoutNames: List<String> = emptyList()
@@ -453,6 +433,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     private fun relayout() {
         boxes.clear()
+        keyMapCache = null
         val p = page ?: return
         if (width == 0) { requestLayout(); return }
         val landscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
@@ -530,7 +511,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             Icons.undo(canvas, paint, undoRect.centerX(), undoRect.centerY(), stripHeight * 0.42f, iconColor, redo = false)
             Icons.undo(canvas, paint, redoRect.centerX(), redoRect.centerY(), stripHeight * 0.42f, iconColor, redo = true)
         }
-        drawSuggestions(canvas)
+        strip.draw(canvas, t, stripHeight, fontScale)
 
         val gap = t.gapDp * dp
         val radius = t.radiusDp * dp
@@ -632,26 +613,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             val s = parts.take(k).joinToString(" · ") + " +" + (parts.size - k)
             if (textPaint.measureText(s) <= room) return s
         }
-        return shorten(spaceLabel, room)
+        return SuggestionStrip.shorten(textPaint, spaceLabel, room)
     }
 
-    /** [text] cut in the middle with an ellipsis so that it fits [room] with [textPaint]. */
-    private fun shorten(text: String, room: Float): String {
-        var keep = text.length - 1
-        while (keep > 2) {
-            val head = (keep + 1) / 2
-            val s = text.substring(0, head) + "…" + text.substring(text.length - (keep - head))
-            if (textPaint.measureText(s) <= room) return s
-            keep--
-        }
-        return text.take(2) + "…"
-    }
-
-    /**
-     * The text size chosen in the phone's settings moves key labels and suggestions half as
-     * much, both ways, within -15% and +12%: the keys are drawn to fit, and a full follow
-     * made them look too big next to the rest of the phone.
-     */
+    /** The letter size chosen in the settings (text_size), for key labels and suggestions. */
     private val fontScale get() = options.textPercent / 100f
 
     var privateMode = false
@@ -675,96 +640,12 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             undoRect.set(redoRect.left - s * 0.8f, 0f, redoRect.left, s)
             left = undoRect.left
         }
-        val cw = (left - padX) / 3
-        for (i in 0 until 3) cells[i].set(padX + i * cw, 0f, padX + (i + 1) * cw, s)
+        strip.layout(padX, left, s)
     }
     private var stripPadX = 0f
 
-    /** A password manager's suggestions are shown over the strip: draw no words under them. */
-    var stripCovered = false
-        set(v) { if (v != field) { field = v; invalidate() } }
-
     /** The theme in use, for views laid over the keyboard (the password manager's chips). */
     val currentTheme: Theme get() = theme
-
-    private fun drawSuggestions(canvas: Canvas) {
-        val words = suggestions
-        if (words.isEmpty() || stripCovered) return
-        val t = theme
-        val p = phrase
-        if (p != null) {
-            drawPhrase(canvas, p)
-            words.getOrNull(1)?.let { drawCellText(canvas, it, cells[2]) }
-            return
-        }
-        for (slot in 0 until 3) {
-            val word = words.getOrNull(CELL_ORDER[slot]) ?: continue
-            val r = cells[slot]
-            val pick = slot == 1 && autoPick
-            val undo = slot == 1 && undoPick
-            var text = if (undo) "↩ $word" else word
-            textPaint.color = t.stripText
-            textPaint.isFakeBoldText = pick
-            textPaint.textSize = stripHeight * 0.42f * t.textScale * fontScale
-            // A long word shrinks a little, then loses its middle: "precipitevolissimevolmente"
-            // stays readable as "precipitev…mente" rather than becoming tiny.
-            val room = r.width() * 0.88f
-            val w = textPaint.measureText(text)
-            if (w > room) textPaint.textSize *= max(0.78f, room / w)
-            if (textPaint.measureText(text) > room) text = shorten(text, room)
-            if (pick || undo) {
-                // A pill behind it: filled with the accent for the word the space will write,
-                // outlined for the word a tap puts back.
-                val pw = min(r.width() * 0.96f, textPaint.measureText(text) + stripHeight * 0.6f)
-                val ph = stripHeight * 0.66f
-                tmp.set(r.centerX() - pw / 2, r.centerY() - ph / 2, r.centerX() + pw / 2, r.centerY() + ph / 2)
-                paint.style = if (pick) Paint.Style.FILL else Paint.Style.STROKE
-                paint.strokeWidth = 1.5f * dp
-                paint.color = if (pick) t.action else t.stripText
-                canvas.drawRoundRect(tmp, ph / 2, ph / 2, paint)
-                paint.style = Paint.Style.FILL
-                if (pick) textPaint.color = t.actionText
-            }
-            canvas.drawText(text, r.centerX(), r.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
-            textPaint.isFakeBoldText = false
-            if (slot < 2 && words.size > 1 && !autoPick && !undoPick) {
-                paint.style = Paint.Style.FILL
-                paint.color = (t.stripText and 0x00FFFFFF) or 0x33000000
-                canvas.drawRect(r.right - dp / 2, r.top + r.height() * 0.28f, r.right + dp / 2, r.bottom - r.height() * 0.28f, paint)
-            }
-        }
-    }
-
-    private fun fitText(text: String, room: Float): String {
-        textPaint.textSize = stripHeight * 0.42f * theme.textScale * fontScale
-        val w = textPaint.measureText(text)
-        if (w > room) textPaint.textSize *= max(0.75f, room / w)
-        return if (textPaint.measureText(text) > room) shorten(text, room) else text
-    }
-
-    private fun drawCellText(canvas: Canvas, word: String, r: RectF) {
-        textPaint.color = theme.stripText
-        val text = fitText(word, r.width() * 0.88f)
-        canvas.drawText(text, r.centerX(), r.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
-    }
-
-    /** A phrase over the left and middle cells, in a light pill so it reads as one choice. */
-    private fun drawPhrase(canvas: Canvas, phrase: String) {
-        val t = theme
-        val r = RectF(cells[0].left, cells[0].top, cells[1].right, cells[0].bottom)
-        val text = fitText(phrase, r.width() * 0.9f)
-        val pw = min(r.width() * 0.97f, textPaint.measureText(text) + stripHeight * 0.7f)
-        val ph = stripHeight * 0.66f
-        tmp.set(r.centerX() - pw / 2, r.centerY() - ph / 2, r.centerX() + pw / 2, r.centerY() + ph / 2)
-        paint.style = Paint.Style.FILL
-        paint.color = (t.stripText and 0x00FFFFFF) or 0x1F000000
-        canvas.drawRoundRect(tmp, ph / 2, ph / 2, paint)
-        textPaint.color = t.stripText
-        canvas.drawText(text, r.centerX(), r.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
-        paint.color = (t.stripText and 0x00FFFFFF) or 0x33000000
-        val sep = cells[2].left
-        canvas.drawRect(sep - dp / 2, r.top + r.height() * 0.28f, sep + dp / 2, r.bottom - r.height() * 0.28f, paint)
-    }
 
     private fun isPressed(box: Box): Boolean {
         for (t in touches) if (t.box === box && t.mode != Mode.DONE) return true
@@ -1019,22 +900,20 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val (odds, keys) = listener.letterOdds() ?: return box
         val sx = keys.keyWidth * app.alfaglyph.dict.Decoder.SPREAD
         val sy = keys.keyHeight * app.alfaglyph.dict.Decoder.SPREAD
-        var best: Box? = null; var bestCost = Float.MAX_VALUE
-        var second: Box? = null; var secondCost = Float.MAX_VALUE
-        val letterOf = HashMap<Box, Char>()
+        var best: Box? = null; var bestCost = Float.MAX_VALUE; var bestCh = ' '
+        var second: Box? = null; var secondCost = Float.MAX_VALUE; var secondCh = ' '
         for (b in boxes) {
             if (b.key.type != KeyType.CHAR || b.key.text.length != 1) continue
-            val ch = app.alfaglyph.dict.Dictionary.fold(b.key.text).firstOrNull() ?: continue
+            val ch = b.letter ?: continue
             val c = keys.center(ch) ?: continue
             val dx = (x - c[0]) / sx; val dy = (y - c[1]) / sy
             val cost = 0.5f * (dx * dx + dy * dy)
-            letterOf[b] = ch
-            if (cost < bestCost) { second = best; secondCost = bestCost; best = b; bestCost = cost }
-            else if (cost < secondCost) { second = b; secondCost = cost }
+            if (cost < bestCost) { second = best; secondCost = bestCost; secondCh = bestCh; best = b; bestCost = cost; bestCh = ch }
+            else if (cost < secondCost) { second = b; secondCost = cost; secondCh = ch }
         }
         if (best == null || second == null || secondCost - bestCost >= GROW_BAND) return box
-        val pa = odds[letterOf[best]] ?: GROW_UNSEEN
-        val pb = odds[letterOf[second]] ?: GROW_UNSEEN
+        val pa = odds[bestCh] ?: GROW_UNSEEN
+        val pb = odds[secondCh] ?: GROW_UNSEEN
         return if (secondCost - GROW_WEIGHT * pb < bestCost - GROW_WEIGHT * pa) second else if (bestCost <= secondCost) best else box
     }
 
@@ -1104,7 +983,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             if (clipRect.contains(x, y)) return r.getString(app.alfaglyph.R.string.a11y_paste)
             if (editArrows && undoRect.contains(x, y)) return r.getString(app.alfaglyph.R.string.menu_undo)
             if (editArrows && redoRect.contains(x, y)) return r.getString(app.alfaglyph.R.string.menu_redo)
-            return suggestionAt(x, y)
+            return strip.at(x, y)
         }
         if (emojiShown) return emojiPanel?.describe(x, y)
         if (clipShown) return clipPanel?.describe(x, y)
@@ -1228,7 +1107,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
             if (clipRect.contains(x, y)) { feedback(KeyType.SHIFT); showClipboard(!clipShown); return }
             if (editArrows && undoRect.contains(x, y)) { feedback(KeyType.SHIFT); listener.onUndo(); return }
             if (editArrows && redoRect.contains(x, y)) { feedback(KeyType.SHIFT); listener.onRedo(); return }
-            suggestionAt(x, y)?.let { feedback(KeyType.CHAR); listener.onSuggestion(it) }
+            strip.at(x, y)?.let { feedback(KeyType.CHAR); listener.onSuggestion(it) }
             return
         }
         if (side != 0) {

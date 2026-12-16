@@ -58,8 +58,13 @@ class UserModel private constructor(private val file: File) {
 
     /** How often [word] was written, any capitals. */
     @Synchronized
-    fun count(word: String): Int =
-        byFolded[Dictionary.fold(word)]?.filter { it.equals(word, ignoreCase = true) }?.sumOf { words[it] ?: 0 } ?: 0
+    fun count(word: String): Int {
+        // Asked for every candidate at every key: no list made on the way.
+        val forms = byFolded[Dictionary.fold(word)] ?: return 0
+        var c = 0
+        for (f in forms) if (f.equals(word, ignoreCase = true)) c += words[f] ?: 0
+        return c
+    }
 
     /** Written often enough to count as a real word even if no dictionary knows it. */
     fun isKnown(word: String) = count(word) >= KNOWN
@@ -90,12 +95,23 @@ class UserModel private constructor(private val file: File) {
         return out.sortedByDescending { it.second }.take(limit)
     }
 
-    /** Every learned word written often enough to be a real word: its most written form and its folded form. */
+    /**
+     * Every learned word written often enough to be a real word (its most written form and
+     * its folded form), by its first and last folded letters ("ce" for "cane"): a swipe
+     * looks only at the words that start and end near its ends. Made again only after a change.
+     */
     @Synchronized
-    fun known(): List<Pair<String, String>> = byFolded.mapNotNull { (f, forms) ->
-        val c = forms.sumOf { words[it] ?: 0 }
-        if (c >= KNOWN) (forms.maxByOrNull { words[it] ?: 0 } ?: return@mapNotNull null) to f else null
+    fun knownByEnds(): Map<String, List<Pair<String, String>>> {
+        byEnds?.let { return it }
+        val out = HashMap<String, MutableList<Pair<String, String>>>()
+        for ((f, forms) in byFolded) {
+            if (f.length < 2 || forms.sumOf { words[it] ?: 0 } < KNOWN) continue
+            val form = forms.maxByOrNull { words[it] ?: 0 } ?: continue
+            out.getOrPut("${f.first()}${f.last()}") { ArrayList() } += form to f
+        }
+        return out.also { byEnds = it }
     }
+    private var byEnds: Map<String, List<Pair<String, String>>>? = null
 
     /** Learned words of exactly this folded length, for matching taps one to one. */
     @Synchronized
@@ -119,7 +135,7 @@ class UserModel private constructor(private val file: File) {
     @Synchronized
     fun forgetAll() {
         words.clear(); byFolded.clear(); pairs.clear(); rejected.clear(); days.clear()
-        changes = 0
+        changes = 0; byEnds = null
         file.delete()
     }
 
@@ -147,6 +163,7 @@ class UserModel private constructor(private val file: File) {
     }
 
     private fun addWord(word: String, weight: Int, day: Int = today()) {
+        byEnds = null
         words[word] = (words[word] ?: 0) + weight
         days[word] = maxOf(days[word] ?: 0, day)
         byFolded.getOrPut(Dictionary.fold(word)) { HashSet() } += word
@@ -162,6 +179,7 @@ class UserModel private constructor(private val file: File) {
     @Synchronized
     fun remove(word: String) {
         if (words.remove(word) == null) return
+        byEnds = null
         days.remove(word)
         val f = Dictionary.fold(word)
         byFolded[f]?.let { it.remove(word); if (it.isEmpty()) byFolded.remove(f) }
@@ -185,13 +203,14 @@ class UserModel private constructor(private val file: File) {
 
     /** Writes now, on this thread: for the settings, before the keyboard reads the file again. */
     fun saveNow() {
-        changes = maxOf(changes, 1)
+        synchronized(this) { changes = maxOf(changes, 1) }
         save()
         io.submit {}.get()
     }
 
     /** Too much learned: halve every count and drop what reaches zero (old habits fade). */
     private fun shrink() {
+        byEnds = null
         val it1 = words.entries.iterator()
         while (it1.hasNext()) {
             val e = it1.next()

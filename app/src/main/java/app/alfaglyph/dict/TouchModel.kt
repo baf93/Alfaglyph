@@ -53,6 +53,7 @@ class TouchModel private constructor(private val file: File) {
         }
     }
 
+    /** Writes what changed, off the main thread (it is called while typing). */
     fun save() {
         if (unsaved == 0) return
         unsaved = 0
@@ -60,9 +61,13 @@ class TouchModel private constructor(private val file: File) {
             for ((mode, m) in stats) for ((ch, s) in m) append(mode).append('\t').append(ch).append('\t')
                 .append(s.n).append('\t').append(s.sx).append('\t').append(s.sy).append('\n')
         }
-        val tmp = File(file.path + ".tmp")
-        tmp.writeText(text)
-        tmp.renameTo(file)
+        io.execute {
+            runCatching {
+                val tmp = File(file.path + ".tmp")
+                tmp.writeText(text)
+                tmp.renameTo(file)
+            }
+        }
     }
 
     private fun load() {
@@ -85,6 +90,7 @@ class TouchModel private constructor(private val file: File) {
         private const val OUTLIER = 0.8f
         private const val MAX_TAPS = 500
         private const val SAVE_EVERY = 20
+        private val io = java.util.concurrent.Executors.newSingleThreadExecutor()
 
         /** Null before the first unlock: the file is in credential-protected storage. */
         fun open(context: Context): TouchModel? {

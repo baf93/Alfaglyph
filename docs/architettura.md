@@ -211,3 +211,10 @@ Le fasi 0-4 sono il minimo per usarla davvero al posto di FUTO; dopo la 5 dovreb
 - **Solo Kotlin, niente codice nativo (NDK)** all'inizio. Il decodificatore in Kotlin su un telefono moderno è abbastanza veloce; si passa a C++ solo se le misure lo chiedono.
 - **minSdk 29** (Android 10): copre quasi tutti i telefoni in uso e semplifica la gestione delle finestre e dei bordi. targetSdk all'ultima versione richiesta dal Play Store.
 - **Formati binari nostri** per dizionario e n-grammi, versionati, letti con memory-map.
+
+**Revisione del codice (16/12/2026).** Obiettivi: semplicità, fluidità, prestazioni, sicurezza.
+- *Sicurezza.* Annulla/ripeti non tiene niente nei campi password, neanche le cancellazioni. L'importazione di un backup legge al massimo 64 MB, sia il file sia ogni parte che contiene.
+- *A ogni tasto.* La mappa dei tasti si costruisce solo quando cambia la tastiera. I tocchi si decodificano una volta per tasto, non due (barra e correzione). Le ultime liste di parole successive restano in memoria. I tasti che crescono non chiedono la parola all'app. Il modello dei tocchi si salva su un altro thread.
+- *Altro.* Lingue e disposizioni scelte vengono ricalcolate solo quando cambiano. Le parole imparate si contano senza creare liste e, per lo swipe, sono indicizzate per prima e ultima lettera. Il registro dei gesti (solo nelle build di prova) tiene al massimo 3 MB.
+- *Test.* `app/src/test` contiene 13 test, che girano con `./gradlew testDebugUnitTest`. Coprono telex, coreano, annulla/ripeti (password comprese) e, sui dizionari veri, decodifica, parole successive e apostrofi.
+- *File.* Da `ime/AlfaglyphIme.kt` sono usciti `EditHistory.kt` (annulla/ripeti), `Elision.kt` (apostrofi), `AutofillBar.kt` (password manager) e `Scores.kt` (peso della parola prima). Da `keyboard/KeyboardView.kt` è uscito `SuggestionStrip.kt` (le tre parole o la frase della barra).

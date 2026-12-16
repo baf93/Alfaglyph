@@ -19,6 +19,12 @@ Android Studio's JDK and the Android SDK are needed; the app has no dependencies
 
 The dictionaries are too big for git: the first build downloads them from a [GitHub release](https://github.com/baf93/Alfaglyph/releases) and checks them against the SHA-256 sums in [app/dictionaries.txt](app/dictionaries.txt). The tools that make them are in [tools/dict](tools/dict); `tools/dict/release.sh` publishes a new set. The app itself never goes online.
 
+Tests run on the computer, with the real dictionaries (JUnit, for the tests only: it is not in the app):
+
+```
+./gradlew testDebugUnitTest
+```
+
 Privacy: see [PRIVACY.md](PRIVACY.md).
 
 ## Licence

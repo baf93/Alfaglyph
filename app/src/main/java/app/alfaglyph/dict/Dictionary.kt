@@ -148,11 +148,14 @@ class Dictionary private constructor(val language: String, private val b: ByteBu
         fun fold(word: String): String =
             MARKS.replace(Normalizer.normalize(word, Normalizer.Form.NFD), "").lowercase(java.util.Locale.ROOT)
 
+        /** A dictionary from its bytes (a file of tools/dict/build.py); the tests read them this way. */
+        internal fun of(language: String, bytes: ByteBuffer) = Dictionary(language, bytes)
+
         /** The dictionary of [language] in the APK, or null if there is none yet. */
         fun open(assets: AssetManager, language: String): Dictionary? = runCatching {
             assets.openFd("dict/$language.dict").use { fd ->
                 FileInputStream(fd.fileDescriptor).channel.use { ch ->
-                    Dictionary(language, ch.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length))
+                    of(language, ch.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length))
                 }
             }
         }.getOrNull()

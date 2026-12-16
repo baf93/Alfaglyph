@@ -14,8 +14,21 @@ class NextWords private constructor(private val b: ByteBuffer) {
 
     private val count = b.getInt(4)
 
+    /**
+     * The last lists read: the same words before the cursor are asked for at every key
+     * (predictions, correction, phrases). Read from the swipe thread too, hence the lock.
+     */
+    private val recent = object : LinkedHashMap<String, List<Pair<String, Float>>>(64, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Pair<String, Float>>>) = size > RECENT
+    }
+
     /** The words after [word] (lower case, or [START]) with ln P(next | word), most likely first. */
     fun after(word: String): List<Pair<String, Float>> {
+        synchronized(recent) { recent[word] }?.let { return it }
+        return lookup(word).also { synchronized(recent) { recent[word] = it } }
+    }
+
+    private fun lookup(word: String): List<Pair<String, Float>> {
         val key = word.toByteArray(Charsets.UTF_8)
         var lo = 0
         var hi = count - 1
@@ -61,14 +74,19 @@ class NextWords private constructor(private val b: ByteBuffer) {
     companion object {
         const val START = "<s>"
         private const val SCALE = 25f
+        private const val RECENT = 128
+
+        /** A table from its bytes, or null if they are not one; the tests read them this way. */
+        internal fun of(buf: ByteBuffer): NextWords? {
+            val magic = ByteArray(4).also { buf.get(it) }
+            return if (String(magic, Charsets.US_ASCII) != "AGN1") null else NextWords(buf)
+        }
 
         /** The table for [lang], or null if there is none. */
         fun open(assets: AssetManager, lang: String): NextWords? = try {
             assets.openFd("dict/$lang.next").use { fd ->
                 FileInputStream(fd.fileDescriptor).channel.use { ch ->
-                    val buf = ch.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length)
-                    val magic = ByteArray(4).also { buf.get(it) }
-                    if (String(magic, Charsets.US_ASCII) != "AGN1") null else NextWords(buf)
+                    of(ch.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length))
                 }
             }
         } catch (e: java.io.IOException) {
