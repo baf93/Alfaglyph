@@ -85,11 +85,11 @@ class SuggestionStrip(private val dp: Float, private val changed: () -> Unit) {
                 pill.set(r.centerX() - pw / 2, r.centerY() - ph / 2, r.centerX() + pw / 2, r.centerY() + ph / 2)
                 paint.style = if (pick) Paint.Style.FILL else Paint.Style.STROKE
                 paint.strokeWidth = 1.5f * dp
-                paint.color = if (pick) t.action else t.stripText
+                paint.color = if (pick) t.stripSelected else t.stripText
                 canvas.drawRoundRect(pill, ph / 2, ph / 2, paint)
                 paint.style = Paint.Style.FILL
             }
-            drawText(canvas, text, r, if (pick) t.actionText else t.stripText)
+            drawText(canvas, text, r, if (pick) t.stripSelectedText else t.stripText)
             textPaint.isFakeBoldText = false
             if (slot < 2 && words.size > 1 && !autoPick && !undoPick) separator(canvas, t, r.right, r)
         }

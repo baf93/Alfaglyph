@@ -47,6 +47,23 @@ class Layout(
 ) {
     fun page(name: String): Page = pages[name] ?: pages.getValue(LETTERS)
 
+    /** True when the keys have digits of their own script (١٢٣, ۱۲۳, १२३), not only 0–9. */
+    val hasOwnDigits: Boolean get() = pages.values.any { p -> p.rows.any { row -> row.any { ownDigit(it.text) != null } } }
+
+    /**
+     * The same keys with 0–9 in place of the script's own digits (١ → 1), for those who write
+     * Western digits: on the symbol pages and in the long presses.
+     */
+    fun westernDigits(): Layout {
+        fun d(s: String) = ownDigit(s) ?: s
+        fun key(k: Key): Key {
+            val text = d(k.text)
+            return Key(k.type, text, k.width, k.longPress.map(::d).distinct().filter { it != text }, k.shifted?.let(::d), k.slides.map { it?.let(::d) })
+        }
+        return Layout(id, name, languages, rtl, cased, composer,
+            pages.mapValues { (_, p) -> Page(p.rows.map { row -> row.map(::key) }, p.heights) }, problems)
+    }
+
     /** The [shift] section's text for a key, if it has one. */
     fun shiftOf(text: String): String? = pages[LETTERS]?.rows?.firstNotNullOfOrNull { row -> row.firstOrNull { it.text == text }?.shifted }
 
@@ -54,6 +71,10 @@ class Layout(
     fun shortName(): String = languages.joinToString(" · ") { it.substringBefore('-').uppercase(java.util.Locale.ROOT) }
 
     companion object {
+        /** "١" → "1": the Western digit for a digit of another script, else null. */
+        fun ownDigit(s: String): String? =
+            if (s.length == 1 && Character.isDigit(s[0]) && s[0] !in '0'..'9') Character.getNumericValue(s[0]).toString() else null
+
         const val LETTERS = "letters"
         const val SYMBOLS = "symbols"
         const val SYMBOLS2 = "symbols2"
@@ -180,6 +201,10 @@ class Layout(
             val out = StringBuilder()
             var i = 0
             while (i < s.length) {
+                // "\u202F": a character by its number, for those with no shape (a space would split the line).
+                if (s.startsWith("\\u", i) && i + 6 <= s.length) {
+                    s.substring(i + 2, i + 6).toIntOrNull(16)?.let { out.append(it.toChar()); i += 6; continue }
+                }
                 if (s[i] == '\\' && i + 1 < s.length) i++
                 out.append(s[i]); i++
             }

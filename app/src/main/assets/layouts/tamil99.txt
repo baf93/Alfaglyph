@@ -1,0 +1,41 @@
+# Tamil99, the Tamil Nadu government standard. Keys for whole consonants and vowels: a
+# vowel after a consonant becomes its sign, the same consonant twice (and the nasal +
+# stop pairs) takes a pulli by itself (composer = tamil99, see AbugidaComposer.kt).
+# Shift gives the Grantha letters and the aytham.
+name = தமிழ் 99
+languages = ta
+direction = ltr
+case = none
+composer = tamil99
+base = common
+
+[letters]
+ஆ ஈ ஊ ஐ ஏ ள ற ன ட ண ச ஞ
+அ இ உ ் எ க ப ம த ந ய
+!shift*1.5 ஔ ஓ ஒ வ ங ல ர ழ !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[shift]
+ஆ = ஸ
+ஈ = ஷ
+ஊ = ஜ
+ஐ = ஹ
+ஏ = க்ஷ
+ள = ஸ்ரீ
+் = ஃ
+ச = ஶ
+
+[long]
+ஆ = ௧ 1 ஸ
+ஈ = ௨ 2 ஷ
+ஊ = ௩ 3 ஜ
+ஐ = ௪ 4 ஹ
+ஏ = ௫ 5 க்ஷ
+ள = ௬ 6 ஸ்ரீ
+ற = ௭ 7
+ன = ௮ 8
+ட = ௯ 9
+ண = ௦ 0
+் = ஃ ௐ
+. = … , ? \! ' " : ; - @ / ( ) ₹
+, = ; :

@@ -1,0 +1,32 @@
+# Hausa (Boko): QWERTY with the hooked letters ƙ, ɗ and ɓ where Hausa has no q, x, v;
+# ƴ and the glottal stop ʼ on a long press, and the tones on the vowels.
+name = Hausa
+languages = ha
+direction = ltr
+base = common
+
+[letters]
+ƙ w e r t y u i o p
+a s d f g h j k l
+!shift*1.5 z ɗ c ɓ b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+ƙ = 1 q
+w = 2
+e = 3 é è ê
+r = 4 r̃
+t = 5 ts
+y = 6 ƴ ʼy
+u = 7 ú ù û
+i = 8 í ì î
+o = 9 ó ò ô
+p = 0
+a = á à â
+ɗ = x
+ɓ = v
+k = ƙ
+d = ɗ
+b = ɓ
+. = … , ? \! ʼ ' " : ; - @ / ( ) ₦
+, = ; :

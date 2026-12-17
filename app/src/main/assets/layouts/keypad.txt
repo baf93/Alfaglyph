@@ -1,0 +1,26 @@
+# A phone keypad: tap a key again to go to its next letter (abc: a, b, c), wait a moment
+# to write the same key's letter twice. A long press gives the digit and the accents.
+name = Keypad (abc)
+languages = en it es
+direction = ltr
+composer = multitap
+suggested = no               # never picked by itself: the user chooses it
+base = common
+heights = 1.3 1.3 1.3 1
+
+[letters]
+.,?\!' abc def !delete
+ghi jkl mno !enter
+pqrs tuv wxyz !shift
+!symbols !emoji !space*2
+
+[long]
+.,?\!' = 1 - : ; " @ / ( )
+abc = 2 à á â ä ã å æ ç
+def = 3 è é ê ë
+ghi = 4 ì í î ï
+jkl = 5 ł
+mno = 6 ñ ò ó ô ö õ ø œ
+pqrs = 7 ß ś š
+tuv = 8 ù ú û ü
+wxyz = 9 ý ÿ ž ź ż

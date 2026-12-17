@@ -1,0 +1,66 @@
+# Sinhala: the phonetic layout of xkeyboard-config (MIT licence; symbols/lk sin_phonetic),
+# letters on the Latin keys that sound like them. A vowel after a consonant becomes its
+# sign and a takes nothing away (k a → ක, k Shift+a → කා, k i → කි: composer = sinhala,
+# see AbugidaComposer.kt). The hal (්) has its own key. No capitals: Shift gives the
+# long vowels and the aspirates.
+name = සිංහල
+languages = si
+direction = ltr
+case = none
+composer = sinhala
+base = common
+
+[letters]
+ඍ ඇ එ ර ත ය උ ඉ ඔ ප
+අ ස ද ෆ ග හ ජ ක ල
+!shift*1.5 ඤ ඳ ච ව බ න ම ් !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[shift]
+ඍ = ඎ
+ඇ = ඈ
+එ = ඒ
+ත = ථ
+උ = ඌ
+ඉ = ඊ
+ඔ = ඕ
+ප = ඵ
+අ = ආ
+ස = ශ
+ද = ධ
+ග = ඝ
+හ = ඃ
+ජ = ඣ
+ක = ඛ
+ල = ළ
+ඤ = ඥ
+ඳ = ඬ
+ච = ඡ
+බ = භ
+න = ණ
+ම = ඹ
+
+[long]
+ඍ = 1 ඎ
+ඇ = 2 ඈ
+එ = 3 ඒ ඓ
+ර = 4
+ත = 5 ට ඨ ථ
+ය = 6
+උ = 7 ඌ
+ඉ = 8 ඊ
+ඔ = 9 ඕ ඖ
+ප = 0 ඵ
+අ = ආ
+ස = ශ ෂ
+ද = ඩ ඪ ධ
+ග = ඟ ඝ ඞ
+හ = ඃ ඖ
+ජ = ඦ ඣ
+ක = ඛ ඏ
+ල = ළ
+න = ං ණ ඟ
+ම = ඹ
+් = ෴
+. = … , ? \! ' " : ; - @ / ( ) රු
+, = ; :

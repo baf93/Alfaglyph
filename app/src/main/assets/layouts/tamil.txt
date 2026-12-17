@@ -4,6 +4,7 @@ languages = ta
 direction = ltr
 case = none
 base = common
+suggested = no
 
 [letters]
 ௌ ை ா ீ ூ ஹ ஜ

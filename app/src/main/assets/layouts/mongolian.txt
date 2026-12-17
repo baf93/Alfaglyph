@@ -1,0 +1,28 @@
+# Mongolian (Cyrillic): the Mongolian standard keyboard (as in xkeyboard-config,
+# symbols/mn), rows made fit a phone: ъ on a long press of ь, щ of ш.
+name = Монгол
+languages = mn
+direction = ltr
+base = common
+
+[letters]
+ф ц у ж э н г ш ү з к е
+й ы б ө а х р о л д п
+!shift я ч ё с м и т ь в ю !delete
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+ф = 1
+ц = 2
+у = 3
+ж = 4
+э = 5
+н = 6
+г = 7
+ш = 8 щ
+ү = 9
+з = 0
+ь = ъ
+е = ё
+. = … , ? \! ' " : ; - @ / ( ) ₮ №
+, = ; :

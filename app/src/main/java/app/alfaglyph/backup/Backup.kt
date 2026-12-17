@@ -45,6 +45,16 @@ class Backup : BackupAgent() {
         const val FAKE_ENCRYPTION = 1 shl 31
     }
 
+    /**
+     * After Android put the backup back (when the app is installed on a new phone): the welcome
+     * shows again, since the keyboard must still be turned on there, and says what came back.
+     */
+    override fun onRestoreFinished() {
+        val prefs = Prefs(this)
+        prefs.welcomed = false
+        prefs.restored = true
+    }
+
     // Key-value backup is not used: everything goes through the full backup above.
     override fun onBackup(oldState: ParcelFileDescriptor?, data: BackupDataOutput?, newState: ParcelFileDescriptor?) {}
     override fun onRestore(data: BackupDataInput?, appVersionCode: Int, newState: ParcelFileDescriptor?) {}

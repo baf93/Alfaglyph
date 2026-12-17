@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Alfaglyph</string>
+    <string name="app_name" translatable="false">Alfaglyph</string>
     <string name="tagline_short">Your words stay yours</string>
     <string name="subtype_it_en">Italian and English</string>
+    <!-- The system shows the language name in place of %s. -->
+    <string name="spell_subtype" translatable="false">%s</string>
     <string name="setup">Get started</string>
     <string name="step_enable">Turn on Alfaglyph in the list of keyboards</string>
     <string name="step_choose">Choose Alfaglyph as your keyboard</string>
@@ -40,7 +42,7 @@
     <string name="languages">Languages</string>
     <string name="languages_sub">The languages you write in, for suggestions and corrections. They don\'t depend on the keys.</string>
     <string name="layouts">Keyboards</string>
-    <string name="layouts_sub">Layouts of keys: with more than one, long press the space bar to switch.</string>
+    <string name="layouts_sub">Layouts of keys: with more than one, long press the space bar to switch. The arrow moves one up the list.</string>
     <string name="layout_suits">For %1$s</string>
     <string name="licences">Licences and sources</string>
     <string name="licences_text">Alfaglyph is free software under the GNU General Public License version 3: you can use it, study it, share it and change it. Source code: github.com/baf93/Alfaglyph\n\nThe words of the dictionaries and how often they are used were counted from Wikipedia (wikipedia.org), whose text is by its contributors under the Creative Commons Attribution-ShareAlike 4.0 licence (creativecommons.org/licenses/by-sa/4.0). Everyday sentences come from Tatoeba (tatoeba.org), by its contributors under the Creative Commons Attribution 2.0 France licence (creativecommons.org/licenses/by/2.0/fr). The dictionaries are under Wikipedia\'s licence.\n\nThe list of emoji comes from Unicode (unicode.org), © Unicode, Inc., Unicode License v3; the pictures are those of your phone.\n\nKeyboard layouts follow the national standards of each language.</string>
@@ -68,7 +70,6 @@
     <string name="hue">Hue</string>
     <string name="saturation">Saturation</string>
     <string name="brightness">Brightness</string>
-    <string name="section_languages">Languages and keyboards</string>
     <string name="appearance_sum">Height, theme, accent colour</string>
     <string name="section_correction">Correction</string>
     <string name="correction_sum">Swipe typing, autocorrect, learning, shortcuts</string>
@@ -113,6 +114,8 @@
     <string name="menu_settings">Settings</string>
     <string name="menu_one_hand">One hand</string>
     <string name="menu_full_width">Full width</string>
+    <string name="menu_floating">Floating</string>
+    <string name="menu_docked">Docked</string>
     <string name="menu_keyboards">Keyboards</string>
     <string name="clipboard_password">(password)</string>
     <string name="clip_passwords">Show copied passwords</string>
@@ -138,6 +141,7 @@
     <string name="a11y_symbols">Symbols</string>
     <string name="a11y_letters">Letters</string>
     <string name="a11y_emoji">Emoji</string>
+    <string name="a11y_emoji_search">Search emoji</string>
     <string name="a11y_globe">Next keyboard</string>
     <string name="a11y_keyboard">Keyboard</string>
     <string name="menu_private">Private</string>
@@ -196,4 +200,78 @@
     <string name="writing">Writing</string>
     <string name="learning">Learning</string>
     <string name="forget_short">Forget all</string>
+
+    <!-- Welcome and gestures -->
+    <string name="gestures">Gestures</string>
+    <string name="gestures_sum">What the keys do when you slide or hold them</string>
+    <string name="try_gestures">Try them</string>
+    <string name="try_gestures_sub">One gesture at a time, with a field to try it in. Skip the ones you know.</string>
+    <string name="welcome_title">Welcome</string>
+    <string name="welcome_text">A keyboard that works without internet: what you write stays on your phone.</string>
+    <string name="welcome_look">Your keyboard</string>
+    <string name="welcome_look_text">Choose the languages you write in, the keys and a theme.</string>
+    <string name="welcome_backup">Have a backup?</string>
+    <string name="welcome_backup_text">If you turned on the backup in Alfaglyph on your old phone, Android brings it back when you install the app from Google Play on the new one, or move your apps from phone to phone. A file saved from Alfaglyph can be imported here.</string>
+    <string name="import_backup">Import a backup file</string>
+    <string name="welcome_restored">Backup restored</string>
+    <string name="welcome_restored_text">Your settings, the words learned, shortcuts and themes are back.</string>
+    <string name="move_up">Move %1$s up</string>
+    <string name="western_digits">Western digits</string>
+    <string name="western_digits_sub">0–9 in place of the script\'s own digits (١٢٣, ۱۲۳, १२३) on the keyboards that have them.</string>
+    <string name="feat_title">Why Alfaglyph</string>
+    <string name="welcome_end">All set</string>
+    <string name="welcome_end_text">The gestures are always in the settings, under Gestures, to read again or try.</string>
+    <string name="skip_all">Skip all</string>
+    <string name="skip">Skip</string>
+    <string name="next">Next</string>
+    <string name="finish">Start writing</string>
+    <string name="finish_practice">Done</string>
+    <string name="close">Close</string>
+    <string name="step_of">Step %1$d of %2$d</string>
+    <string name="gesture_use">Use this gesture</string>
+    <string name="app_language">App language</string>
+    <string name="app_language_system">Phone language</string>
+    <string name="practice_done">✓ Well done!</string>
+    <string name="practice_keyboard">To try it, Alfaglyph must be the keyboard in use.</string>
+    <string name="g_cursor">Move the cursor</string>
+    <string name="g_cursor_how">Slide your finger along the space bar: the cursor follows it. Slide up or down to change line.</string>
+    <string name="g_cursor_text">Slide on the space bar to move the cursor</string>
+    <string name="g_delete">Delete whole words</string>
+    <string name="g_delete_how">Slide left from the delete key: the words to delete turn selected, one more for every step. Let go to delete them, or go back to change your mind.</string>
+    <string name="g_delete_text">one two three four five</string>
+    <string name="g_accent">Accents and variants</string>
+    <string name="g_accent_how">Hold a letter to see its accents and variants (è, é, ñ…), then slide to one and let go.</string>
+    <string name="g_symbol">A quick symbol</string>
+    <string name="g_symbol_how">Put your finger on ?123 and slide to a symbol without lifting it: it is written and the letters come back at once.</string>
+    <string name="g_caps">Capital letters</string>
+    <string name="g_caps_how">Tap shift twice quickly to write in capitals until you tap it again.</string>
+    <string name="g_swipe">Write by sliding</string>
+    <string name="g_swipe_how">Slide your finger over the letters of a word without lifting it, then let go: the word is written whole.</string>
+    <string name="g_select">Select text</string>
+    <string name="g_select_how">Hold shift and slide on the space bar: the text the cursor passes over is selected.</string>
+    <string name="g_layouts">Change keyboard</string>
+    <string name="g_layouts_how">With more than one layout, hold the space bar and slide to the one you want.</string>
+    <string name="g_undo">Undo a correction</string>
+    <string name="g_undo_how">Right after a word is corrected, delete brings back what you typed.</string>
+    <string name="g_period">Quick full stop</string>
+    <string name="g_period_how">Two spaces in a row write a full stop and a space.</string>
+    <string name="g_menu">Menu and clipboard</string>
+    <string name="g_menu_how">Above the keys, ⋯ opens one-handed mode, private mode, undo and redo, voice typing and the settings; the clipboard has its own button next to it.</string>
+    <string name="g_tones">Skin tones</string>
+    <string name="g_tones_how">Hold an emoji with a small corner mark to choose its skin tone.</string>
+    <string name="g_clip">Forget a copied text</string>
+    <string name="g_clip_how">In the clipboard, hold an item to forget it; tap it to paste it.</string>
+    <string name="g_cursor_goal">Try moving it to the start.</string>
+    <string name="g_caps_goal">Write three capitals in a row.</string>
+    <string name="gestures_choose">Your gestures</string>
+    <string name="gestures_always">Always there</string>
+    <string name="feat_private">Nothing leaves your phone</string>
+    <string name="feat_private_sub">No internet permission, no account, no statistics.</string>
+    <string name="feat_languages">Many languages and alphabets</string>
+    <string name="feat_languages_sub">Layouts for scripts all over the world; suggestions in your languages.</string>
+    <string name="feat_gestures">Gestures to write faster</string>
+    <string name="feat_gestures_sub">Slide to write words, move the cursor, delete whole words.</string>
+    <string name="feat_look">Yours to shape</string>
+    <string name="feat_look_sub">Themes, colours, height and the gestures you want.</string>
+    <string name="gestures_on">%1$d of %2$d on</string>
 </resources>

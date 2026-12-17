@@ -1,0 +1,32 @@
+# Igbo (Ọnụ): QWERTY with ị, ọ and ụ where Igbo has no q and x, and ụ at the end of the
+# middle row; ṅ on a long press of n, the tones on a long press of the vowels.
+# c stays for ch, v for the words that have it.
+name = Igbo
+languages = ig
+direction = ltr
+base = common
+
+[letters]
+ị w e r t y u i o p
+a s d f g h j k l ụ
+!shift*1.5 z ọ c v b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+ị = 1 ị́ ị̀ q
+w = 2
+e = 3 é è ē
+r = 4
+t = 5
+y = 6
+u = 7 ú ù ū ụ
+i = 8 í ì ī ị
+o = 9 ó ò ō ọ
+p = 0
+a = á à ā
+ọ = ọ́ ọ̀ x
+ụ = ụ́ ụ̀
+n = ṅ ń ǹ
+m = ḿ m̀
+. = … , ? \! ' " : ; - @ / ( ) ₦
+, = ; :

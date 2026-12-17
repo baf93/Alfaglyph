@@ -23,6 +23,8 @@ class EmojiPanel(private val view: KeyboardView, assets: AssetManager) {
         fun onEmoji(emoji: String)
         fun onEmojiDelete()
         fun onEmojiClose()
+        /** The magnifier: search emoji by typing a word on the letters. */
+        fun onEmojiSearch()
         /** Recently used emoji, most recent first. */
         val recentEmoji: List<String>
     }
@@ -35,6 +37,17 @@ class EmojiPanel(private val view: KeyboardView, assets: AssetManager) {
     /** All the groups the phone can draw; the first one, recent, is filled when shown. */
     private val groups: List<Group> = load(assets)
     private var recent = Group(RECENT, "🕘", emptyList())
+
+    /** Each emoji with skin tones (base and five tones), by any of its forms. */
+    private val toned: Map<String, List<String>> by lazy {
+        HashMap<String, List<String>>().also { m -> for (g in groups) for (i in g.items) if (i.size == 6) for (e in i) m[e] = i }
+    }
+
+    /** Which skin tone [emoji] has: 1 to 5, or 0 for none. */
+    fun toneOf(emoji: String): Int = toned[emoji]?.indexOf(emoji)?.coerceAtLeast(0) ?: 0
+
+    /** [emoji] with skin [tone] (1 to 5), if it has tones; else as it is. */
+    fun withTone(emoji: String, tone: Int): String = toned[emoji]?.getOrNull(tone) ?: emoji
     private val all get() = listOf(recent) + groups
 
     // Geometry, set by layout().
@@ -136,8 +149,8 @@ class EmojiPanel(private val view: KeyboardView, assets: AssetManager) {
         }
         canvas.restore()
 
-        // The bar: ABC, the groups, delete.
-        val slots = list.size + 2
+        // The bar: ABC, search, the groups, delete.
+        val slots = list.size + 3
         val w = bar.width() / slots
         val current = currentGroup()
         paint.textSize = bar.height() * 0.42f
@@ -148,17 +161,21 @@ class EmojiPanel(private val view: KeyboardView, assets: AssetManager) {
             when (i) {
                 0 -> {
                     paint.textSize = bar.height() * 0.3f
+                    // Narrow slots (many groups): small enough to leave room before the lens.
+                    val tw = paint.measureText("ABC")
+                    if (tw > w * 0.7f) paint.textSize *= w * 0.7f / tw
                     canvas.drawText("ABC", cx, cy - (paint.ascent() + paint.descent()) / 2, paint)
                     paint.textSize = bar.height() * 0.42f
                 }
+                1 -> Icons.search(canvas, shape, cx, cy, bar.height() * 0.5f, t.specialText)
                 slots - 1 -> Icons.delete(canvas, shape, cx, cy, bar.height() * 0.5f, t.specialText)
                 else -> {
-                    if (i - 1 == current) {
+                    if (i - 2 == current) {
                         shape.reset(); shape.isAntiAlias = true; shape.color = t.keyPressed
                         canvas.drawRoundRect(cx - w * 0.42f, bar.top + bar.height() * 0.12f, cx + w * 0.42f, bar.bottom - bar.height() * 0.12f, w * 0.25f, w * 0.25f, shape)
                     }
-                    paint.alpha = if (i - 1 == current) 255 else 150
-                    canvas.drawText(list[i - 1].icon, cx, cy - (paint.ascent() + paint.descent()) / 2, paint)
+                    paint.alpha = if (i - 2 == current) 255 else 150
+                    canvas.drawText(list[i - 2].icon, cx, cy - (paint.ascent() + paint.descent()) / 2, paint)
                     paint.alpha = 255
                 }
             }
@@ -217,12 +234,13 @@ class EmojiPanel(private val view: KeyboardView, assets: AssetManager) {
         val c = view.context
         if (bar.contains(x, y)) {
             val list = all
-            val slots = list.size + 2
+            val slots = list.size + 3
             val i = ((x - bar.left) / (bar.width() / slots)).toInt().coerceIn(0, slots - 1)
             return when (i) {
                 0 -> c.getString(app.alfaglyph.R.string.a11y_letters)
+                1 -> c.getString(app.alfaglyph.R.string.a11y_emoji_search)
                 slots - 1 -> c.getString(app.alfaglyph.R.string.a11y_delete)
-                else -> list[i - 1].icon
+                else -> list[i - 2].icon
             }
         }
         return itemAt(x, y)?.firstOrNull()
@@ -280,14 +298,15 @@ class EmojiPanel(private val view: KeyboardView, assets: AssetManager) {
 
     private fun barDown(x: Float) {
         val list = all
-        val slots = list.size + 2
+        val slots = list.size + 3
         val i = ((x - bar.left) / (bar.width() / slots)).toInt().coerceIn(0, slots - 1)
         when (i) {
             0 -> host?.onEmojiClose()
+            1 -> host?.onEmojiSearch()
             slots - 1 -> { deleting = true; host?.onEmojiDelete(); view.postDelayed(repeatDelete, 400) }
             else -> {
                 scroller.forceFinished(true)
-                scroll = (starts[i - 1] * cell).coerceIn(0f, maxScroll)
+                scroll = (starts[i - 2] * cell).coerceIn(0f, maxScroll)
                 view.invalidate()
             }
         }

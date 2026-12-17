@@ -36,7 +36,11 @@ class Elision(
                 val after = after(next, language, el) ?: continue
                 val (form, q) = dict.variants(tail).filter { it.first[0].isLowerCase() }.maxByOrNull { it.second } ?: continue
                 if (q < MIN_Q || q < own + JOINED_AHEAD) continue
-                val score = q * Decoder.NATS_PER_STEP + Scores.context(after[form.lowercase()])
+                // A pronoun goes before a verb: only pairs the texts have ("t'amo", "c'è"; not
+                // "t'el" for "tel"). Articles and prepositions go before any word ("l'amico").
+                val seen = after[form.lowercase()]
+                if (seen == null && el.lowercase() in PRONOUNS) continue
+                val score = q * Decoder.NATS_PER_STEP + Scores.context(seen)
                 if (best == null || score > best.first) best = score to el + form
             }
         }
@@ -99,6 +103,8 @@ class Elision(
     companion object {
         /** Languages where "l'" + word is written together but suggested apart. */
         val LANGUAGES = setOf("it", "fr", "ca")
+        /** Elided pronouns, joined to the next word only in pairs the texts have. */
+        val PRONOUNS = setOf("t'", "m'", "s'", "c'", "v'", "n'", "j'")
         /** "lamico" → "l'amico" when the letters are no word or one this rare... */
         private const val JOINED_MAX_Q = 80
         /** ...the word after the apostrophe at least this common, and this many steps more than the letters... */

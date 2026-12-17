@@ -44,11 +44,17 @@ def move(text, base):
     return "".join(out)
 
 
+# Scripts whose own standard layout comes first: InScript is there, but chosen by hand.
+NOT_SUGGESTED = {"tamil"}  # Tamil99 (tamil99.txt)
+
+
 def main():
     src = open(os.path.join(LAYOUTS, "hindi.txt"), encoding="utf-8").read().splitlines()
     for base, file, name, langs in SCRIPTS:
         out = [f"# {file.capitalize()}: InScript, made by tools/layouts/inscript.py from hindi.txt. Do not edit by hand.",
                f"name = {name}", f"languages = {langs}", "direction = ltr", "case = none", "base = common"]
+        if file in NOT_SUGGESTED:
+            out.append("suggested = no")
         section = None
         for line in src:
             s = line.strip()

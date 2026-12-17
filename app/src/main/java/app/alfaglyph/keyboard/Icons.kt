@@ -98,6 +98,18 @@ object Icons {
         c.drawLine(x + s * 0.4f * dir, y, x + s * 0.12f * dir, y + s * 0.28f, p)
     }
 
+    /** A finger's trail: a curve that ends in a dot (gestures). */
+    fun gesture(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.1f
+        path.reset()
+        path.moveTo(x - s * 0.42f, y + s * 0.28f)
+        path.cubicTo(x - s * 0.2f, y - s * 0.5f, x + s * 0.02f, y + s * 0.5f, x + s * 0.28f, y - s * 0.18f)
+        c.drawPath(path, p)
+        p.style = Paint.Style.FILL
+        c.drawCircle(x + s * 0.3f, y - s * 0.22f, s * 0.12f, p)
+    }
+
     /** A chevron towards [dir] (-1 left, 1 right): move the keys to that side. */
     fun chevron(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int, dir: Int) {
         stroke(p, color, s)
@@ -243,6 +255,27 @@ object Icons {
         c.drawArc(x - s * 0.26f, y - s * 0.22f, x + s * 0.26f, y + s * 0.26f, 0f, 180f, false, p)
         c.drawLine(x, y + s * 0.26f, x, y + s * 0.42f, p)
         c.drawLine(x - s * 0.14f, y + s * 0.42f, x + s * 0.14f, y + s * 0.42f, p)
+    }
+
+    /** A magnifying glass: a ring and its handle down to the right. */
+    fun search(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.09f
+        val r = s * 0.26f
+        c.drawCircle(x - s * 0.07f, y - s * 0.07f, r, p)
+        c.drawLine(x + s * 0.12f, y + s * 0.12f, x + s * 0.36f, y + s * 0.36f, p)
+    }
+
+    /** A phone shaking: an upright rounded body with two short waves on each side. */
+    fun vibrate(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.075f
+        val hw = s * 0.2f; val hh = s * 0.36f
+        c.drawRoundRect(x - hw, y - hh, x + hw, y + hh, s * 0.08f, s * 0.08f, p)
+        for (side in listOf(-1f, 1f)) {
+            c.drawLine(x + side * s * 0.33f, y - s * 0.16f, x + side * s * 0.33f, y + s * 0.16f, p)
+            c.drawLine(x + side * s * 0.46f, y - s * 0.09f, x + side * s * 0.46f, y + s * 0.09f, p)
+        }
     }
 
     /** A painter's palette: a round board with a thumb hole and three dots of colour. */

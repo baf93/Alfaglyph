@@ -6,6 +6,7 @@ the keys and the second in a [shift] section. Prints them; the layout file aroun
 (header, bottom row, long presses) is written by hand.
 
     python3 -I tools/layouts/xkb.py symbols/la
+    python3 -I tools/layouts/xkb.py symbols/pk urd-phonetic   # another variant than "basic"
 """
 import re
 import sys
@@ -21,6 +22,8 @@ ROWS = [("AE", 12), ("AD", 12), ("AC", 11), ("AB", 10)]
 
 def sym(s):
     s = s.strip()
+    if re.fullmatch(r"0x100[0-9a-fA-F]{4,5}", s):  # Unicode keysym written as a number
+        s = "U" + s[5:]
     if re.fullmatch(r"U[0-9a-fA-F]{4,5}", s):
         c = chr(int(s[1:], 16))
         return None if c in "‌‍" else c
@@ -33,7 +36,8 @@ def escape(c):
 
 def main():
     text = open(sys.argv[1], encoding="utf-8").read()
-    block = re.search(r'xkb_symbols\s+"basic"\s*\{(.*?)\n\};', text, re.S).group(1)
+    variant = sys.argv[2] if len(sys.argv) > 2 else "basic"
+    block = re.search(r'xkb_symbols\s+"' + re.escape(variant) + r'"\s*\{(.*?)\n\};', text, re.S).group(1)
     keys = {}
     for name, body in re.findall(r"key\s+<(\w+)>\s*\{\s*\[([^\]]*)\]", block):
         keys[name] = [sym(x) for x in body.split(",")]

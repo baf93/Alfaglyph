@@ -1,0 +1,50 @@
+# Mongolian in the traditional script (Bichig), as the Chinese standard GB/T 28038-2011
+# in xkeyboard-config (symbols/cn, variant mon_trad): the letters where their Latin
+# sounds are, the rarer ones and the letters for foreign words on Shift. The text is
+# shown in lines across, as the phone shows it; the system draws each letter in its form.
+# The narrow no-break space (NNBSP) joins a suffix; a long press on it gives the free
+# variation selectors (FVS1-4) and the vowel separator (MVS).
+name = ᠮᠣᠩᠭᠣᠯ ᠪᠢᠴᠢᠭ
+languages = mn
+direction = ltr
+case = none
+suggested = no               # the Cyrillic keyboard is the one most people write Mongolian with
+base = common
+
+[letters]
+ᠣ ᠸ ᠡ ᠷ ᠲ ᠶ ᠦ ᠢ ᠥ ᠫ
+ᠠ ᠰ ᠳ ᠹ ᠭ ᠬ ᠵ ᠺ ᠯ
+!shift*1.5 ᠽ ᠱ ᠴ ᠤ ᠪ ᠨ ᠮ !delete*1.5
+!symbols*1.5 !emoji ᠂ \u202F !space*3 ᠃ !enter*1.5
+
+[shift]
+ᠣ = ᡂ
+ᠡ = ᠧ
+ᠷ = ᠿ
+ᠬ = ᠾ
+ᠺ = ᠻ
+ᠯ = ᡀ
+ᠽ = ᡁ
+ᠴ = ᠼ
+ᠨ = ᠩ
+
+[long]
+ᠣ = ᠑ 1 ᡂ
+ᠸ = ᠒ 2
+ᠡ = ᠓ 3 ᠧ
+ᠷ = ᠔ 4 ᠿ
+ᠲ = ᠕ 5
+ᠶ = ᠖ 6
+ᠦ = ᠗ 7
+ᠢ = ᠘ 8
+ᠥ = ᠙ 9
+ᠫ = ᠐ 0
+ᠬ = ᠾ
+ᠺ = ᠻ
+ᠯ = ᡀ
+ᠽ = ᡁ
+ᠴ = ᠼ
+ᠨ = ᠩ
+᠂ = ᠄ ᠁ · ,
+᠃ = ? \! ⁈ ⁉ 《 》 〈 〉 .
+\u202F = \u180B \u180C \u180D \u180F \u180E

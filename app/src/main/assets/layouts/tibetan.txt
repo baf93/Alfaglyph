@@ -1,0 +1,74 @@
+# Tibetan and Dzongkha: the letters in their order, as on the Dzongkha standard keyboard
+# of Bhutan (in xkeyboard-config, symbols/bt). Shift gives the subjoined form of each
+# letter, to stack them (ས Shift+ཀ → སྐ); the vowel signs follow the letter. The tsheg ་,
+# between syllables, has its own key beside the space bar.
+name = བོད་ཡིག
+languages = bo dz
+direction = ltr
+case = none
+base = common
+
+[letters]
+ཀ ཁ ག ང ཅ ཆ ཇ ཉ ཏ ཐ
+ད ན པ ཕ བ མ ཙ ཚ ཛ ཝ
+ཞ ཟ འ ཡ ར ལ ཤ ས ཧ ཨ
+!shift*1.5 ི ུ ེ ོ ། !delete*1.5
+!symbols*1.5 !emoji ་*1.5 !space*4 !enter*1.5
+
+[shift]
+ཀ = ྐ
+ཁ = ྑ
+ག = ྒ
+ང = ྔ
+ཅ = ྕ
+ཆ = ྖ
+ཇ = ྗ
+ཉ = ྙ
+ཏ = ྟ
+ཐ = ྠ
+ད = ྡ
+ན = ྣ
+པ = ྤ
+ཕ = ྥ
+བ = ྦ
+མ = ྨ
+ཙ = ྩ
+ཚ = ྪ
+ཛ = ྫ
+ཝ = ྭ
+ཞ = ྮ
+ཟ = ྯ
+འ = ཱ
+ཡ = ྱ
+ར = ྲ
+ལ = ླ
+ཤ = ྴ
+ས = ྶ
+ཧ = ྷ
+ཨ = ྸ
+ི = ྀ
+ེ = ཻ
+ོ = ཽ
+། = ༑
+
+[long]
+ཀ = ༡ ྐ
+ཁ = ༢ ྑ
+ག = ༣ ྒ
+ང = ༤ ྔ
+ཅ = ༥ ྕ
+ཆ = ༦ ྖ
+ཇ = ༧ ྗ
+ཉ = ༨ ྙ
+ཏ = ༩ ཊ ྟ
+ཐ = ༠ ཋ ྠ
+ད = ཌ ྡ
+ན = ཎ ྣ
+ཤ = ཥ ྴ
+ར = ཪ ྲ
+ི = ཱི ྀ
+ུ = ཱུ
+ེ = ཻ
+ོ = ཽ ཾ ཿ
+། = ༎ ༑ ༔ ༄ ༅
+་ = ༌

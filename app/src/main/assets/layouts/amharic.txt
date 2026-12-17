@@ -1,0 +1,45 @@
+# Amharic (Ethiopic script), typed by sound: the consonant keys type the consonant alone,
+# a vowel key after it makes the syllable (ስ + ኡ → ሱ; ስ ው ኣ → ሷ). See EthiopicComposer.kt.
+# Keys placed like the Latin letters of their sound. No capitals: Shift gives the
+# ejectives and the other rarer consonants, and the vowel e.
+name = አማርኛ
+languages = am ti
+direction = ltr
+case = none
+composer = ethiopic
+base = common
+
+[letters]
+ቅ ው አ ር ት ይ ኡ ኢ ኦ ፕ
+ኣ ስ ድ ፍ ግ ህ ጅ ክ ል
+!shift*1.5 ዝ ሽ ች ቭ ብ ን ም !delete*1.5
+!symbols*1.5 !emoji ፣ ። !space*4 !enter*1.5
+
+[shift]
+ቅ = ቕ
+አ = ኤ
+ት = ጥ
+ፕ = ጵ
+ኣ = ዕ
+ስ = ጽ
+ህ = ሕ
+ክ = ኽ
+ዝ = ዥ
+ች = ጭ
+ን = ኝ
+ሽ = ሥ
+
+[long]
+አ = ኤ
+ኣ = ዕ
+ት = ጥ
+ች = ጭ
+ፕ = ጵ
+ስ = ጽ ሥ
+ህ = ሕ ኅ
+ን = ኝ
+ዝ = ዥ
+ቅ = ቕ
+ክ = ኽ
+። = ፣ ፤ ፥ ፦ ፧ ? \! . ,
+፣ = ፤ ,

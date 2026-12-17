@@ -26,6 +26,12 @@ class Theme(
     val background: Int,
     val strip: Int,
     val stripText: Int,
+    /** The suggestion the space bar will write, in a pill. */
+    val stripSelected: Int,
+    val stripSelectedText: Int,
+    /** The bar to move the floating keyboard, and the marks on it. */
+    val handle: Int,
+    val handleMark: Int,
     val key: Int,
     val keyText: Int,
     val keyHint: Int,
@@ -87,6 +93,8 @@ class Theme(
                 if ("action.text" !in values) append("\naction.text = ").append(hex(on))
                 if ("popup.selected" !in values) append("\npopup.selected = ").append(hex(color))
                 if ("popup.selected.text" !in values) append("\npopup.selected.text = ").append(hex(on))
+                if ("strip.selected" !in values) append("\nstrip.selected = ").append(hex(color))
+                if ("strip.selected.text" !in values) append("\nstrip.selected.text = ").append(hex(on))
                 append("\n")
             }
             return parse(context, realId, files, accented)
@@ -167,12 +175,18 @@ class Theme(
             val specialText = color("special.text", keyText)
             val action = color("action", 0xFF1A73E8.toInt())
             val popup = color("popup", key)
+            val actionText = color("action.text", Color.WHITE)
+            val stripText = color("strip.text", keyText)
             val theme = Theme(
                 id = id,
                 name = localized(values, "name").also { values.keys.filter { it.startsWith("name") }.forEach { known += it } } ?: id,
                 background = background,
                 strip = color("strip", background),
-                stripText = color("strip.text", keyText),
+                stripText = stripText,
+                stripSelected = color("strip.selected", action),
+                stripSelectedText = color("strip.selected.text", actionText),
+                handle = color("handle", background),
+                handleMark = color("handle.mark", withAlpha(specialText, 0.6f)),
                 key = key,
                 keyText = keyText,
                 keyHint = color("key.hint", withAlpha(keyText, 0.45f)),
@@ -180,7 +194,7 @@ class Theme(
                 special = special,
                 specialText = specialText,
                 action = action,
-                actionText = color("action.text", Color.WHITE),
+                actionText = actionText,
                 preview = color("preview", key),
                 previewText = color("preview.text", keyText),
                 popup = popup,
@@ -268,8 +282,10 @@ class Theme(
                     val name = "system_" + option.removePrefix("@system:")
                     val res = context.resources.getIdentifier(name, "color", "android")
                     if (res != 0) return context.getColor(res)
-                } else if (option.startsWith("#") && (option.length == 7 || option.length == 9)) {
-                    runCatching { Color.parseColor(option) }.getOrNull()?.let { return it }
+                } else if (option.startsWith("#") && option.length in setOf(4, 5, 7, 9)) {
+                    // "#RGB" and "#ARGB" are short for "#RRGGBB" and "#AARRGGBB", as in CSS.
+                    val long = if (option.length <= 5) "#" + option.drop(1).map { "$it$it" }.joinToString("") else option
+                    runCatching { Color.parseColor(long) }.getOrNull()?.let { return it }
                 }
             }
             return null

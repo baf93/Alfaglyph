@@ -31,10 +31,12 @@ import swipe as sw  # noqa: E402
 COMPLETION = 0.5
 CONTEXT = 1.0
 CONTEXT_FLOOR = 7.0
-PRUDENT = -0.5
-PRUDENT_AHEAD = 0.7
+PRUDENT = 1.0
+PRUDENT_AHEAD = 0.0
 RARE_WORD = 120
 PRUDENT_REAL = 2.3
+LONG = 1.0          # PRUDENT_LONG
+LONG_AHEAD = 1.0    # PRUDENT_LONG_AHEAD
 
 
 class Next:
@@ -255,7 +257,7 @@ def correction(m, ctx, typed, taps):
     best = ranked[0]
     gap = (ranked[1][1] - bonus(ctx, ranked[1][0]) if len(ranked) > 1 else 1e9) - (best[1] - bonus(ctx, best[0]))
     margin = best[1] - e.literal_cost(taps, typed)
-    if margin <= PRUDENT and gap >= PRUDENT_AHEAD:
+    if (margin <= PRUDENT and gap >= PRUDENT_AHEAD) or (margin - LONG * max(0, len(typed) - 4) <= PRUDENT and gap >= LONG_AHEAD):
         return e.fold(best[0])
     return typed
 
@@ -300,6 +302,7 @@ def accent(m, ctx, letters, old=False):
 
 ELISION_MIN_Q = 100  # "lamico" -> "l'amico" only when the word after the apostrophe is this common
 JOINED_MAX_Q = 80    # ...and the letters as typed are no word, or one this rare
+PRONOUNS = {"t'", "m'", "s'", "c'", "v'", "n'", "j'"}  # Elision.PRONOUNS
 JOINED_AHEAD = 50    # ...and the word after the apostrophe this many steps more common
 ELISION_GAP = 2.0    # nats: "un altra" -> "un'altra", "qual'è" -> "qual è" only this far ahead
 
@@ -331,6 +334,8 @@ def joined(m, word):
         if form is None or q < ELISION_MIN_Q or q < own + JOINED_AHEAD:
             continue
         p = m.elision(el).get(form.lower())
+        if p is None and el.lower() in PRONOUNS:  # pronouns: only pairs the texts have ("t'el" is no Italian)
+            continue
         score = q * e.NATS_PER_STEP + (CONTEXT * max(0.0, p + CONTEXT_FLOOR) if p is not None else 0.0)
         if best is None or score > best[0]:
             best = (score, el + form)
@@ -397,6 +402,13 @@ def main():
     ap.add_argument("--count", type=int, default=500)
     ap.add_argument("--noise", type=float, default=0.3)
     ap.add_argument("--errors", type=float, default=0.15)
+    ap.add_argument("--hard", action="store_true", help="harder slips (evaluate.py --hard): neighbouring keys, several per word")
+    ap.add_argument("--edits-at", default="5,8", help="taps from which 2 and 3 slips are allowed")
+    ap.add_argument("--max-cost", type=float, default=16.0)
+    ap.add_argument("--long", type=float, default=1.0, help="autocorrect margin added per letter beyond 4")
+    ap.add_argument("--prudent", type=float, default=1.0)
+    ap.add_argument("--ahead", type=float, default=0.0)
+    ap.add_argument("--long-ahead", type=float, default=1.0, help="how far ahead of the second the long-word fix must be")
     ap.add_argument("--swipe", action="store_true", help="also measure swipe (slow)")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--learn", action="store_true", help="learn from each sentence, as the app does")
@@ -404,10 +416,19 @@ def main():
     ap.add_argument("--no-elision", action="store_true", help="swipe elided words apart, as before")
     ap.add_argument("--learned-swipe", action="store_true", help="with --learn: learned words are swipe candidates too")
     args = ap.parse_args()
+    e.HARD = args.hard
+    e.EDITS_AT = tuple(int(x) for x in args.edits_at.split(','))
+    e.MAX_COST = args.max_cost
+    global LONG, LONG_AHEAD, PRUDENT, PRUDENT_AHEAD
+    PRUDENT = args.prudent
+    PRUDENT_AHEAD = args.ahead
+    LONG = args.long
+    LONG_AHEAD = args.long_ahead
     m = Model(args.dict, args.next or args.dict.rsplit(".", 1)[0] + ".next", args.learn)
     rnd = random.Random(args.seed)
     n = exact_right = predicted = typed_right = strip_right = swiped_right = swiped_n = elided_n = elided_right = 0
     taps_used = taps_full = 0
+    by_slips = {}
     for sentence in sentences(args.sentences, args.count, args.seed):
         words = counting.tokens(sentence, args.lang)
         # What a swipe writes at each word: an elided word and the next together ("l'amico"),
@@ -453,6 +474,11 @@ def main():
             fixed = correction(m, ctx, letters, taps)
             if fixed == f:
                 typed_right += 1
+            k = min(e.LAST_SLIPS, 3)
+            by_slips.setdefault(k, [0, 0, 0])
+            by_slips[k][0] += 1
+            by_slips[k][1] += fixed == f
+            by_slips[k][2] += f in [e.fold(x) for x in strip(m, ctx, letters, taps)[:3]]
             # Written exactly, accents and apostrophes included.
             exact_right += accent(m, ctx, fixed, args.accent_old).lower() == w.lower().replace("’", "'")
             target = targets[wi]
@@ -485,6 +511,9 @@ def main():
     print(f"typed with errors: word in strip    {100 * strip_right / n:5.1f}%")
     print(f"typed with errors: right after space{100 * typed_right / n:5.1f}%")
     print(f"typed with errors: written exactly  {100 * exact_right / n:5.1f}%  (accents, apostrophes)")
+    for k in sorted(by_slips):
+        t, r, st = by_slips[k]
+        print(f"  {k}{'+' if k == 3 else ' '} slips: {t:5} words, right after space {100 * r / t:5.1f}%, in strip {100 * st / t:5.1f}%")
     if args.swipe:
         print(f"swiped: right                       {100 * swiped_right / max(1, swiped_n):5.1f}%  ({swiped_n} swipes)")
         if elided_n:

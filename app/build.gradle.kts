@@ -13,8 +13,8 @@ android {
         applicationId = "app.alfaglyph"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1"
+        versionCode = 2
+        versionName = "0.2"
     }
 
     // The Play upload key is never on disk: signing/release.sh derives it from a password and passes it here.

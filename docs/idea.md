@@ -32,7 +32,7 @@ FUTO Keyboard, provata per qualche giorno, è risultata scomoda: impostazioni co
 - **Repository su GitHub**, account personale dell'utente: il repository lo crea l'utente.
 - **Play Store con l'account sviluppatore personale** dell'utente, dove ha già gli altri progetti.
 - **Gratuita**, licenza **GPLv3**.
-- **Nome: Alfaglyph** (alfabeto + glifo: le lettere di tutte le scritture). Libero su Play Store, F-Droid, GitHub (utente), Companies House UK e web al 15/12/2026. **Marchi registrati non ancora verificati** (TMview e WIPO non raggiungibili dagli strumenti). Pacchetto Android `app.alfaglyph`, come le altre app dell'utente. Ricerca in [decisioni.md](decisioni.md).
+- **Nome: Alfaglyph** (alfabeto + glifo: le lettere di tutte le scritture). Libero su Play Store, F-Droid, GitHub (utente), Companies House UK e web al 15/12/2026. Marchi registrati verificati il 17/12/2026 su TMview e WIPO: nessuno uguale o vicino nel software. Pacchetto Android `app.alfaglyph`, come le altre app dell'utente. Ricerca in [decisioni.md](decisioni.md).
 
 ## Requisiti di esperienza (15/12/2026)
 

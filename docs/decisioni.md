@@ -4,7 +4,7 @@ Aggiornato il 15/12/2026. Le decisioni prese vanno anche in [idea.md](idea.md).
 
 ## Prese
 
-- **Nome: Alfaglyph** (15/12/2026). Da fare: verifica dei marchi registrati su TMview/WIPO. Pacchetto Android: **`app.alfaglyph`**, sullo stesso schema delle altre app dell'utente. Prima era stato scelto Alfabix, ritirato perché esiste ALFABIX LIMITED nel Regno Unito.
+- **Nome: Alfaglyph** (15/12/2026). Marchi verificati il 17/12/2026 su TMview (tutti gli uffici aderenti, ricerca "contiene"): nessun marchio per "alfaglyph" né "alphaglyph" (la stessa ricerca con un marchio noto dà oltre 1600 risultati, quindi funziona). Stesso giorno su WIPO Global Brand Database (78 milioni di marchi da 90 fonti): nessun risultato per "alfaglyph" né "alphaglyph"; la ricerca fonetica trova 39 nomi che suonano simili, nessuno vicino nel software (i più vicini sono ALFAGLIP, farmaci in classe 5; in classe 9/42 solo nomi lontani come ALPHACLAW). **Punto chiuso.** Pacchetto Android: **`app.alfaglyph`**, sullo stesso schema delle altre app dell'utente. Prima era stato scelto Alfabix, ritirato perché esiste ALFABIX LIMITED nel Regno Unito.
 - **Repository**: GitHub, account personale dell'utente; il repository lo crea l'utente.
 - **Play Store**: account sviluppatore personale dell'utente (quello degli altri progetti).
 - **Gratuita**, licenza **GPLv3**.

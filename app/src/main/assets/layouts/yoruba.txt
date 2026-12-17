@@ -1,0 +1,32 @@
+# Yoruba: QWERTY with ẹ, ọ and ṣ where Yoruba has no q, x, v (as the Yoruba keyboard in
+# xkeyboard-config, symbols/ng); the tones on a long press of the vowels and of n and m.
+name = Yorùbá
+languages = yo
+direction = ltr
+base = common
+
+[letters]
+ẹ w e r t y u i o p
+a s d f g h j k l
+!shift*1.5 z ọ c ṣ b n m !delete*1.5
+!symbols*1.5 !emoji , . !space*4 !enter*1.5
+
+[long]
+ẹ = 1 ẹ́ ẹ̀ q
+w = 2
+e = 3 é è ē ê
+r = 4
+t = 5
+y = 6
+u = 7 ú ù ū û
+i = 8 í ì ī î
+o = 9 ó ò ō ô
+p = 0
+a = á à ā â
+ọ = ọ́ ọ̀ x
+ṣ = v
+s = ṣ
+n = ń ǹ ñ
+m = ḿ m̀
+. = … , ? \! ' " : ; - @ / ( ) ₦
+, = ; :

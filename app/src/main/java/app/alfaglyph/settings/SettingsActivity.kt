@@ -62,6 +62,40 @@ class SettingsActivity : Activity() {
         val accent: Int, val onAccent: Int, val accentSoft: Int, val divider: Int, val field: Int,
     )
 
+    // Before Android 13 there is no per-app language in the system: the settings keep it.
+    override fun attachBaseContext(base: android.content.Context) {
+        val tag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) ""
+            else base.getSharedPreferences(UI_LOCALE, MODE_PRIVATE).getString(UI_LOCALE, "").orEmpty()
+        if (tag.isEmpty()) return super.attachBaseContext(base)
+        val config = android.content.res.Configuration(base.resources.configuration)
+        config.setLocale(Locale.forLanguageTag(tag))
+        super.attachBaseContext(base.createConfigurationContext(config))
+    }
+
+    // A new language or dark mode: the page is built again under a picture of the old one,
+    // which fades (recolour), instead of the system's restart, which flashes.
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        retext()
+    }
+
+    /**
+     * New words in place: the text fades out, the page is built again and fades in, over a
+     * background that stays put. A crossfade (as for colours) would show both languages at once.
+     */
+    private fun retext() {
+        val y = scroll.scrollY
+        pal = palette()
+        window.decorView.setBackgroundColor(pal.background)
+        scroll.animate().cancel()
+        scroll.animate().alpha(0f).setDuration(110).withEndAction {
+            show(page)
+            scroll.getChildAt(0)?.apply { animate().cancel(); alpha = 1f; translationX = 0f }
+            scroll.post { scroll.scrollTo(0, y) }
+            scroll.animate().alpha(1f).setDuration(200).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        }.start()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
@@ -79,7 +113,12 @@ class SettingsActivity : Activity() {
         // without this it jumps back to the test field at every change.
         scroll = object : ScrollView(this) {
             override fun computeScrollDeltaToGetChildRectOnScreen(rect: android.graphics.Rect) = 0
-        }.apply { isFillViewport = true }
+        }.apply {
+            isFillViewport = true
+            // The page holds the focus, not the first field: no keyboard pops up on opening.
+            isFocusableInTouchMode = true
+            descendantFocusability = android.view.ViewGroup.FOCUS_BEFORE_DESCENDANTS
+        }
         // The page scrolls under a band of the background colour, not under the clock.
         val scrim = View(this).apply { setBackgroundColor(pal.background) }
         setContentView(FrameLayout(this).apply {
@@ -100,7 +139,10 @@ class SettingsActivity : Activity() {
             padColumn()
             insets
         }
-        show(savedInstanceState?.getInt(PAGE, MAIN) ?: MAIN)
+        welcomeStep = savedInstanceState?.getInt(WELCOME_STEP, 0) ?: 0
+        practiceOnly = savedInstanceState?.getBoolean(PRACTICE_ONLY, false) ?: false
+        // The first start opens on the welcome.
+        show(savedInstanceState?.getInt(PAGE, MAIN) ?: if (prefs.welcomed) MAIN else WELCOME)
     }
 
     private var barTop = 0
@@ -119,6 +161,8 @@ class SettingsActivity : Activity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(PAGE, page)
+        outState.putInt(WELCOME_STEP, welcomeStep)
+        outState.putBoolean(PRACTICE_ONLY, practiceOnly)
     }
 
     /**
@@ -126,11 +170,24 @@ class SettingsActivity : Activity() {
      * section on its own page, with a back arrow; back returns to the main page.
      */
     private fun show(which: Int) {
+        // Deeper pages and later welcome steps come in from the right, the way back from the left.
+        val direction = when {
+            scroll.childCount == 0 -> 0
+            which == WELCOME && page == WELCOME -> Integer.signum(welcomeStep - shownStep)
+            else -> Integer.signum(depth(which) - depth(page))
+        }
+        shownStep = welcomeStep
+        if (which == WELCOME || which == MAIN) openedFrom = -1
         page = which
         val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         setupCard = null
         readyRow = null
-        if (which == MAIN) {
+        practiceWarning = null
+        demoTheme = null
+        demoLayout = null
+        if (which == WELCOME) {
+            welcomePage(column)
+        } else if (which == MAIN) {
             column.addView(header())
             column.addView(setupCard().also { setupCard = it })
             column.addView(tryCard())
@@ -142,10 +199,17 @@ class SettingsActivity : Activity() {
         } else if (which == LICENCES) {
             column.addView(pageHeader(R.string.licences))
             column.addView(licencesCard())
+        } else if (which == APP_LANGUAGE) {
+            column.addView(pageHeader(R.string.app_language))
+            column.addView(appLanguageCard())
+        } else if (which == GESTURES) {
+            column.addView(pageHeader(R.string.gestures))
+            column.addView(gesturesCard())
         } else {
             column.addView(pageHeader(SECTIONS.first { it.id == which }.title))
             when (which) {
-                LANGUAGES -> { column.addView(languagesCard()); column.addView(layoutsCard()) }
+                LANGUAGES -> column.addView(languagesCard())
+                LAYOUTS -> column.addView(layoutsCard())
                 APPEARANCE -> { column.addView(tryCard()); column.addView(heightCard()); column.addView(themeCard()) }
                 CORRECTION -> { column.addView(correctionCard()); column.addView(learningCard()); column.addView(shortcutsCard()) }
                 KEYS -> { column.addView(feedbackCard()); column.addView(keysCard()) }
@@ -154,6 +218,13 @@ class SettingsActivity : Activity() {
         }
         scroll.removeAllViews()
         scroll.addView(column, MATCH_PARENT, WRAP_CONTENT)
+        scroll.requestFocus() // a practice step gives it to its field right after
+        if (direction != 0) {
+            column.alpha = 0f
+            column.translationX = direction * px(48f).toFloat()
+            column.animate().alpha(1f).translationX(0f).setDuration(240)
+                .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
+        }
         scroll.scrollTo(0, 0)
         padColumn()
         setBackHandling(which != MAIN)
@@ -167,15 +238,24 @@ class SettingsActivity : Activity() {
         (backCallback as? android.window.OnBackInvokedCallback)?.let { dispatcher.unregisterOnBackInvokedCallback(it) }
         backCallback = null
         if (onSection) {
-            val cb = android.window.OnBackInvokedCallback { show(parentOf(page)) }
+            val cb = android.window.OnBackInvokedCallback { goBack() }
             dispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb)
             backCallback = cb
         }
     }
 
+    // Android 13 and later use the callback of setBackHandling; this is for the older ones.
+    @SuppressLint("GestureBackNavigation")
     @Deprecated("Activity API, for Android 12 and older")
     override fun onBackPressed() {
-        if (page != MAIN) show(parentOf(page)) else @Suppress("DEPRECATION") super.onBackPressed()
+        if (page != MAIN) goBack() else @Suppress("DEPRECATION") super.onBackPressed()
+    }
+
+    /** Back: to the page above, or in the welcome to the step before. */
+    private fun goBack() = when {
+        page == WELCOME && welcomeStep > 0 -> { welcomeStep--; show(WELCOME) }
+        page == WELCOME -> endWelcome()
+        else -> show(parentOf(page))
     }
 
     override fun onResume() {
@@ -205,8 +285,10 @@ class SettingsActivity : Activity() {
         }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
     }
 
-    private fun setupCard() = card().apply {
-        addView(sectionTitle(R.string.setup))
+    private fun setupCard() = card().apply { addSetupSteps(this, title = true) }
+
+    private fun addSetupSteps(into: LinearLayout, title: Boolean) = into.run {
+        if (title) addView(sectionTitle(R.string.setup))
         addView(step(1, R.string.step_enable, R.string.enable) {
             startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
         })
@@ -236,11 +318,53 @@ class SettingsActivity : Activity() {
         setPadding(px(8f), px(6f), px(8f), px(6f))
         SECTIONS.forEachIndexed { i, sec ->
             if (i > 0) addView(divider())
-            val summary = if (sec.id == LANGUAGES) {
-                prefs.languages.joinToString(", ") { languageName(it) } + " · " +
-                    prefs.layouts.joinToString(", ") { id -> Layout.available(assets).firstOrNull { it.id == id }?.name ?: id }
-            } else getString(sec.summary)
+            val summary = summaryOf(sec)
             addView(navRow(sec.icon, getString(sec.title), summary, external = false) { show(sec.id) })
+        }
+        addView(divider())
+        addView(navRow(Icons::settings, getString(R.string.app_language), appLanguageName(appLanguage()), external = false) { show(APP_LANGUAGE) })
+    }
+
+    /** The language of the settings and menus, not of the dictionaries: "" follows the phone. */
+    private fun appLanguage(): String =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            getSystemService(android.app.LocaleManager::class.java).applicationLocales.takeIf { !it.isEmpty }?.get(0)?.language.orEmpty()
+        else getSharedPreferences(UI_LOCALE, MODE_PRIVATE).getString(UI_LOCALE, "").orEmpty()
+
+    private fun appLanguageName(tag: String): String = if (tag.isEmpty()) getString(R.string.app_language_system)
+        else Locale.forLanguageTag(tag).let { it.getDisplayName(it).replaceFirstChar { c -> c.titlecase(it) } }
+
+    /** One row per language of the settings, the chosen one ticked; a tap switches at once. */
+    private fun appLanguageCard() = card().apply {
+        setPadding(px(8f), px(6f), px(8f), px(6f))
+        val tags = listOf("") + UI_LANGUAGES
+        val current = appLanguage()
+        tags.forEachIndexed { i, tag ->
+            if (i > 0) addView(divider())
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(px(12f), px(16f), px(12f), px(16f))
+                addView(label(appLanguageName(tag), 16f, pal.text, bold = tag == current), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                if (tag == current) addView(label("✓", 18f, pal.accent, bold = true))
+                background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(pal.accentSoft), null, rounded(Color.WHITE, px(16f).toFloat()))
+                isSelected = tag == current
+                setOnClickListener { if (tag != current) setAppLanguage(tag) }
+            })
+        }
+    }
+
+    private fun setAppLanguage(tag: String) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // The system restarts the settings in the new language, on this same page.
+            getSystemService(android.app.LocaleManager::class.java).applicationLocales =
+                if (tag.isEmpty()) android.os.LocaleList.getEmptyLocaleList() else android.os.LocaleList.forLanguageTags(tag)
+        } else {
+            getSharedPreferences(UI_LOCALE, MODE_PRIVATE).edit().putString(UI_LOCALE, tag).apply()
+            val config = android.content.res.Configuration(resources.configuration)
+            config.setLocale(if (tag.isEmpty()) android.content.res.Resources.getSystem().configuration.locales[0] else Locale.forLanguageTag(tag))
+            @Suppress("DEPRECATION") resources.updateConfiguration(config, resources.displayMetrics)
+            retext()
         }
     }
 
@@ -249,11 +373,14 @@ class SettingsActivity : Activity() {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(0, px(8f), 0, px(16f))
-        addView(label("←", 24f, pal.text).apply {
-            gravity = Gravity.CENTER
+        // A round button like the section icons, with the keyboard's own chevron.
+        addView(IconView({ c, p, x, y, sz, col -> Icons.chevron(c, p, x - sz * 0.04f, y, sz * 0.9f, col, -1) }).apply {
             contentDescription = getString(R.string.back)
-            setOnClickListener { show(parentOf(page)) }
-        }, LinearLayout.LayoutParams(px(48f), px(48f)))
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+            foreground = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(pal.accent and 0x40FFFFFF), null,
+                GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.WHITE) })
+            setOnClickListener { goBack() }
+        }, LinearLayout.LayoutParams(px(44f), px(44f)).apply { marginEnd = px(10f) })
         addView(label(getString(title), 22f, pal.text, bold = true).apply { setPadding(px(4f), 0, 0, 0) },
             LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
     }
@@ -341,7 +468,10 @@ class SettingsActivity : Activity() {
         if (requestCode == IMPORT_LEARNED) {
             askPassword(export = false) { pw ->
                 try {
+                    val inWelcome = !prefs.welcomed
                     app.alfaglyph.backup.BackupFile.import(this, uri, pw)
+                    // In the welcome it goes on where it was, now saying the backup is back.
+                    if (inWelcome) { prefs.welcomed = false; prefs.restored = true }
                     runOnUiThread { recreate() } // the settings shown change too
                     R.string.imported
                 } catch (_: app.alfaglyph.backup.BackupFile.WrongPassword) { R.string.wrong_password
@@ -440,7 +570,6 @@ class SettingsActivity : Activity() {
 
     /** The languages the keyboard recognises while you write: not the same thing as the keys. */
     private fun languagesCard() = card().apply {
-        addView(sectionTitle(R.string.languages))
         addView(label(getString(R.string.languages_sub), 13f, pal.secondary).apply { setPadding(0, 0, 0, px(4f)) })
         // Only the languages with a dictionary (more come as dictionaries are made): the
         // chosen first, the others by name.
@@ -457,16 +586,42 @@ class SettingsActivity : Activity() {
 
     /** The layouts of keys to switch between with a long press on the space bar. */
     private fun layoutsCard() = card().apply {
-        addView(sectionTitle(R.string.layouts))
         addView(label(getString(R.string.layouts_sub), 13f, pal.secondary).apply { setPadding(0, 0, 0, px(4f)) })
-        val chosenLayouts = prefs.layouts
-        for ((i, info) in Layout.available(assets).sortedBy { it.id !in chosenLayouts }.withIndex()) {
-            if (i > 0) addView(divider())
+        val rows = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        addView(rows)
+        fillLayouts(rows)
+        addView(divider())
+        addView(toggle(R.string.western_digits, R.string.western_digits_sub, prefs.westernDigits) { prefs.westernDigits = it })
+    }
+
+    /**
+     * The chosen layouts first, in their order (the first is the one the keyboard opens with,
+     * the order of the list on the space bar), each with an arrow to move it up; then the others.
+     */
+    private fun fillLayouts(rows: LinearLayout) {
+        rows.removeAllViews()
+        val chosen = prefs.layouts
+        val all = Layout.available(assets)
+        val ordered = chosen.mapNotNull { id -> all.firstOrNull { it.id == id } } + all.filter { it.id !in chosen }
+        for ((i, info) in ordered.withIndex()) {
+            if (i > 0) rows.addView(divider())
             val suits = getString(R.string.layout_suits, info.languages.take(4).joinToString(", ") { languageName(it) } +
                 if (info.languages.size > 4) ", …" else "")
-            addView(toggle(info.name, suits, info.id in prefs.layouts) { on ->
-                switchIn(prefs.layouts, info.id, on) { prefs.layouts = it }
-            })
+            val row = toggle(info.name, suits, info.id in chosen) { on ->
+                switchIn(prefs.layouts, info.id, on) { prefs.layouts = it }.also { ok -> if (ok) rows.post { fillLayouts(rows) } }
+            } as LinearLayout
+            val place = chosen.indexOf(info.id)
+            if (place > 0) row.addView(IconView({ c, p, x, y, sz, col ->
+                c.save(); c.rotate(-90f, x, y); Icons.chevron(c, p, x, y, sz * 0.9f, col, 1); c.restore()
+            }).apply {
+                contentDescription = getString(R.string.move_up, info.name)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+                setOnClickListener {
+                    prefs.layouts = chosen.toMutableList().apply { add(place - 1, removeAt(place)) }
+                    fillLayouts(rows)
+                }
+            }, 1, LinearLayout.LayoutParams(px(36f), px(36f)).apply { marginEnd = px(10f) })
+            rows.addView(row)
         }
     }
 
@@ -540,10 +695,350 @@ class SettingsActivity : Activity() {
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(6f); bottomMargin = px(8f) })
     }
 
-    private fun parentOf(which: Int) = when (which) {
-        LEARNED -> CORRECTION
-        LICENCES -> ABOUT
-        else -> MAIN
+    // ------------------------------------------------------------ welcome and gestures
+
+    private var welcomeStep = 0
+    /** The welcome opened from the Gestures page: only the gestures, then back there. */
+    private var practiceOnly = false
+    /** Asks to choose Alfaglyph before trying a gesture; hidden once it is the keyboard. */
+    private var practiceWarning: View? = null
+
+    /**
+     * The steps of the welcome: what it is and the setup, languages and look, one gesture at
+     * a time to try, the end. Every step can be skipped, and all of it at once.
+     */
+    private fun welcomeSteps(): List<Int> = stepList ?: run {
+        // Fixed when the welcome starts: a gesture turned off on its step keeps its place.
+        val gestures = Gesture.values().filter { it.practice && (!practiceOnly || prefs.isOn(it)) }.map { it.ordinal }
+        (if (practiceOnly) gestures else listOf(STEP_INTRO, STEP_LOOK) + gestures + STEP_END).also { stepList = it }
+    }
+    private var stepList: List<Int>? = null
+
+    private fun welcomePage(column: LinearLayout) {
+        val steps = welcomeSteps()
+        welcomeStep = welcomeStep.coerceIn(0, steps.size - 1)
+        val step = steps[welcomeStep]
+        val last = welcomeStep == steps.size - 1
+        // On top: how far along, and a way out of all of it.
+        column.addView(LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(px(4f), px(4f), 0, px(12f))
+            addView(progressDots(steps.size, welcomeStep), LinearLayout.LayoutParams(0, px(44f), 1f))
+            if (!last) addView(label(getString(if (practiceOnly) R.string.close else R.string.skip_all), 15f, pal.accent, bold = true).apply {
+                gravity = Gravity.CENTER
+                setPadding(px(14f), px(10f), px(14f), px(10f))
+                background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(pal.accentSoft), null, rounded(Color.WHITE, px(20f).toFloat()))
+                setOnClickListener { endWelcome() }
+            })
+        })
+        // At the bottom: go on; a gesture's button says Skip until it is done.
+        val next = button(if (last) R.string.finish else R.string.next, filled = true) { if (last) endWelcome() else nextStep() }
+            .apply { layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(4f); bottomMargin = px(14f) } }
+        when (step) {
+            STEP_INTRO -> {
+                column.addView(header())
+                // What it is, and straight after it the two steps that make it work.
+                column.addView(card().apply {
+                    addView(sectionTitle(R.string.welcome_title))
+                    addView(label(getString(R.string.welcome_text), 15f, pal.text).apply { setPadding(0, 0, 0, px(10f)) })
+                    addSetupSteps(this, title = false)
+                    setupCard = this
+                })
+                // What sets it apart, one line each, with the icons of the settings.
+                column.addView(card().apply {
+                    addView(sectionTitle(R.string.feat_title))
+                    addView(featureRow(Icons::shield, R.string.feat_private, R.string.feat_private_sub).apply { setPadding(0, 0, 0, 0) })
+                    addView(featureRow(Icons::globe, R.string.feat_languages, R.string.feat_languages_sub))
+                    addView(featureRow(Icons::gesture, R.string.feat_gestures, R.string.feat_gestures_sub))
+                    addView(featureRow(Icons::palette, R.string.feat_look, R.string.feat_look_sub))
+                })
+                column.addView(next)
+            }
+            STEP_LOOK -> {
+                // A short title for the step; languages and keys each open their page, the themes are right here.
+                column.addView(LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(px(4f), px(4f), px(4f), px(16f))
+                    addView(label(getString(R.string.welcome_look), 22f, pal.text, bold = true))
+                    addView(label(getString(R.string.welcome_look_text), 14f, pal.secondary).apply { setPadding(0, px(4f), 0, 0) })
+                })
+                column.addView(backupWelcomeCard())
+                column.addView(pageCard(LANGUAGES, languagesSummary()))
+                column.addView(pageCard(LAYOUTS, layoutsSummary()))
+                column.addView(themeCard())
+                column.addView(next)
+            }
+            STEP_END -> {
+                column.addView(card().apply {
+                    addView(sectionTitle(R.string.welcome_end))
+                    addView(label(getString(R.string.welcome_end_text), 15f, pal.text).apply { setPadding(0, 0, 0, px(6f)) })
+                    // What was chosen, each a way into its page of the settings.
+                    val theme = prefs.theme.let { if (it == Theme.AUTO) getString(R.string.theme_auto_short) else Theme.displayName(this@SettingsActivity, it) }
+                    val on = Gesture.values().filter { it.switchable }
+                    val endRows = listOf(
+                        Triple(SECTIONS.first { it.id == LANGUAGES }, getString(R.string.languages), languagesSummary()),
+                        Triple(SECTIONS.first { it.id == LAYOUTS }, getString(R.string.layouts), layoutsSummary()),
+                        Triple(SECTIONS.first { it.id == APPEARANCE }, getString(R.string.theme), theme),
+                        Triple(SECTIONS.first { it.id == GESTURES }, getString(R.string.gestures),
+                            getString(R.string.gestures_on, on.count { prefs.isOn(it) }, on.size)),
+                    )
+                    endRows.forEach { (sec, title, summary) ->
+                        addView(navRow(sec.icon, title, summary, external = false, inset = false) { prefs.welcomed = true; practiceOnly = false; welcomeStep = 0; show(sec.id) })
+                    }
+                })
+                column.addView(tryCard().apply { getChildAt(0)?.visibility = View.GONE })
+                column.addView(next)
+            }
+            else -> column.addView(practiceCard(Gesture.values()[step], next, last))
+        }
+    }
+
+    /**
+     * Coming from another phone: Android's backup comes back by itself at install, a file
+     * can be imported here. Once a backup is back, the card says so instead.
+     */
+    private fun backupWelcomeCard() = card().apply {
+        if (prefs.restored) {
+            addView(featureRow(Icons::shield, R.string.welcome_restored, R.string.welcome_restored_text).apply { setPadding(0, 0, 0, 0) })
+            return@apply
+        }
+        addView(sectionTitle(R.string.welcome_backup))
+        addView(label(getString(R.string.welcome_backup_text), 14f, pal.secondary).apply { setPadding(0, 0, 0, px(12f)) })
+        addView(button(R.string.import_backup) { importLearned() }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
+
+    /** A line of the welcome: an icon, a title and a sentence. */
+    private fun featureRow(
+        icon: (android.graphics.Canvas, android.graphics.Paint, Float, Float, Float, Int) -> Unit, title: Int, text: Int,
+    ) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(0, px(12f), 0, 0)
+        addView(IconView(icon), LinearLayout.LayoutParams(px(40f), px(40f)).apply { marginEnd = px(14f) })
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(label(getString(title), 15f, pal.text, bold = true))
+            addView(label(getString(text), 13f, pal.secondary).apply { setPadding(0, px(2f), 0, 0) })
+        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+    }
+
+    private fun languagesSummary() = prefs.languages.joinToString(", ") { languageName(it) }
+
+    private fun layoutsSummary(): String {
+        val all = Layout.available(assets)
+        return prefs.layouts.joinToString(", ") { id -> all.firstOrNull { it.id == id }?.name ?: id }
+    }
+
+    private fun summaryOf(sec: Section) = when (sec.id) {
+        LANGUAGES -> languagesSummary()
+        LAYOUTS -> layoutsSummary()
+        else -> getString(sec.summary)
+    }
+
+    /** A card holding one row that opens a page of the settings; back from it returns here. */
+    private fun pageCard(id: Int, summary: String) = card().apply {
+        setPadding(px(8f), px(6f), px(8f), px(6f))
+        val sec = SECTIONS.first { it.id == id }
+        addView(navRow(sec.icon, getString(sec.title), summary, external = false) { openedFrom = page; show(id) })
+    }
+
+    private fun nextStep() {
+        welcomeStep++
+        if (welcomeStep >= welcomeSteps().size) endWelcome() else show(WELCOME)
+    }
+
+    private fun endWelcome() {
+        prefs.welcomed = true
+        prefs.restored = false
+        val back = if (practiceOnly) GESTURES else MAIN
+        practiceOnly = false
+        welcomeStep = 0
+        stepList = null
+        currentFocus?.let { getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(it.windowToken, 0) }
+        show(back)
+    }
+
+    /** A dot per step, the current one long, the ones before it in the accent colour. */
+    private fun progressDots(count: Int, current: Int) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        contentDescription = getString(R.string.step_of, current + 1, count)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        for (i in 0 until count) addView(View(context).apply {
+            background = rounded(if (i <= current) pal.accent else pal.divider, px(4f).toFloat())
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(px(if (i == current) 22f else 8f), px(8f)).apply { marginEnd = px(6f) })
+    }
+
+    /**
+     * One gesture to try: what to do, a field to do it in with the keyboard open, a tick when
+     * it is done. [next] says Skip until then, and Next after.
+     */
+    private fun practiceCard(g: Gesture, next: TextView, last: Boolean) = card().apply {
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, px(12f))
+            addView(IconView(Icons::gesture), LinearLayout.LayoutParams(px(40f), px(40f)).apply { marginEnd = px(14f) })
+            addView(label(getString(g.title), 18f, pal.text, bold = true), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        })
+        val how = getString(g.how) + if (g.goal != 0) " " + getString(g.goal) else ""
+        addView(label(how, 15f, pal.text).apply { setPadding(0, 0, 0, px(14f)) })
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            practiceWarning = this
+            addView(label(getString(R.string.practice_keyboard), 14f, pal.secondary).apply { setPadding(0, 0, 0, px(8f)) })
+            addView(button(R.string.choose) { getSystemService(InputMethodManager::class.java).showInputMethodPicker() },
+                LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(12f) })
+        })
+        val start = if (g.start != 0) getString(g.start) else ""
+        val status = label("", 15f, pal.accent, bold = true).apply {
+            setPadding(px(4f), px(10f), 0, px(10f))
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        next.text = getString(R.string.skip)
+        next.fill(false)
+        var ready = false
+        var done = false
+        var before = start
+        var touched = 0L
+        fun check(text: String, cursor: Int) {
+            if (!ready || done) return
+            // A tap in the field moves the cursor too: only the keyboard's moves count.
+            if (g == Gesture.CURSOR && android.os.SystemClock.uptimeMillis() - touched < 700) return
+            if (!Practice.done(g, start, before, text, cursor)) return
+            done = true
+            status.text = getString(R.string.practice_done)
+            next.text = getString(if (last) R.string.finish_practice else R.string.next)
+            next.fill(true)
+        }
+        val field = object : EditText(context) {
+            override fun onSelectionChanged(selStart: Int, selEnd: Int) {
+                super.onSelectionChanged(selStart, selEnd)
+                text?.let { check(it.toString(), selStart) }
+            }
+
+            @SuppressLint("ClickableViewAccessibility")
+            override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
+                touched = android.os.SystemClock.uptimeMillis()
+                return super.onTouchEvent(event)
+            }
+        }.apply {
+            textSize = 17f
+            setTextColor(pal.text)
+            setHintTextColor(pal.secondary)
+            setHint(R.string.try_here)
+            background = rounded(pal.field, px(14f).toFloat())
+            setPadding(px(16f), px(14f), px(16f), px(14f))
+            setText(start)
+            setSelection(start.length)
+            // The keyboard draws the gesture on its keys until the user touches them.
+            privateImeOptions = "app.alfaglyph.demo=${g.name}"
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence, a: Int, b: Int, c: Int) { before = s.toString() }
+                override fun onTextChanged(s: CharSequence, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: android.text.Editable) = check(s.toString(), selectionStart)
+            })
+        }
+        ready = true
+        addView(field, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        addView(status)
+        // On by default; off here and it is off on the keyboard at once, and the step needs no try.
+        if (g.switchable) {
+            fun use(on: Boolean) {
+                field.isEnabled = on
+                field.alpha = if (on) 1f else 0.4f
+                if (!done) {
+                    next.text = getString(if (on) R.string.skip else if (last) R.string.finish_practice else R.string.next)
+                    next.fill(!on)
+                }
+                val imm = getSystemService(InputMethodManager::class.java)
+                if (on) { field.requestFocus(); imm.restartInput(field); imm.showSoftInput(field, 0) }
+                else imm.hideSoftInputFromWindow(field.windowToken, 0)
+            }
+            addView(toggle(getString(R.string.gesture_use), null, prefs.isOn(g)) { on ->
+                prefs.set(g, on); use(on); true
+            }, indexOfChild(field))
+            if (!prefs.isOn(g)) field.post { use(false) }
+        }
+        addView(next.apply { (layoutParams as LinearLayout.LayoutParams).bottomMargin = 0 })
+        // The keyboard opens on the field, and the page keeps the button in sight above it.
+        field.post {
+            field.requestFocus()
+            getSystemService(InputMethodManager::class.java).showSoftInput(field, 0)
+        }
+        addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> scroll.post { scroll.smoothScrollTo(0, max0(v.bottom - scroll.height + px(16f))) } }
+    }
+
+    private fun max0(v: Int) = if (v > 0) v else 0
+
+    /** Every gesture, with a way to try the ones that can be tried. */
+    private fun gesturesCard() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(card().apply {
+            addView(label(getString(R.string.try_gestures_sub), 15f, pal.text).apply { setPadding(0, 0, 0, px(14f)) })
+            addView(button(R.string.try_gestures, filled = true) { practiceOnly = true; welcomeStep = 0; stepList = null; show(WELCOME) })
+        })
+        // A switch on each gesture that can be turned off, so everyone keeps the ones they like.
+        addView(card().apply {
+            addView(sectionTitle(R.string.gestures_choose))
+            Gesture.values().filter { it.switchable }.forEachIndexed { i, g ->
+                if (i > 0) addView(divider())
+                addView(toggle(getString(g.title), getString(g.how), prefs.isOn(g)) { prefs.set(g, it); true })
+                addView(gestureDemo(g))
+            }
+        })
+        addView(card().apply {
+            addView(sectionTitle(R.string.gestures_always))
+            Gesture.values().filter { !it.switchable }.forEachIndexed { i, g ->
+                if (i > 0) addView(divider())
+                addView(LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(0, px(12f), 0, px(12f))
+                    addView(label(getString(g.title), 16f, pal.text, bold = true))
+                    addView(label(getString(g.how), 14f, pal.secondary).apply { setPadding(0, px(3f), 0, 0) })
+                })
+                if (g == Gesture.ACCENTS) addView(gestureDemo(g))
+            }
+        })
+    }
+
+    /** A small keyboard in the user's theme where a drawn finger does [g] again and again. */
+    private fun gestureDemo(g: Gesture): View {
+        val theme = demoTheme ?: Theme.load(this, prefs.theme, prefs.accent).also { demoTheme = it }
+        return FrameLayout(this).apply {
+            clipToOutline = true
+            background = rounded(theme.background, px(14f).toFloat())
+            // The keyboard the user has now: their layout, so any script and any keys.
+            val names = prefs.layouts.map { id -> Layout.available(assets).firstOrNull { it.id == id }?.name ?: id }
+            addView(GestureDemo(context, theme, demoLayout ?: Layout.load(assets, prefs.layout).also { demoLayout = it }, names, g), MATCH_PARENT, WRAP_CONTENT)
+            layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(14f) }
+        }
+    }
+
+    private var demoTheme: Theme? = null
+    private var demoLayout: Layout? = null
+    /** The welcome, when a page was opened from it, so that back returns there. */
+    private var openedFrom = -1
+
+    private var shownStep = 0
+
+    /** How deep a page is: the main page, a section, a page inside a section; the welcome is apart. */
+    private fun depth(which: Int) = when (which) {
+        MAIN -> 0
+        LEARNED, LICENCES -> 2
+        WELCOME -> if (practiceOnly) 2 else -1
+        else -> if (openedFrom == WELCOME) 0 else 1
+    }
+
+    private fun parentOf(which: Int) = when {
+        openedFrom == WELCOME -> WELCOME
+        else -> when (which) {
+            LEARNED -> CORRECTION
+            LICENCES -> ABOUT
+            else -> MAIN
+        }
     }
 
     // ------------------------------------------------------------ what was learned
@@ -847,10 +1342,12 @@ class SettingsActivity : Activity() {
         val enabled = imm.enabledInputMethodList.any { it.packageName == packageName }
         val current = Settings.Secure.getString(contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD).orEmpty()
         val chosen = current.startsWith("$packageName/")
-        setupCard?.visibility = if (chosen) View.GONE else View.VISIBLE
+        if (page != WELCOME) setupCard?.visibility = if (chosen) View.GONE else View.VISIBLE
         readyRow?.visibility = if (chosen) View.VISIBLE else View.GONE
-        (setupCard?.getChildAt(1) as? StepRow)?.set(done = enabled, active = !enabled)
-        (setupCard?.getChildAt(2) as? StepRow)?.set(done = chosen, active = enabled && !chosen)
+        val steps = setupCard?.let { c -> (0 until c.childCount).mapNotNull { c.getChildAt(it) as? StepRow } }.orEmpty()
+        steps.getOrNull(0)?.set(done = enabled, active = !enabled)
+        steps.getOrNull(1)?.set(done = chosen, active = enabled && !chosen)
+        practiceWarning?.visibility = if (chosen) View.GONE else View.VISIBLE
     }
 
 
@@ -865,14 +1362,19 @@ class SettingsActivity : Activity() {
 
     /** A rounded button: filled with the accent for the main action, outlined for the others. */
     private fun button(text: Int, filled: Boolean = false, onClick: () -> Unit) =
-        label(getString(text), 15f, if (filled) pal.onAccent else pal.accent, bold = true).apply {
+        label(getString(text), 15f, pal.accent, bold = true).apply {
             gravity = Gravity.CENTER
-            val r = px(22f).toFloat()
-            val shape = if (filled) rounded(pal.accent, r) else GradientDrawable().apply { cornerRadius = r; setStroke(px(1f), pal.divider) }
-            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(pal.accentSoft), shape, rounded(Color.WHITE, r))
+            fill(filled)
             setPadding(px(12f), px(13f), px(12f), px(13f))
             setOnClickListener { onClick() }
         }
+
+    private fun TextView.fill(filled: Boolean) {
+        val r = px(22f).toFloat()
+        val shape = if (filled) rounded(pal.accent, r) else GradientDrawable().apply { cornerRadius = r; setStroke(px(1f), pal.divider) }
+        background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(pal.accentSoft), shape, rounded(Color.WHITE, r))
+        setTextColor(if (filled) pal.onAccent else pal.accent)
+    }
 
     /**
      * A row that leads somewhere: an icon (or none), a title and a line under it, and an arrow:
@@ -1028,7 +1530,7 @@ class SettingsActivity : Activity() {
         Accent.ALL.forEach { a ->
             val dot = View(this).apply {
                 contentDescription = getString(names.getValue(a.id))
-                setOnClickListener { prefs.accent = a.id; showAccents(); fillGrid() }
+                setOnClickListener { prefs.accent = a.id; recolour() }
             }
             accentDots += a.id to dot
             cell(dot)
@@ -1114,7 +1616,7 @@ class SettingsActivity : Activity() {
             .setView(body)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 prefs.accent = "#%06X".format(color() and 0xFFFFFF)
-                showAccents(); fillGrid()
+                recolour()
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -1206,27 +1708,59 @@ class SettingsActivity : Activity() {
         return if (id != 0) getColor(id) else fallback
     }
 
-    private fun palette(): Palette = if (isNight()) Palette(
-        background = systemColor("system_neutral1_900", 0xFF111316.toInt()),
-        card = systemColor("system_neutral1_800", 0xFF1E2024.toInt()),
-        text = 0xFFE8EAED.toInt(),
-        secondary = 0xFFA8ADB4.toInt(),
-        accent = systemColor("system_accent1_200", 0xFF8AB4F8.toInt()),
-        onAccent = systemColor("system_accent1_800", 0xFF0B2A55.toInt()),
-        accentSoft = systemColor("system_accent1_700", 0xFF23395B.toInt()),
-        divider = 0x22FFFFFF,
-        field = 0x14FFFFFF,
-    ) else Palette(
-        background = systemColor("system_neutral1_50", 0xFFF2F3F7.toInt()),
-        card = Color.WHITE,
-        text = 0xFF1B1C1F.toInt(),
-        secondary = 0xFF5F6368.toInt(),
-        accent = systemColor("system_accent1_600", 0xFF1A73E8.toInt()),
-        onAccent = Color.WHITE,
-        accentSoft = systemColor("system_accent1_100", 0xFFD7E5FC.toInt()),
-        divider = 0x1F000000,
-        field = 0x0D000000,
+    /**
+     * The colours of these pages: the phone's neutral tones for the background and cards, and
+     * the accent colour chosen for the keyboard, so the settings look like the keys.
+     */
+    private fun palette(): Palette {
+        val night = isNight()
+        val background = if (night) systemColor("system_neutral1_900", 0xFF111316.toInt()) else systemColor("system_neutral1_50", 0xFFF2F3F7.toInt())
+        val card = if (night) systemColor("system_neutral1_800", 0xFF1E2024.toInt()) else Color.WHITE
+        val (accent, onAccent) = app.alfaglyph.theme.Accent.of(prefs.accent).forBackground(background)
+        return Palette(
+            background = background,
+            card = card,
+            text = if (night) 0xFFE8EAED.toInt() else 0xFF1B1C1F.toInt(),
+            secondary = if (night) 0xFFA8ADB4.toInt() else 0xFF5F6368.toInt(),
+            accent = accent,
+            onAccent = onAccent,
+            // The accent faded into the card: the round backgrounds of icons, the ripples.
+            accentSoft = blend(card, accent, if (night) 0.28f else 0.18f),
+            divider = if (night) 0x22FFFFFF else 0x1F000000,
+            field = if (night) 0x14FFFFFF else 0x0D000000,
+        )
+    }
+
+    private fun blend(a: Int, b: Int, f: Float): Int = Color.rgb(
+        (Color.red(a) + (Color.red(b) - Color.red(a)) * f).toInt(),
+        (Color.green(a) + (Color.green(b) - Color.green(a)) * f).toInt(),
+        (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * f).toInt(),
     )
+
+    /** A new accent colour: these pages take it too, where they are. */
+    private fun recolour() {
+        val y = scroll.scrollY
+        // The page is built again in the new colours under a picture of the old one, which
+        // then fades: no flash, no jump to the top.
+        val root = scroll.parent as FrameLayout
+        val cover = runCatching {
+            android.graphics.Bitmap.createBitmap(root.width, root.height, android.graphics.Bitmap.Config.ARGB_8888)
+                .also { root.draw(android.graphics.Canvas(it)) }
+        }.getOrNull()?.let { shot -> ImageView(this).apply { setImageBitmap(shot) } }
+        cover?.let { root.addView(it, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }
+        pal = palette()
+        window.decorView.setBackgroundColor(pal.background)
+        show(page)
+        // Back to the same place once the new page is laid out, then the old picture fades.
+        val column = scroll.getChildAt(0)
+        column.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
+            override fun onLayoutChange(v: View, l: Int, t: Int, r: Int, b: Int, ol: Int, ot: Int, or: Int, ob: Int) {
+                v.removeOnLayoutChangeListener(this)
+                scroll.scrollTo(0, y)
+                cover?.animate()?.alpha(0f)?.setStartDelay(30)?.setDuration(260)?.withEndAction { root.removeView(cover) }
+            }
+        })
+    }
 
     private fun versionName(): String =
         runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull().orEmpty()
@@ -1243,6 +1777,18 @@ class SettingsActivity : Activity() {
         const val LEARNED_SHOWN = 200
 
         const val LICENCES = 7
+        const val GESTURES = 8
+        const val WELCOME = 9
+        const val LAYOUTS = 10
+        const val APP_LANGUAGE = 11
+        const val WELCOME_STEP = "welcome_step"
+        const val UI_LOCALE = "ui_locale"
+        /** The languages the settings are translated into (res/values-*, xml/locales_config). */
+        val UI_LANGUAGES = listOf("en", "it", "es", "fr", "de", "pt")
+        const val PRACTICE_ONLY = "practice_only"
+        const val STEP_INTRO = -1
+        const val STEP_LOOK = -2
+        const val STEP_END = -3
         const val SOURCE_URL = "https://github.com/baf93/Alfaglyph"
         const val PRIVACY_URL = "$SOURCE_URL/blob/main/PRIVACY.md"
 
@@ -1252,10 +1798,12 @@ class SettingsActivity : Activity() {
         )
 
         val SECTIONS = listOf(
-            Section(LANGUAGES, R.string.section_languages, 0, Icons::globe),
+            Section(LANGUAGES, R.string.languages, 0, Icons::globe),
+            Section(LAYOUTS, R.string.layouts, 0) { c, p, x, y, sz, col -> Icons.keyboard(c, p, x, y, sz, col, 0) },
             Section(APPEARANCE, R.string.appearance, R.string.appearance_sum, Icons::palette),
             Section(CORRECTION, R.string.section_correction, R.string.correction_sum, Icons::pencil),
-            Section(KEYS, R.string.section_keys, R.string.keys_sum) { c, p, x, y, sz, col -> Icons.keyboard(c, p, x, y, sz, col, 0) },
+            Section(KEYS, R.string.section_keys, R.string.keys_sum, Icons::vibrate),
+            Section(GESTURES, R.string.gestures, R.string.gestures_sum, Icons::gesture),
             Section(ABOUT, R.string.section_about, R.string.about_sum, Icons::shield),
         )
         const val PICK_THEME = 1

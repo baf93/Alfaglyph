@@ -9,6 +9,7 @@
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config"
         android:allowBackup="true"
         android:backupAgent=".backup.Backup"
         android:fullBackupOnly="true"
@@ -29,9 +30,24 @@
                 android:resource="@xml/method" />
         </service>
 
+        <!-- The spell checker other apps use, if the user picks it in the system settings. -->
+        <service
+            android:name=".spell.SpellChecker"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_TEXT_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.textservice.SpellCheckerService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.textservice.scs"
+                android:resource="@xml/spellchecker" />
+        </service>
+
         <activity
             android:name=".settings.SettingsActivity"
             android:label="@string/app_name"
+            android:configChanges="locale|layoutDirection|uiMode"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

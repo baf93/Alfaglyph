@@ -42,8 +42,9 @@ class Decoder(private val keys: Keys) {
     private class State(val node: Int, val tap: Int, val cost: Float, val edits: Int, val last: Char)
 
     /**
-     * The best words for [taps] in [dict]: words of about as many letters as taps
-     * (one more or one less at most), best first.
+     * The best words for [taps] in [dict]: words of about as many letters as taps, best
+     * first. Slips allowed (a letter left out or too many, two swapped): one in a short
+     * word, two from 5 taps, three from 8, so a long word typed in a hurry is still found.
      */
     fun decode(dict: Dictionary, taps: List<Tap>, limit: Int): List<Candidate> {
         val n = taps.size
@@ -58,10 +59,11 @@ class Decoder(private val keys: Keys) {
             return 0.5f * (dx * dx + dy * dy)
         }
 
+        val most = maxEdits(n)
         val found = HashMap<String, Candidate>()
         var frontier = listOf(State(dict.rootNode, 0, 0f, 0, '\u0000'))
         val seen = HashMap<Long, Float>()
-        for (round in 0..n + MAX_EDITS) {
+        for (round in 0..n + most) {
             if (frontier.isEmpty()) break
             val next = ArrayList<State>(frontier.size * 4)
             fun push(s: State) {
@@ -88,7 +90,7 @@ class Decoder(private val keys: Keys) {
                         val c = spatial(tap, ch)
                         if (c < MAX_TAP) push(State(child, s.tap + 1, s.cost + c, s.edits, ch))
                     }
-                    if (s.edits < MAX_EDITS) {
+                    if (s.edits < most) {
                         // A letter left out: cheaper when it doubles the one before ("helo").
                         push(State(child, s.tap, s.cost + if (ch == s.last) OMIT_DOUBLE else OMIT, s.edits + 1, ch))
                         // Two letters swapped ("teh"): this letter on the next tap, the next one on this tap.
@@ -102,7 +104,7 @@ class Decoder(private val keys: Keys) {
                     }
                 }
                 // A tap too many: cheaper when it repeats the letter before ("helllo").
-                if (tap != null && s.edits < MAX_EDITS) {
+                if (tap != null && s.edits < most) {
                     val extra = if (s.last != '\u0000' && spatial(tap, s.last) < 1f) EXTRA_DOUBLE else EXTRA
                     push(State(s.node, s.tap + 1, s.cost + extra, s.edits + 1, s.last))
                 }
@@ -123,7 +125,8 @@ class Decoder(private val keys: Keys) {
         private const val OMIT_DOUBLE = 2f
         private const val EXTRA_DOUBLE = 2f
         private const val SWAP = 3f
-        private const val MAX_EDITS = 1
+        /** Slips allowed for this many taps (tools/dict/sentences.py --hard, --edits-at 5,8). */
+        fun maxEdits(taps: Int) = if (taps < 5) 1 else if (taps < 8) 2 else 3
         private const val MAX_TAP = 6f
         private const val MAX_COST = 16f
         private const val FAR = 8f

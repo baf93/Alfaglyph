@@ -60,6 +60,19 @@ class DictionaryTest {
         assertTrue(found.toString(), "ciao" in found)
     }
 
+    @Test fun twoSlipsInALongWordAreCorrected() {
+        // "aprtamnto": a and r swapped, the second e left out; one slip only would miss it.
+        val found = Decoder(keys).decode(it, taps("aprtamnto"), 3).map { c -> c.word.lowercase() }
+        assertTrue(found.toString(), "appartamento" in found)
+        assertTrue("soprattutto" in Decoder(keys).decode(it, taps("sopratutot"), 3).map { c -> c.word.lowercase() })
+    }
+
+    @Test fun slipsGrowWithLength() {
+        assertEquals(1, Decoder.maxEdits(4))
+        assertEquals(2, Decoder.maxEdits(5))
+        assertEquals(3, Decoder.maxEdits(8))
+    }
+
     @Test fun nextWords() {
         assertNotNull(itNext)
         val after = itNext!!.after("buona").map { w -> w.first }
@@ -71,6 +84,8 @@ class DictionaryTest {
     @Test fun apostrophes() {
         val e = Elision({ l -> if (l == "it") it else null }, { l -> if (l == "it") itNext else null })
         assertEquals("l'amico", e.joined(listOf("it"), "lamico", it.variants("lamico")))
+        // A pronoun only before the words the texts put after it: "tel" is not "t'el".
+        assertNull(e.joined(listOf("it"), "tel", it.variants("tel")))
         assertEquals("un altra" to "un'altra", e.spaced(listOf("it"), "ho visto un altra", "altra"))
         assertEquals("qual'è" to "qual è", e.spaced(listOf("it"), "qual'è", "è"))
         // "po'" only looks elided: most words after it start with a consonant.

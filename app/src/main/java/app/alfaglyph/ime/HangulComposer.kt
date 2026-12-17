@@ -100,6 +100,29 @@ class HangulComposer : Composer {
         private const val JUNG_C = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ"
         private const val JONG_C = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ"
 
+        /**
+         * The other way to read the end of a word being typed: its last final consonant may
+         * still become the first of the next syllable (한 → 하ㄴ, the start of 하나; 닭 → 달ㄱ).
+         * Null when the word does not end in a syllable with a final.
+         */
+        fun openEnding(word: String): String? {
+            val s = word.lastOrNull() ?: return null
+            val code = s.code - 0xAC00
+            if (code !in 0 until 11172) return null
+            val jong = code % 28
+            if (jong == 0) return null
+            val f = JONG_C[jong]
+            val split = DOUBLE_FINALS[f]
+            val keep = if (split != null) JONG_C.indexOf(split[0]) else 0
+            val moved = split?.get(1) ?: f
+            return word.dropLast(1) + (s.code - jong + keep).toChar() + moved
+        }
+
+        private val DOUBLE_FINALS = mapOf(
+            'ㄳ' to "ㄱㅅ", 'ㄵ' to "ㄴㅈ", 'ㄶ' to "ㄴㅎ", 'ㄺ' to "ㄹㄱ", 'ㄻ' to "ㄹㅁ", 'ㄼ' to "ㄹㅂ",
+            'ㄽ' to "ㄹㅅ", 'ㄾ' to "ㄹㅌ", 'ㄿ' to "ㄹㅍ", 'ㅀ' to "ㄹㅎ", 'ㅄ' to "ㅂㅅ",
+        )
+
         private val VOWEL_PAIRS = mapOf(
             "ㅗㅏ" to 'ㅘ', "ㅗㅐ" to 'ㅙ', "ㅗㅣ" to 'ㅚ',
             "ㅜㅓ" to 'ㅝ', "ㅜㅔ" to 'ㅞ', "ㅜㅣ" to 'ㅟ', "ㅡㅣ" to 'ㅢ',

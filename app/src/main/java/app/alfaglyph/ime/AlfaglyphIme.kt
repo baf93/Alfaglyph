@@ -45,6 +45,8 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     /** False in fields where words must not be guessed: passwords, addresses, numbers... */
     private var suggest = false
+    /** Words may be corrected by themselves here (on space), not only offered in the strip. */
+    private var correct = false
 
     /** The last automatic correction (typed, written), until another key: delete undoes it. */
     private var corrected: Pair<String, String>? = null
@@ -93,7 +95,8 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         if (key == Prefs.RELOAD_LEARNED) { learned = null; learnedOpened = false; shortcutCache = null }
         if (key == Prefs.SHORTCUTS) shortcutCache = null
         // Recent emoji change at every emoji: nothing to re-apply for them.
-        if (key != Prefs.RECENT_EMOJI && isInputViewShown && !starting) applySettings()
+        // Recent emoji change at every emoji, the floating keys' place when they are moved.
+        if (key != Prefs.RECENT_EMOJI && key != Prefs.FLOAT_X && key != Prefs.FLOAT_Y && key != Prefs.FLOAT_SCALE && isInputViewShown && !starting) applySettings()
     }
 
     /** True inside onStartInputView, which applies the settings itself once at its end. */
@@ -138,7 +141,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     /** Learns the word right before the cursor, as it ends; [weight] more when the user chose it on purpose. */
     private fun learnCurrent(weight: Int = 1) {
         if (swiped != null) endSwipeRecord("kept", swiped)
-        if (!suggest || composer != null || !mayLearn(currentInputEditorInfo)) return
+        if (!suggest || !mayLearn(currentInputEditorInfo)) return
         val word = currentWord().replace('’', '\'')
         if (word.length < 1 || word.length > MAX_WORD) return
         learned()?.learn(word, previousWord(word), weight)
@@ -191,12 +194,15 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     private val appLayouts by lazy { app.alfaglyph.settings.AppLayouts(this) }
     /** Names of the layouts for the language popup: reading a layout file for its name only once. */
     private val layoutNames = HashMap<String, String>()
+    private var layoutWestern = false
 
     private fun applySettings() {
         val v = view ?: return
         val layoutId = prefs.layout
-        val l = layout?.takeIf { it.id == layoutId } ?: Layout.load(assets, layoutId).also { layout = it }
-        if (l.composer != composerName) { finishComposing(); composer = Composer.of(l.composer); composerName = l.composer }
+        val western = prefs.westernDigits
+        val l = layout?.takeIf { it.id == layoutId && layoutWestern == western }
+            ?: Layout.load(assets, layoutId).let { if (western && it.hasOwnDigits) it.westernDigits() else it }.also { layout = it; layoutWestern = western }
+        if (l.composer != composerName) { finishComposing(); composer = Composer.of(l.composer, ::keyedWords); composerName = l.composer }
         val themeId = prefs.theme.let { if (it == Theme.AUTO) Theme.autoId(this) else it }
         val accent = prefs.accent
         val t = theme?.takeIf { it.id == themeId && themeAccent == accent }
@@ -213,12 +219,22 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
                 hints = prefs.hints && !prefs.numberRow,
                 numberRow = prefs.numberRow,
                 oneHand = prefs.oneHand,
+                floating = prefs.floating,
                 // Not in password and number fields: there are no words to find there.
                 swipe = prefs.swipe && suggest,
+                cursorSlide = prefs.gestureOn(Prefs.G_CURSOR),
+                deleteSlide = prefs.gestureOn(Prefs.G_DELETE),
+                symbolSlide = prefs.gestureOn(Prefs.G_SYMBOL),
+                capsLock = prefs.gestureOn(Prefs.G_CAPS),
+                selectSlide = prefs.gestureOn(Prefs.G_SELECT),
+                layoutsPopup = prefs.gestureOn(Prefs.G_LAYOUTS),
             ),
         )
+        frame?.floating = prefs.floating
+        v.floatScale = prefs.floatScale
         val ids = prefs.layouts
         v.recentEmoji = prefs.recentEmoji
+        v.emojiLanguages = prefs.languages
         v.layoutNames = ids.map { id -> layoutNames.getOrPut(id) { if (id == l.id) l.name else Layout.load(assets, id).name } }
         v.currentLayout = ids.indexOf(l.id)
         // Capitals follow the written language the keys are made for (Turkish keys: Turkish rules).
@@ -230,11 +246,23 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     override fun onCreateInputView(): View {
         val v = KeyboardView(this, this).also { view = it }
         val bar = AutofillBar(this).also { autofill = it }
-        return android.widget.FrameLayout(this).apply {
-            addView(v)
-            addView(bar.view, android.widget.FrameLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0))
+        return FloatingFrame(this, v, bar.view).also { f ->
+            frame = f
+            f.placement = object : FloatingFrame.Placement {
+                override var floatX: Float
+                    get() = prefs.floatX
+                    set(x) { prefs.floatX = x }
+                override var floatY: Float
+                    get() = prefs.floatY
+                    set(y) { prefs.floatY = y }
+                override var floatScale: Float
+                    get() = prefs.floatScale
+                    set(s) { prefs.floatScale = s }
+            }
         }
     }
+
+    private var frame: FloatingFrame? = null
 
     // ------------------------------------------------------------------ clipboard
 
@@ -317,6 +345,15 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
      */
     override fun onComputeInsets(outInsets: Insets) {
         super.onComputeInsets(outInsets)
+        val f = frame
+        if (f != null && f.floating && f.isShown) {
+            // Floating: the app keeps the whole screen and every touch outside the keys.
+            outInsets.contentTopInsets = f.height
+            outInsets.visibleTopInsets = f.height
+            outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_REGION
+            f.touchable(outInsets.touchableRegion)
+            return
+        }
         val band = view?.takeIf { it.isShown }?.overlay?.toInt() ?: return
         outInsets.contentTopInsets += band
         outInsets.visibleTopInsets += band
@@ -328,15 +365,24 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         flushSwipe()
+        // Where the cursor is in this field: Android tells it here and then only when it moves.
+        // Without it a slide from delete right away would use the last field's place.
+        selStart = info.initialSelStart; selEnd = info.initialSelEnd
+        deleteAnchor = -1
+        // Our own settings ask to show a gesture on the keys, in their practice fields only.
+        view?.demo = info.privateImeOptions?.takeIf { info.packageName == packageName }
+            ?.split(',')?.firstOrNull { it.startsWith(DEMO) }?.removePrefix(DEMO)
         view?.editArrows = false
         showPrivate()
         if (!restarting) history.clear() // another field
         view?.showEmoji(false)
+        view?.endEmojiSearch(toPanel = false)
         view?.showClipboard(false)
         view?.showMenu(false)
         super.onStartInputView(info, restarting)
         val v = view ?: return
         suggest = wantsSuggestions(info) // before the settings: swipe depends on it
+        correct = suggest && wantsCorrections(info)
         // Another app: the layout last used there ("per app" in the settings).
         if (!restarting && prefs.layoutPerApp) appLayouts.get(info.packageName)?.takeIf { it in prefs.layouts && it != prefs.layout }?.let {
             starting = true; prefs.layout = it; starting = false
@@ -362,6 +408,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     ) {
         super.onUpdateSelection(oldSelStart, oldSelEnd, newSelStart, newSelEnd, candidatesStart, candidatesEnd)
         selStart = newSelStart; selEnd = newSelEnd
+        // After a word chosen without a space: the first update is that word written, any other
+        // a move of the cursor, and then the word there is the one being typed again.
+        if (pickedJoined) { if (joinedAt < 0) joinedAt = newSelStart else if (newSelStart != joinedAt || newSelEnd != joinedAt) pickedJoined = false }
         // The cursor moved away from the syllable being built (a tap in the text): leave it as it is.
         if (composer?.isComposing == true && (candidatesEnd < 0 || newSelStart != candidatesEnd || newSelEnd != candidatesEnd)) {
             composer?.reset(); currentInputConnection?.finishComposingText()
@@ -378,14 +427,35 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         view?.setAutoShift(caps)
     }
 
+    /**
+     * The strip of words: in text fields, not in passwords or e-mail addresses. Browsers mark
+     * their address bar as a web address and many page fields as "no suggestions" (any
+     * autocomplete="off"), yet people write words there: the strip shows, without corrections.
+     */
     private fun wantsSuggestions(info: EditorInfo): Boolean {
         if (info.inputType and InputType.TYPE_MASK_CLASS != InputType.TYPE_CLASS_TEXT) return false
-        if (info.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0) return false
-        return when (info.inputType and InputType.TYPE_MASK_VARIATION) {
+        val variation = info.inputType and InputType.TYPE_MASK_VARIATION
+        if (info.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0 &&
+            variation != InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT && variation != InputType.TYPE_TEXT_VARIATION_URI) return false
+        return when (variation) {
             InputType.TYPE_TEXT_VARIATION_PASSWORD, InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
-            InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD, InputType.TYPE_TEXT_VARIATION_URI,
-            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS,
-            InputType.TYPE_TEXT_VARIATION_FILTER -> false
+            InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD,
+            InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, InputType.TYPE_TEXT_VARIATION_WEB_EMAIL_ADDRESS -> false
+            else -> true
+        }
+    }
+
+    /**
+     * Words changed on space: not in web addresses or search filters, nor in fields that ask
+     * for no suggestions. Except web pages: Chromium (Chrome, Brave…) marks nearly every field
+     * "no suggestions" and says with "auto correct" whether the page wants corrections.
+     */
+    private fun wantsCorrections(info: EditorInfo): Boolean {
+        val variation = info.inputType and InputType.TYPE_MASK_VARIATION
+        if (info.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0) return variation == InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT &&
+            info.inputType and InputType.TYPE_TEXT_FLAG_AUTO_CORRECT != 0
+        return when (variation) {
+            InputType.TYPE_TEXT_VARIATION_URI, InputType.TYPE_TEXT_VARIATION_FILTER -> false
             else -> true
         }
     }
@@ -430,6 +500,12 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val ic = currentInputConnection ?: return null to null
         val before = ic.getTextBeforeCursor(MAX_WORD * 4, 0)?.toString() ?: return null to null
         val rest = before.dropLast(current.length)
+        WORD_END.find(rest)?.value?.takeIf { Spaceless.endsSpaceless(it) }?.let { run ->
+            // A phrase without spaces: the words before are its last pieces.
+            val (b, p) = Spaceless.lastTwo(run)
+            val earlier = if (b != null) b else wordBefore(rest.dropLast(run.length))?.takeIf { it != NextWords.START }
+            return earlier?.lowercase() to p.lowercase()
+        }
         val p1 = wordBefore(rest)
         if (p1 == null || p1 == NextWords.START) return null to p1
         val t = rest.trimEnd()
@@ -456,14 +532,38 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         if (previous == null) return emptyMap()
         val out = HashMap<String, Float>()
         fun put(w: String, p: Float) { if ((out[w] ?: Float.NEGATIVE_INFINITY) < p) out[w] = p }
+        val penalty = languagePenalty(current)
+        val fromPair = HashSet<String>()
         for (language in prefs.languages) {
             val next = nextWords(language) ?: continue
+            val pen = penalty[language] ?: 0f
             val pair = if (before2 != null) next.after("$before2 $previous") else emptyList()
-            for ((w, p) in pair) put(w, p)
-            for ((w, p) in next.after(previous)) if (w !in out) out[w] = p
+            for ((w, p) in pair) { put(w, p - pen); fromPair += w }
+            for ((w, p) in next.after(previous)) if (w !in fromPair) put(w, p - pen)
         }
         learned()?.after(previous)?.forEach { (w, p) -> put(w, p) }
         return out
+    }
+
+    private var sentenceKey: String? = null
+    private var sentencePenalty: Map<String, Float> = emptyMap()
+
+    /**
+     * Per writing language, how much less likely its words are in the sentence being written
+     * (see SentenceLanguage); empty with one language. [current] is the word being typed.
+     */
+    private fun languagePenalty(current: String): Map<String, Float> {
+        val languages = prefs.languages
+        if (languages.size < 2) return emptyMap()
+        val before = currentInputConnection?.getTextBeforeCursor(MAX_WORD * 6, 0)?.toString() ?: return emptyMap()
+        val text = if (current.isNotEmpty() && before.endsWith(current)) before.dropLast(current.length) else before
+        val words = SentenceLanguage.words(text)
+        val key = languages.joinToString(",") + "|" + words.joinToString(" ")
+        if (key != sentenceKey) {
+            sentencePenalty = SentenceLanguage.penalties(words, languages) { l, w -> dictionary(l)?.frequency(w) }
+            sentenceKey = key
+        }
+        return sentencePenalty
     }
 
     /** Learned words that fit the taps letter for letter (names, slang no dictionary has). */
@@ -524,6 +624,11 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         if (!ic.getSelectedText(0).isNullOrEmpty()) return ""
         val before = ic.getTextBeforeCursor(MAX_WORD, 0) ?: return ""
         val word = WORD_END.find(before)?.value?.trimStart('\'', '’').orEmpty()
+        if (Spaceless.endsSpaceless(word)) {
+            // No spaces between words: the word is the end of the phrase, as far as it is one word.
+            if (pickedJoined) return ""
+            return Spaceless.current(word) { w -> prefs.languages.any { (dictionary(it)?.complete(w, 1)?.isNotEmpty()) == true } }
+        }
         // Right after an elided word ("l'") the next word has not started yet.
         if ((word.endsWith("'") || word.endsWith("’")) &&
             prefs.languages.any { it in Elision.LANGUAGES && (dictionary(it)?.frequency(word.replace('’', '\'')) ?: 0) > 0 }) return ""
@@ -538,6 +643,12 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     private fun updateSuggestions() {
         val v = view ?: return
         v.phrase = null
+        (composer as? T9Composer)?.takeIf { it.isComposing }?.let { t9 ->
+            // T9: the words the keys can spell; a tap writes the one chosen.
+            v.autoPick = false; v.undoPick = false
+            v.suggestions = if (suggest) t9.candidates.take(3) else emptyList()
+            return
+        }
         swiped?.let { w ->
             // Right after a swipe: the other words it could be; a tap swaps them.
             val before = currentInputConnection?.getTextBeforeCursor(w.length, 0)?.toString()
@@ -560,7 +671,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
                 v.suggestions = (listOf(undo) + fixAlts + predictions()).distinctBy { it.lowercase() }.take(3)
                 return
             }
-            if (!suggest || composer != null) { v.suggestions = emptyList(); return }
+            if (!suggest) { v.suggestions = emptyList(); return }
             val next = context("")
             v.suggestions = predictions(next).take(3)
             if (v.suggestions.isNotEmpty()) v.phrase = phrase(v.suggestions[0], next)
@@ -575,7 +686,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         }
         val keys = tapKeys(v)
         val folded = Dictionary.fold(word)
-        val points = points(folded, keys)
+        // With a composer the keys are not the letters of the word (Telex: "vieetj" for việt):
+        // completions only, no reading of the taps.
+        val points = if (composer == null) points(folded, keys) else emptyList()
         val decoder = Decoder(keys)
         val typedCost = if (points.size == folded.length) decoder.cost(points, folded) else 0f
 
@@ -592,15 +705,23 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
             if ((found[k]?.second ?: Float.MAX_VALUE) > s) found[k] = text to s
         }
         var known = false
+        // The language of the sentence so far counts: its words come first.
+        val penalty = languagePenalty(word)
         for (language in prefs.languages) {
             val dict = dictionary(language) ?: continue
+            val pen = penalty[language] ?: 0f
             if (dict.frequency(word) > 0) known = true
             for (w in dict.complete(word, 6)) {
                 val longer = Dictionary.fold(w.text).length > folded.length
-                offer(w.text, typedCost - w.frequency * Decoder.NATS_PER_STEP + if (longer) COMPLETION else 0f)
+                offer(w.text, pen + typedCost - w.frequency * Decoder.NATS_PER_STEP + if (longer) COMPLETION else 0f)
+            }
+            // Korean: the last final may be the next syllable's first letter (한 → 하나), a
+            // little less likely than as typed.
+            if (composer is HangulComposer) HangulComposer.openEnding(word)?.let { open ->
+                for (w in dict.complete(open, 4)) offer(w.text, pen + OPEN_ENDING - w.frequency * Decoder.NATS_PER_STEP + COMPLETION)
             }
             if (points.size == folded.length && folded.length >= 2) {
-                for (c in decoded(decoder, dict, points)) offer(c.word, c.score)
+                for (c in decoded(decoder, dict, points)) offer(c.word, c.score + pen)
             }
         }
         // Words only the user writes: completions and close matches.
@@ -652,8 +773,17 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         return when {
             typed.length > 1 && typed.all { !it.isLetter() || it.isUpperCase() } -> w.uppercase(locale)
             typed[0].isUpperCase() -> w.replaceFirstChar { it.titlecase(locale) }
+            // Typed in lower case and one of the languages has the word in lower case: that
+            // form, not the capital another language writes it with ("restaurant", not the
+            // Italian "Restaurant" of restaurant names).
+            w[0].isUpperCase() && w.drop(1).none { it.isUpperCase() } && lowerKnown(w) -> w.lowercase(locale)
             else -> w
         }
+    }
+
+    private fun lowerKnown(w: String): Boolean {
+        val lower = w.lowercase()
+        return prefs.languages.any { l -> dictionary(l)?.variants(w)?.any { it.first == lower } == true }
     }
 
     /**
@@ -681,8 +811,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
      */
     private fun correction(word: String): String? {
         val level = prefs.autocorrect
-        if (level == 0 || !suggest || composer != null) return null
+        if (level == 0 || !correct || composer != null) return null
         if (word.isEmpty() || word.lowercase() in rejected) return null
+        if (Spaceless.endsSpaceless(word)) return null // where a word ends is only a guess there
         if (word.lowercase() in shortcuts()) return null // a shortcut's short word is meant as typed
         val user = learned()
         if (user != null && (user.isRejected(word) || user.isKnown(word))) return null // the user's own word
@@ -720,7 +851,11 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val points = points(folded, keys)
         if (points.size != folded.length) return null
         val decoder = Decoder(keys)
-        val all = (dicts.flatMap { decoded(decoder, it, points).take(3) } +
+        val penalty = languagePenalty(word)
+        val all = (dicts.flatMap { d ->
+            val pen = penalty[d.language] ?: 0f
+            decoded(decoder, d, points).take(3).map { if (pen == 0f) it else Decoder.Candidate(it.word, it.score + pen, it.frequency) }
+        } +
             learnedCandidates(points, folded, decoder, decoder.cost(points, folded)))
             .map { c -> user?.bonus(c.word)?.takeIf { it != 0f }?.let { Decoder.Candidate(c.word, c.score + it, c.frequency) } ?: c }
             .sortedBy { it.score }.distinctBy { it.word.lowercase() }
@@ -747,8 +882,13 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val gap = (order.getOrNull(1)?.let { ranked(it) } ?: Float.MAX_VALUE) - ranked(best)
         val margin = best.score - decoder.cost(points, folded)
         val decisive = level >= 2
-        if (margin > (if (decisive) DECISIVE else PRUDENT) || gap < (if (decisive) DECISIVE_AHEAD else PRUDENT_AHEAD)) return null
-        return matchCase(best.word, word)
+        val limit = if (decisive) DECISIVE else PRUDENT
+        if (margin <= limit && gap >= (if (decisive) DECISIVE_AHEAD else PRUDENT_AHEAD)) return matchCase(best.word, word)
+        // A long word with several slips: the letters typed are far from any word, so the
+        // best one is trusted more for each letter beyond four, if clearly ahead of the second.
+        val long = (if (decisive) DECISIVE_LONG else PRUDENT_LONG) * (folded.length - 4).coerceAtLeast(0)
+        if (margin - long <= limit && gap >= (if (decisive) DECISIVE_LONG_AHEAD else PRUDENT_LONG_AHEAD)) return matchCase(best.word, word)
+        return null
     }
 
     /**
@@ -776,7 +916,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     private val elision = Elision(::dictionary, ::nextWords)
 
     private fun spacedElision(ic: android.view.inputmethod.InputConnection, word: String): Pair<String, String>? {
-        if (word.isEmpty() || prefs.autocorrect == 0 || !suggest || composer != null) return null
+        if (word.isEmpty() || prefs.autocorrect == 0 || !correct || composer != null) return null
         val before = ic.getTextBeforeCursor(MAX_WORD * 2, 0)?.toString() ?: return null
         return elision.spaced(prefs.languages, before, word)
     }
@@ -851,6 +991,13 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     // ------------------------------------------------------------- listener
 
+    /** T9: the words of the user's languages the keys can spell, most frequent first. */
+    private fun keyedWords(keys: List<String>): List<String> =
+        prefs.languages.flatMap { l -> dictionary(l)?.keyed(keys, T9Composer.MAX).orEmpty() }
+            .sortedByDescending { it.frequency }
+            .map { it.text }
+            .distinctBy { it.lowercase() }
+
     /** Leaves the syllable being built as finished text. */
     private fun finishComposing() {
         val c = composer ?: return
@@ -876,8 +1023,21 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val ic = currentInputConnection ?: return
         wrote()
         val c = composer
-        if (c != null && text.length == 1 && c.accepts(text[0])) {
-            val r = c.input(text[0])
+        val whole = c?.key(text)
+        if (whole != null) {
+            ic.beginBatchEdit()
+            if (whole.commit.isNotEmpty()) ic.commitText(whole.commit, 1)
+            ic.setComposingText(whole.composing, 1)
+            ic.endBatchEdit()
+            pickedSpace = false; lastSpace = 0L
+            return
+        }
+        if (c != null && text.isNotEmpty() && text.all(c::accepts)) {
+            // A key of several letters (க்ஷ) goes in letter by letter.
+            var commit = ""
+            var composing = ""
+            for (ch in text) { val step = c.input(ch); commit += step.commit; composing = step.composing }
+            val r = Composer.Result(commit, composing)
             ic.beginBatchEdit()
             if (r.commit.isNotEmpty()) ic.commitText(r.commit, 1)
             ic.setComposingText(r.composing, 1)
@@ -915,6 +1075,8 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     }
 
     override fun onOneHand(side: Int) { prefs.oneHand = side }
+
+    override fun onFloating(on: Boolean) { prefs.floating = on }
 
     override fun privateMinutes(): Int {
         val left = prefs.pauseUntil - System.currentTimeMillis()
@@ -1121,6 +1283,14 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         ic.commitText(word, 1)
         // Chosen on purpose: learned at once; the word as typed, kept over a fix, counts as known.
         learnCurrent(if (word == typed) UserModel.KNOWN else 1)
+        if (Spaceless.endsSpaceless(word)) {
+            // Thai, Lao, Khmer, Burmese: no space after a word; the strip goes on to the next one.
+            ic.endBatchEdit()
+            taps.clear()
+            pickedJoined = true
+            joinedAt = -1
+            return
+        }
         ic.commitText(" ", 1)
         ic.endBatchEdit()
         taps.clear()
@@ -1178,7 +1348,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         lastSpace = 0L
         corrected?.let { (typed, written) ->
             // Delete right after a correction takes it back: the word as typed returns.
-            if (undoCorrection(typed, written, space = false)) return
+            if (prefs.gestureOn(Prefs.G_UNDO) && undoCorrection(typed, written, space = false)) return
         }
         swiped?.let { w ->
             // Delete right after a swipe takes the whole word away, and the space put before it.
@@ -1238,7 +1408,93 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         corrected = null
         swiped = null
         finishComposing()
-        arrows(if (lines < 0) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN, kotlin.math.abs(lines), select)
+        // Android 14 and later: the editor says where its letters are on screen, so the cursor
+        // can go to the line drawn above or below, also where a long line wraps.
+        if (android.os.Build.VERSION.SDK_INT >= 34) {
+            val ic = currentInputConnection ?: return
+            // An editor that never answers must not keep the lines waiting.
+            if (pendingLines != 0 && SystemClock.uptimeMillis() - pendingSince > 400) pendingLines = 0
+            if (pendingLines == 0) {
+                pendingSince = SystemClock.uptimeMillis()
+                pendingSelect = select
+                pendingLines = lines
+                if (ic.requestCursorUpdates(android.view.inputmethod.InputConnection.CURSOR_UPDATE_IMMEDIATE)) return
+                pendingLines = 0
+            } else { pendingLines += lines; return }
+        }
+        moveByTextLines(lines, select)
+    }
+
+    /** Lines asked for while the editor tells where the cursor is (see [onUpdateCursorAnchorInfo]). */
+    private var pendingLines = 0
+    private var pendingSelect = false
+    private var pendingSince = 0L
+
+    override fun onUpdateCursorAnchorInfo(info: android.view.inputmethod.CursorAnchorInfo) {
+        val lines = pendingLines
+        if (lines == 0 || android.os.Build.VERSION.SDK_INT < 34) return
+        pendingLines = 0
+        val select = pendingSelect
+        val ic = currentInputConnection ?: return
+        val x = info.insertionMarkerHorizontal
+        val top = info.insertionMarkerTop
+        val bottom = info.insertionMarkerBottom
+        if (x.isNaN() || top.isNaN() || bottom.isNaN() || bottom <= top) { moveByTextLines(lines, select); return }
+        // Where the cursor would be, in the editor's coordinates, then on screen.
+        val y = (top + bottom) / 2 + lines * (bottom - top)
+        val area = android.graphics.RectF(x - 4000f, y - (bottom - top) * 0.3f, x + 4000f, y + (bottom - top) * 0.3f)
+        info.matrix.mapRect(area)
+        ic.requestTextBoundsInfo(area, mainExecutor) { result ->
+            val bounds = result.textBoundsInfo
+            if (result.resultCode != android.view.inputmethod.TextBoundsInfoResult.CODE_SUCCESS || bounds == null) {
+                moveByTextLines(lines, select); return@requestTextBoundsInfo
+            }
+            // The letter on that line nearest to the cursor's place across; before or after it.
+            val r = android.graphics.RectF()
+            var best = -1
+            var bestDistance = Float.MAX_VALUE
+            for (i in bounds.startIndex until bounds.endIndex) {
+                bounds.getCharacterBounds(i, r)
+                if (y < r.top || y > r.bottom) continue
+                val d = kotlin.math.abs(r.centerX() - x)
+                if (d < bestDistance) { bestDistance = d; best = if (x > r.centerX()) i + 1 else i }
+            }
+            // No line there: the first or last line, where the cursor stays put.
+            if (best < 0) return@requestTextBoundsInfo
+            currentInputConnection?.setSelection(if (select) selStart else best, best)
+        }
+    }
+
+    /** Up or down between the lines of the text as written (its line breaks): before Android 14. */
+    private fun moveByTextLines(lines: Int, select: Boolean) {
+        // Not with the arrow keys: in a field of one line, or on its first or last line, they
+        // move the focus to another field and the app scrolls the whole page. The cursor moves
+        // between the lines of the text instead, and stays put where there is none.
+        val ic = currentInputConnection ?: return
+        val end = selEnd.takeIf { it >= 0 } ?: return
+        val before = ic.getTextBeforeCursor(LINE_CONTEXT, 0)?.toString() ?: return
+        val after = ic.getTextAfterCursor(LINE_CONTEXT, 0)?.toString() ?: ""
+        // The text we have around the cursor, which is the end of any selection.
+        val selected = if (selEnd > selStart) ic.getSelectedText(0)?.toString().orEmpty() else ""
+        val text = before + selected + after
+        val start = before.length + selected.length
+        var pos = start
+        val column = pos - (text.lastIndexOf('\n', pos - 1) + 1)
+        repeat(kotlin.math.abs(lines)) {
+            if (lines < 0) {
+                val lineStart = text.lastIndexOf('\n', pos - 1) + 1
+                if (lineStart == 0) return@repeat
+                val prevStart = text.lastIndexOf('\n', lineStart - 2) + 1
+                pos = prevStart + minOf(column, lineStart - 1 - prevStart)
+            } else {
+                val lineEnd = text.indexOf('\n', pos).takeIf { it >= 0 } ?: return@repeat
+                val nextEnd = text.indexOf('\n', lineEnd + 1).takeIf { it >= 0 } ?: text.length
+                pos = lineEnd + 1 + minOf(column, nextEnd - lineEnd - 1)
+            }
+        }
+        val target = end + (pos - start)
+        if (target == end) return
+        ic.setSelection(if (select) selStart else target, target)
     }
 
     /** Arrow keys, with shift held to stretch the selection. */
@@ -1257,6 +1513,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     /** Where the cursor is (from the editor's reports), and where it was when the slide began. */
     private var selStart = -1
+    private val DEMO = "app.alfaglyph.demo="
+    /** How much text around the cursor moving up and down a line looks at. */
+    private val LINE_CONTEXT = 4000
     private var selEnd = -1
     private var deleteAnchor = -1
 
@@ -1326,7 +1585,11 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     /** Undo and redo show in the strip after deleting, until something is written. */
     private fun deleted() { view?.editArrows = true }
-    private fun wrote() { view?.editArrows = false }
+    private fun wrote() { view?.editArrows = false; pickedJoined = false }
+
+    /** A word without a space after it was just chosen (Thai…): the next one has not started. */
+    private var pickedJoined = false
+    private var joinedAt = -1
 
     override fun onDeleteSelectEnd() {
         flushSwipe()
@@ -1410,6 +1673,8 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     companion object {
         private const val DOUBLE_SPACE_MS = 700L
         private const val MAX_WORD = 48
+        /** How much less likely a Korean word is when the typed final starts its next syllable. */
+        private const val OPEN_ENDING = 0.7f
         /** What a completion costs against a word of the length typed, in nats. */
         private const val COMPLETION = 0.5f
         private const val RECENT_EMOJI = 32
@@ -1428,8 +1693,10 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         private val swipeLogIo = java.util.concurrent.Executors.newSingleThreadExecutor()
         private const val SWIPE_LOG_MAX = 3_000_000L
         /** Autocorrect: how much more likely than the letters typed the fix must be (nats, lower is stricter). */
-        private const val PRUDENT = 0f
-        private const val DECISIVE = 1f
+        // 17/12/2026: the user would rather have one correction too many than one too few:
+        // "prudent" (the default) now takes what "decisive" was, and decisive goes further.
+        private const val PRUDENT = 1f
+        private const val DECISIVE = 1.5f
         /** Nats an accented form must be ahead of the word as typed (tools/dict/sentences.py ACCENT_MARGIN). */
         private const val ACCENT_MARGIN = 1.0f
         /**
@@ -1438,7 +1705,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
          * imprecise taps and 15 slips in 100 letters: prudent gets 85-86 words in 100 right
          * after the space (it was 82-84 with 0.7), decisive 86; correct words spoilt 0.1-0.4 in 100.
          */
-        private const val PRUDENT_AHEAD = 0.2f
+        private const val PRUDENT_AHEAD = 0f
         /**
          * A real word typed is changed only if rare (frequency under RARE_WORD of 255) and a
          * word one slip away is this much more likely: 0 to 2 in 100 rare words spoilt.
@@ -1447,6 +1714,18 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         private const val PRUDENT_REAL = 2.3f
         private const val DECISIVE_REAL = 2f
         private const val DECISIVE_AHEAD = 0f
+        /**
+         * Long words (tools/dict/sentences.py --hard: up to one slip in three letters): nats of
+         * trust per letter beyond four, and how far ahead of the second the fix must then be.
+         * Prudent (with PRUDENT 1, PRUDENT_AHEAD 0): words with two slips right after the space
+         * 28 → 56 in 100, three or more 15 → 50, all words 78.5 → 82; words typed right stay
+         * right. Rare words typed on purpose are changed more often: one tap undoes it, and
+         * the word is then kept.
+         */
+        private const val PRUDENT_LONG = 1f
+        private const val PRUDENT_LONG_AHEAD = 1f
+        private const val DECISIVE_LONG = 1.5f
+        private const val DECISIVE_LONG_AHEAD = 0.7f
         /** Corrections remembered, to be changed later from the strip. */
         private const val MAX_FIXES = 20
         /** Phrases in the strip: at most this many words, together at least this likely. */

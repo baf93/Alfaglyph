@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The system spell checker (spell/SpellChecker.kt): it checks in the writing languages
+     chosen in the keyboard's settings, whatever language the app asks for. -->
+<spell-checker xmlns:android="http://schemas.android.com/apk/res/android"
+    android:label="@string/app_name"
+    android:settingsActivity="app.alfaglyph.settings.SettingsActivity">
+    <subtype android:label="@string/spell_subtype" android:languageTag="it" android:subtypeLocale="it" />
+    <subtype android:label="@string/spell_subtype" android:languageTag="en" android:subtypeLocale="en" />
+    <subtype android:label="@string/spell_subtype" android:languageTag="es" android:subtypeLocale="es" />
+</spell-checker>

@@ -1,0 +1,1924 @@
+# Emoji names and keywords from Unicode CLDR. Made by tools/emoji/keywords.py.
+# © 2026 Unicode®, Inc. Unicode License v3: https://www.unicode.org/license.txt
+😀	laia naeratusega nägu|hambad|irve|irvitamine|naer|naeratamine|naeratus|nägu|õnnelik|rõõmsameelne|rõõmus|tore
+😃	suurte silmadega naerunägu|avatud|hambad|irve|irvitamine|jee|lahe|naeratamine|naeratus|nägu|rõõmus|silmad|suur
+😄	avatud suu ja naeratavate silmadega naerunägu|avatud|irve|irvitamine|lol|naer|naeratamine|naeratus|nägu|rõõmus|silm|silmad|suu
+😁	naerul silmade ja laia naeratusega nägu|hambad|irve|irvitamine|naer|naeratamine|naerul|nägu|õnnelik|silm|silmad|tore
+😆	avatud suu ja suletud silmadega naerunägu|avatud|haha|hahaha|irve|kissitamine|lol|naer|naeratamine|naeratus|nägu|õnnelik|rofl|silmad|suletud|suu
+😅	higipiisa ja avatud suuga naerunägu|avatud|elevil|higi|külm|masendunud|naeratamine|naeratus|naermine|nägu|närvis|stress|stressis|suu
+🤣	naerust kõveras|haha|hehe|lmao|lol|naer|nägu|naljakas|nutmine|õnnelik|pisar|põrand|rofl|roflmao|rõõm|rullimine|ülinaljakas
+😂	rõõmupisaratega nägu|haha|hehe|lmao|lol|naer|nägu|naljakas|nutmine|õnnelik|pisar|rofl|roflmao|rõõm|tunded|ülinaljakas
+🙂	naeratusega nägu|naeratamine|naeratus|nägu|õnnelik|pisut
+🙃	tagurpidi nägu|hehe|naeratus|nägu|tagurpidi
+🫠	sulav nägu|haha|kaduma|kuumus|lahustuma|lol|nägu|palav|piinlik|sarkasm|sarkastiline|sulama|sulamine|vedel
+🫫	pragunev nägu|maskeerimine|murenemine|muutumine|paljastamine|pinge|purunemine|vastupidavus
+😉	silma pilgutav nägu|flirtima|libe|nägu|õrritama|pilgutama|pilgutav|seksikas|silmapilgutus|südametemurdja
+😊	naeratavate silmadega naerunägu|naeratamine|naeratus|nägu|punastama|rahul|rõõmus|silm|silmad
+😇	aupaistega naerunägu|aupaiste|fantaasia|haldjas|ingel|ingellik|inglid|jutt|muinasjutt|naeratamine|naeratus|nägu|õnnelik|õnnistatud|rahulik|süütu|vaim
+🥰	naeratav südametega nägu|armunud|imetlev|naeratav kolme südamega nägu|sisse võetud
+😍	südamekujuliste silmadega naerunägu|armastus|naeratus|nägu|romantika|romantiline|silmad|südamed|südamekujulised silmad|suudlused|tunded|xoxo
+🤩	staariga silmitsi|nägu|silmad|staar|suu kõrvuni
+😘	suudlust saatev nägu|armas|armastan|armsam|flirtima|igatsema|muahh|musi|nägu|õhusuudlus|romantiline|sind|süda|suudlus|xoxo
+😗	suudlev nägu|armastan|flirtima|kohtama|kohting|musi|musid|nägu|sind|suudlus|xoxo
+☺️	naerunägu|naeratus|nägu|piirjoon|rahulik
+😚	suletud silmadega suudlev nägu|flirtima|kohtama|kohting|musid|nägu|punastama|silm|silmad|suletud|suudlus|suudlused|xoxo
+😙	naeratavate silmadega suudlev nägu|armastus|flirtima|kohtama|kohting|naeratama|naeratus|nägu|öö|silm|silmad|suletud|suudlemine|suudlus|suudlused
+🥲	naeratav pisaraga nägu|kergendus|liigutatud|naeratav|naeratus|naerunägu|pisar|rõõm|tänulik|uhke|valu
+😋	maitsvat toitu nautiv nägu|maitsev|naeratamine|naeratus|nägu|näljane|nautima|sööma|täis|toit
+😛	suust väljas keelega nägu|äge|keel|keel väljas|lahe|magus|nägu|pidu|vägev
+😜	suust väljas keelega ja silma pilgutav nägu|äge|hull|imelik|keel|keel väljas|nägu|nali|naljakas|pidu|pilgutus|segane|segi|silm|silmapilgutus|yolo
+🤪	pöörase ilmega nägu|silm|suur|väike
+😝	keelt näitav suletud silmadega nägu|keel|keel väljajs|kissitamine|maitsma|mida iganes|nägu|omg|rõve|silm|silmad|suletud|vastik|yolo
+🤑	nägu, millel on raha suus|nägu|palgapäev|raha|raha suus|suu
+🤗	kallistav nägu|avatud|käed|kalli|kallistus|naeratus|nägu
+🤭	kätt suul hoidev nägu|avastus|itsitama|itsitamine|järsk|käsi|nägu|oih|saladus|šokk|suu|üllatus|ups
+🫢	kätt suul hoidev pärani silmadega nägu|aukartus|hämming|kartlikkus|omg|piinlikkus|šokeeritud|šokk|üllatunud|üllatus|uskumatus|vaikne
+🫣	käte vahelt piiluva silmaga nägu|haaratud|häbelik|kartlik|peidus|peitma|piiluma|piiluv|vahtima
+🤫	sõrme suul hoidev nägu|kuss!|vaikust
+🤔	mõtlev nägu|hmm|juurdlema|kaaluma|lõug|mõtisklema|mõtlema|nägu
+🫡	au andev nägu|au|au andma|edu|jah|just nii|nägu|ok|saluut|sõjavägi
+🤐	tõmblukusuuga nägu|nägu|saladus|suletud|suu|tasa|tõmblukk|vait
+🤨	kergitatud kulmudega nägu|emotikon|hmm|kergitatud kulmuga nägu|kulm|mida|nägu|pahameel|skeptik|skeptiline|üllatunud|umbusaldav
+😐	erapooletu nägu|aa|ebamugav|emotsioonitu|erapooletu|igav|ilmetu|kade|meh|mida iganes|nägu|õnnetu|piinlik|sirge|tõsine|tühi
+😑	ilmetu nägu|aa|emotsioonitu|igav|ilmetu|kade|meh|mida iganes|mittemidagiütlev|nägu|omg|õnnetu|piinlik|sirge|surnud|väheütlev
+😶	ilma suuta nägu|ilmetu|nägu|piinlik|saladus|sõnatu|suu|suuta|tasa|tühi|tumm|vaikne|vaikus
+🫥	punktiirjoonega nägu|depressiivne|introvertne|kaduma|masenduses|mis iganes|nähtamatu|peidus|peitma
+😶‍🌫️	nägu pilvedes|hajameelne|nägu udus|pea pilvedes
+😏	muigav nägu|boss|flirtima|irvitama|kahtlane|kaval|kelmikas|lahe|libe|meeldiv|muie|muigama|nägu|nägus|nali|vennas
+😒	põlglik nägu|...|hästi|igavlev|imelik|kade|mida iganes|nägu|õnnetu|pahane|põlglik
+🙄	pööritavate silmadega nägu|mida iganes|nägu|pööritav|silmad|silmapööritus
+😬	grimassitav nägu|grimass|grimassitav|hambaarst|irvitav|naeratav|naeratus|nägu|piinlik
+😮‍💨	väljahingav nägu|kergendus|nägu|ohe|ohkamine|puhumine|sosistamine|suits|väljahingamine|väsinud|vilistamine
+🤥	valetav nägu|nägu|pinocchio|vale|valetaja|valetav
+🫨	värisev nägu|hämmastus|maavärin|nägu|ohoo|omg|paanika|segane|šokk|üllatus|värisev|vau|vibreeriv
+🙂‍↔️	pearaputus|ei|pea|raputus
+🙂‍↕️	peanoogutus|jah|noogutus|pea
+😌	kergendust tundev nägu|kergendunud|kergendus|nägu|rahu|rahulik|zen
+😔	mõtlik nägu|igav|jube|kaotamine|kaotus|kurb|mõtlik|nägu|nõme|nukker|pettnud|surnud
+😪	unine nägu|head|kurb|magamine|nägu|nuttev|ööd|uni|unine|väsinud
+🤤	ilastav nägu|ilastav|nägu
+😴	magav nägu|haigutus|head|headööd|magamine|mida iganes|nägu|ööd|uinak|uneaeg|uni|väsinud|voodi|zzz
+🫩	nägu kottidega silmade all|hilja|igav|kotid|kurnatud|nägu|silmad|tüdinud|tülpinud|unine|väsinud
+😷	kirurgimaskiga kaetud nägu|arst|dermatoloog|doktor|haige|hambaarst|kirurg|mask|nägu|pisikud|ravim
+🤒	kraadiklaasiga nägu|haige|kraadiklaas|nägu
+🤕	kinniseotud peaga nägu|ai|haige|kinniseotud|nägu|peaside|side|vigastus
+🤢	iiveldust tundev nägu|iiveldus|nägu|okse|paha|rõve|vastik
+🤮	oksendav nägu|iiveldus|okse
+🤧	aevastav nägu|aevastav|aevastus|gripp|haige|nägu|palavik|terviseks
+🥵	higistav nägu|higistav|kuumarabandus|näost punane|palavikuline
+🥶	külmunud nägu|jääpurikad|jäätunud|jäätuv|külmakahjustus|külmunud|näost sinine
+🥴	uimane nägu|alkoholiuimas|joobnud|lainelised huuled|oimetu|üks silm poolkinni
+😵	oimetu nägu|haige|nägu|oimetu|pearinglus|silmad|surnud|tunded|väsinud
+😵‍💫	spiraalsilmadega nägu|hüpnotiseeritud|nägu|probleem|segaduses|spiraalne|uimane
+🤯	plahvatav pea|šokeeritud
+🤠	kauboimütsiga nägu|kauboi|müts|nägu
+🥳	pidutsev nägu|elev|hurraa|müts|nägu|õnnelik|palju õnne|pasun|peovile|pidu|pidutsemine|sünnipäev|tähistamine
+🥸	maskeeritud nägu|inimene|inkognito|kulmud|maskeerima|maskeering|nägu|nina|prillid|spioon|vuntsid
+😎	päikeseprillidega naerunägu|äge|ere|lahe|naeratus|nägu|päikeseprillid|prillid|rand|stiil|vinge|võit
+🤓	nohiku nägu|andekas|arukas|friik|intelligentne|nägu|nohik|nutikas|prillid|tark
+🧐	monokliga nägu|elegantne|monokkel|nägu|rikas|uhke|vanamoeline
+😕	segaduses nägu|ebakindel|ei tea|hmm|kulmukortsutus|kurb|meh|nägu|segaduses|segane|vabandust
+🫤	diagonaalse suuga nägu|diagonaal|frustratsioon|frustreerunud|kahtlev|kahtlus|meh|mida iganes|mis iganes|pettunud|segadus|segaduses|skeptiline|suu
+😟	murelik nägu|ärevil|kurb|liblikad|mure|murelik|nägu|närvid|närviline|stress|stressis|üllatunud
+🙁	veidi kulmu kortsutav nägu|kortsutama|kulm|kurb|nägu|veidi
+☹️	kulmu kortsutav nägu|kortsutama|kulm|kurb|nägu
+😮	avatud suuga nägu|avatud|kaastunne|lahti|nägu|omg|šokeeritud|suu|üllatunud|unustasin|uskuma|uskumatu|vau
+😯	vaigistatud nägu|äge|hämmingus|nägu|omg|üllatunud|vaigistatud|vau
+😲	hämmastunud nägu|ehmunud|hämmastus|löödud|nägu|omg
+😳	punastav nägu|hämmastunud|kuum|mida|nägu|palavus|piinlik|punastav|segaduses|segane|surnud|üllatunud|umbusk|vau
+🫪	moondunud nägu|ärevus|haavatav|paanika|paistes|šokeeritud|üllatunud
+🥺	anuv nägu|anuv|halastus|ilus|kurb|kutsikasilmad|miks|mitte|nägu|palun|paluv|silmad|suur
+🥹	pisaraid tagasi hoidev nägu|imetlus|kurb|kurbus|nuttev|palun|piinlik|rõõmupisarad|tänulik|tänulikkus|trotslik|tunded|uhke|vihane
+😦	avatud suuga mossitav nägu|avatud|hirmul|hirmus|kulmukortsutamine|kulmukortsutus|mida|nägu|suu|tabatud|üllatus|valves|vau
+😧	ahastuses nägu|ahastus|hirmul|hirmus|mida|nägu|õnnetu|stressis|üllatunud|unustamine|vau
+😨	hirmunud nägu|ärev|hirm|hirmus|kartlik|murelik|nägu
+😰	külma higiga kaetud ja avatud suuga nägu|ärev|ärevil|avatud|higi|hirmul|kiirustav|külm|nägu|sinine|suu
+😥	pettunud, kuid kergendust tundev nägu|aeg|ärev|higi|keeruline|kergendus|kõne|kurb|nägu|napikas|pettunud
+😢	nuttev nägu|igatsev|jube|kurb|nägu|nutt|nuttev|õnnetu|pisar|tunded
+😭	valjusti nuttev nägu|kurb|nägu|nutt|nuttev|õnnetu|pisar|pisarad|röökiv|valjusti
+😱	hirmunult karjuv nägu|hirm|hirmul|hirmunud|karje|munch|nägu
+😖	kimbatuses nägu|frustreerunud|häiritud|kimbatuses|kurb|nägu|närvis|segaduses|tunded|vastik|vihane
+😣	sihikindel nägu|fookus|keskendunud|nägu|peavalu|pühendunud|sihikindel|sihikindlus
+😞	pettunud nägu|ebaõnn|jube|kaotus|kurb|nägu|nukker|õnnetu|pettunud|süüdi
+😓	külma higiga kaetud nägu|higi|hirmul|külm|kurb|nägu|närvis|norgus|peavalu|suletud|tunded
+😩	rammestunud nägu|ebaõnn|ei|kurb|nägu|näljane|nuttev|õnnetu|rammestunud|tunded|unine|väsinud|vihane
+😫	väsinud nägu|aevastus|kahju|kurb|nägu|tunded|uinak|väsinud
+🥱	haigutav nägu|haigutav|haigutus|headööd|igav|mida iganes|nägu|öö|uinak|uneaeg|uni|unine|väsinud|zzz
+😤	ninast auru ajav nägu|aur|nägu|nina|õnnetu|pahane|raev|raevukas|suits|suitsev|triumf|tunded|viha|vihane|võit
+😡	mossitav nägu|ärritunud|mossitav|nägu|õnnetu|pahane|punane|raevunud|tige|tunded|viha|vihaleajav|vihane
+😠	tige nägu|ärritunud|frustreerunud|nägu|õnnetu|pahane|raev|süüdi|tige|tunded|viha|vihaleajav|vihane
+🤬	suul olevate sümbolitega nägu|ärritunud|nägu|ropendav|sümbolid|suu|tsensuur|vanduv|vihane
+😈	sarviline naerunägu|deemon|fantaasia|kuri|lilla|muinasjutt|naeratav|naeratus|nägu|saatan|sarved
+👿	deemon|fantaasia|kurat|kuri|lilla|muinasjutt|nägu|saatan|sarved|vallatu|vihane
+💀	kolp|kondid|luud|muinasjutt|nägu|pealuu|surm
+☠️	kolp ja sääreluud|koletis|kolp|kondid|luud|pealuu|surm
+💩	kakahunnik|kaka|koletis|koll|koomiks|nägu|sõnnik
+🤡	klouninägu|kloun|nägu
+👹	sookoll|fantaasia|koletis|koll|muinasjutt|nägu|olend
+👺	mäekoll|fantaasia|koletis|koll|muinasjutt|nägu|olend
+👻	kummitus|muinasjutt|nägu|olend|tont|viirastus
+👽	tulnukas|fantaasia|maaväline|nägu|olend
+👾	tulnukkoletis|fantaasia|koletis|kosmos|maaväline|mäng|mängud|mängur|muinasjutt|nägu|olend|pikslitud|tulnukas|ufo
+🤖	robot|koletis|nägu|roboti nägu
+😺	avatud suuga naeratav kass|kass|lahti|naeratus|nägu|suu
+😸	lõbusate silmadega irvitav kass|irve|kass|naeratus|nägu|silm
+😹	rõõmupisarais kass|kass|nägu|pisar|rõõm
+😻	südamekujuliste silmadega naeratav kass|armastus|kass|naeratus|nägu|süda
+😼	virilalt naeratav kass|irooniline|kass|naeratus|nägu|viril
+😽	suletud silmadega suudlev kass|kass|nägu|silm|suudlus
+🙀	üllatunud kass|kass|nägu|ootamatu|üllatunud|üllatus
+😿	nuttev kass|kass|kurb|nägu|nutt|pisar
+😾	mossitav kass|kass|mossis|nägu
+🙈	kaetud silmadega ahv|ahv|keelatud|keeld|kuri|nägu|vaatamine
+🙉	kaetud kõrvadega ahv|ahv|keelatud|keeld|kuri|kuulamine|nägu
+🙊	kaetud suuga ahv|ahv|keelatud|keeld|kuri|nägu|rääkimine
+💌	armastuskiri|armastus|kiri|romantika|süda
+💘	noolega süda|nool|romantika|süda
+💝	lindiga süda|lint|sõbrapäev|süda
+💖	sädelev süda|elevil|sära|süda
+💗	kasvav süda|kasvav|närviline|põnev|pulss|süda
+💓	tukslev süda|löök|pulss|süda
+💞	pöörlevad südamed|pöörlev|süda
+💕	kaks südant|armastus|süda
+💟	südamekujuline kaunistus|süda
+❣️	südamega hüüumärk|hüüumärk|kirjavahemärk|märk|süda
+💔	murtud süda|emotsioon|kurb|murtud|süda|üksik
+❤️‍🔥	leegitsev süda|armastus|kirg|põlev|püha süda|süda
+❤️‍🩹	tervenev süda|hästi|kosumine|paranemine|taastumine|tervem|tervenemine
+❤️	punane süda|armastus|emotsioon|süda
+🩷	roosa süda|armas|armastan|armastus|emotsioon|eriline|meeldib|nunnu|roosa|süda|tunne
+🧡	oranž süda|oranž
+💛	kollane süda|armastus|emotsioon|kollane|süda
+💚	roheline süda|armastus|emotsioon|roheline|romantika|süda
+💙	sinine süda|armastus|emotsioon|romantika|sinine|süda
+🩵	helesinine süda|armas|armastan|armastus|emotsioon|eriline|helesinine|meeldib|rohekassinine|sinakasroheline|süda|taevasinine|tsüaan
+💜	lilla süda|armastus|emotsioon|lilla|parimat|süda
+🤎	pruun süda|pruun|süda
+🖤	must süda|kuri|must|süda
+🩶	hall süda|armastan|armastus|emotsioon|eriline|hall|hõbedane|meeldib|paehall|süda
+🤍	valge süda|süda|valge
+💋	suudluse jälg|huuled|musi|romantika|süda
+💯	sada punkti|100|punkt|sada|täis
+💢	viha sümbol|koomiks|tige|vihane
+🫯	kakluspilv|debatt|kaklus|kära|lahkarvamus|maadlema|vaidlus
+💥	piraki|kokkupõrge|koomiks|pauk|plahvatama|pomm|põrkuma
+💫	peadpööritav|koomiks|täht
+💦	higipiisad|higi|koomiks|märg|piisad|piisk|pritsima|pritsimine|tilgad|tilk|töö|trenn|vesi
+💨	kiirustamine|jooksmine|koomiks
+🕳️	auk
+💬	jutumull|dialoog|jutt|koomiks|mull
+👁️‍🗨️	silm jutumullis|dialoog|jutumull|silm|tunnistaja
+🗨️	jutumull suunaga vasakule|dialoog|jutt
+🗯️	vihamull suunaga paremale|mull|tige|vihane
+💭	mõttemull|koomiks|mõte|mull
+💤	zzz|head|koomiks|magamine|ööd|uni|unine|väsinud
+👋	lehvitav käsi|head aega|hei|käsi|lehvitus|nägemist|tere|tervitus|tsau
+🤚	tõstetud käsi|käsi|tõstetud
+🖐️	harali sõrmedega käsi|harali|käsi|keha|sõrm
+✋	ülestõstetud käsi|käsi|keha
+🖖	vulcanite tervitus|käsi|keha|sõrm|spock|vulcan
+🫱	käsi paremale|hoidma|käepigistus|käsi|parem|paremale|sirutama
+🫲	käsi vasakule|hoidma|käepigistus|käsi|sirutama|vasak|vasakule
+🫳	käsi peopesaga allapoole|käsi|kõss|kukkuma|kukutama|lahti laskma|loobuma|üles võtma
+🫴	käsi peopesaga ülespoole|ei tea|hoidma|käsi|kutsuma|pakkuma|püüdma|tõstma|tule|ütle mulle
+🫷	vasakule lükkav käsi|käsi|keeldu|keeldumine|lükka|lükkamine|oota|stopp|vasakule|viska viis
+🫸	paremale lükkav käsi|käsi|keeldu|keeldumine|lükka|lükkamine|oota|paremale|stopp|viska viis
+👌	ok-käemärk|äge|hästi|käsi|kindlasti|kolm|korras|näpistama|ok|okei|selge|vinge
+🤌	kokkusurutud sõrmed|hoidma|kannatlkkus|käsi|kokkusurutud|küsima|lõõgastus|mida|sarkastiline|sõrmed|žest
+🤏	näpistav käsi|pisut|pöialt ja nimetissõrme lähestikku hoidev käsi|väike|väike kogus
+✌️	võit|käsi|rahu|v
+🤞	sõrmed risti|käsi|õnn|risti|sõrmed
+🫰	pöialt ja nimetissõrme risti hoidev käsi|<3|armastus|kallis|käsi|nips|raha|süda
+🤟	armastust väljendav žest|armastan|armastus|käsi|kolm|sind|sõrmed|žest
+🤘	sarvede märk|käsi|märk|rokk|sarved|sõrmed
+🤙	helista mulle|helista|käsi
+👈	vasakule osutav sõrm|käsi|keha|nimetissõrm|osutamine|sõrm
+👉	paremale osutav sõrm|käsi|keha|nimetissõrm|osutamine|sõrm
+👆	üles osutav sõrm tagantvaates|käsi|keha|nimetissõrm|osutamine|sõrm
+🖕	keskmine sõrm|käsi|keskmine|sõrm
+👇	alla osutav sõrm|käsi|keha|nimetissõrm|osutamine|sõrm
+☝️	üles osutav sõrm|käsi|keha|nimetissõrm|osutamine|sõrm
+🫵	vaataja poole osutav nimetissõrm|käsi|osutama|sina|sõrm|torkima
+👍	meeldib|käsi|keha|pöial|püstine pöial
+👎	ei meeldi|käsi|keha|pöial|pöial alla
+🫹	vasakule suunatud pöidla märk|haare|neutraalne|osutama|seda|see|vasakule
+🫺	paremale suunatud pöidla märk|haare|neutraalne|osutama|paremale|seda|see
+✊	ülestõstetud rusikas|käsi|keha|löök|rusikas
+👊	rusikalöök|käsi|keha|löök|rusikas
+🤛	vasakule suunatud rusikas|rusikas|vasakule
+🤜	paremale suunatud rusikas|paremale|rusikas
+👏	plaksutavad käed|aplaus|käsi|keha|plaksutamine
+🙌	ülestõstetud käed|hurraa|käed|tähistamine|žest
+🫶	südant moodustavad käed|<3|armastan sind|armastus|käed|süda
+👐	avatud käed|avatud|käsi|keha
+🤲	peopesad üleval koos|palve
+🤝	käepigistus|käsi|kohtumine|tervitus
+🙏	palveasendis käed|aitäh|käed|palve|tänan|žest
+✍️	kirjutav käsi|käsi|keha|kirjutamine
+💅	küünelakk|hooldus|keha|kosmeetika|küüs|lakk|maniküür
+🤳	selfi|kaamera|käsi|telefon
+💪	pingutatud biitseps|biitseps|bro|fleksima|jõusaal|käsi|kasv|kätekõverdused|kulturist|lihas|lihaseline|loom|musklis|pink|press|tõstmine|tugev
+🦾	mehaaniline käsi|ligipääs|protees
+🦿	mehaaniline jalg|ligipääs|protees
+🦵	jalg|jalalöök|jäse
+🦶	jalalaba|jalalöök|jalg|pahkluu|trampimine
+👂	kõrv|heli|keha|kõrvad|kuulama|kuulen|kuulma|kuulmine
+🦻	kuuldeaparaadiga kõrv|juurdepääs|kuulmispuue
+👃	nina|keha
+🧠	aju|intelligentne|tark
+🫀	süda|anatoomia|keskpunkt|organ|pulss|punane|südamelöök
+🫁	kopsud|anatoomia|hingamine|hingetõmme|kops|organ|sissehingamine|väljahingamine
+🦷	hammas|hambaarst|hambad
+🦴	kont|koer|luu|luustik
+👀	silmad|keha|nägu|silm
+👁️	silm|keha
+👅	keel|keha|lakkuma|limpsima
+👄	suu|huuled
+🫦	huulde hammustav|ebamugav|flirt|flirtimine|hirm|huul|huulepulk|murelik|mures|närviline|põnevil|seksikas
+👶	beebi|beebid|imik|lapsed|noor|rase|vastsündinu
+🧒	laps|lapselaps|noor|noorem|särasilm
+👦	poiss|laps|lapselaps|noor|noorem|poeg|särasilm
+👧	tüdruk|laps|lapselaps|neitsi|noor|noorem|särasilm|tähtkuju|tütar
+🧑	täiskasvanu|inimene
+👱	inimene: blondide juustega|blond|blondiin|inimene|isik
+👨	mees|täiskasvanu|tüüp
+🧔	mees: habemega|habe|habemega|inimene|vuntsid
+🧔‍♂️	habemega mees|habe|mees
+🧔‍♀️	habemega naine|habe|naine
+👨‍🦰	mees: punased juuksed|mees|punased juuksed|täiskasvanu|tüüp
+👨‍🦱	mees: lokkis juuksed|lokkis juuksed|mees|täiskasvanu|tüüp
+👨‍🦳	mees: heledad juuksed|heledad juuksed|mees|täiskasvanu|tüüp
+👨‍🦲	mees: kiilaspea|kiilaspea|mees|täiskasvanu|tüüp
+👩	naine|daam|täiskasvanu
+👩‍🦰	naine: punased juuksed|daam|naine|punased juuksed|täiskasvanu
+🧑‍🦰	täiskasvanu: punased juuksed|inimene|punased juuksed|täiskasvanu
+👩‍🦱	naine: lokkis juuksed|daam|lokkis juuksed|naine|täiskasvanu
+🧑‍🦱	täiskasvanu: lokkis juuksed|inimene|lokkis juuksed|täiskasvanu
+👩‍🦳	naine: heledad juuksed|daam|heledad juuksed|naine|täiskasvanu
+🧑‍🦳	täiskasvanu: heledad juuksed|heledad juuksed|inimene|täiskasvanu
+👩‍🦲	naine: kiilaspea|daam|kiilaspea|naine|täiskasvanu
+🧑‍🦲	täiskasvanu: kiilaspea|inimene|kiilaspea|täiskasvanu
+👱‍♀️	naine: blond|blond|blondiin|inimene|juuksed|naine
+👱‍♂️	mees: blond|blond|blondiin|mees
+🧓	eakas|isik|täiskasvanu|tark|vana|vanavanem
+👴	eakas mees|eakas|kiilakas|mees|täiskasvanud|tark|vana|vanaisa
+👵	eakas naine|daam|eakas|naine|täiskasvanu|tark|vana|vanaema
+🙍	kulmu kortsutav inimene|ärritunud|häiritud|ilme|inimene|kulm kortsus|kulmukortsutus|naine|pettunud
+🙍‍♂️	kulmu kortsutav mees|ilme|kulmukortsutus|mees
+🙍‍♀️	kulmu kortsutav naine|ilme|kulmukortsutus|naine
+🙎	mossitav inimene|ärritunud|grimass|ilme|inimene|kulmukortsutus|mossis|mossitav|pettunud|vinguv
+🙎‍♂️	mossitav mees|ärritunud|grimass|kulmukortsutus|mees|mossis|mossitav|pahane|pahur|pettunud|vinguv
+🙎‍♀️	mossitav naine|ilme|mossis|mossitav|naine
+🙅	eitav žest|ei|eitav|inimene|käsi|keelama|keelatud|žest
+🙅‍♂️	eitavat žesti näitav mees|ei|eitav|käsi|keelama|keelatud|mees|žest
+🙅‍♀️	eitavat žesti näitav naine|käed ristis|keelatud|naine|žest
+🙆	nõustuv žest|inimene|käsi|liigutus|ok|omg|võimlemine|žest
+🙆‍♂️	nõustuvat žesti näitav mees|käsi|liigutus|mees|ok|omg|võimlemine|žest
+🙆‍♀️	nõustuvat žesti näitav naine|käed pea peal|korras|ok|žest
+💁	infoleti töötaja|abi|info|inimene|käsi|kõmu|kuulujutt|mida iganes|naine|sarkasm|sarkastiline|teave|tõsiselt
+💁‍♂️	infoleti meestöötaja|heitma|käsi|klatšima|mees|mida iganes|ninakas|nipsama|sarkasm|sarkastiline|tippima|tooma|tõsiselt
+💁‍♀️	infoleti naistöötaja|abi|naine|teave
+🙋	kätt tõstev rõõmus inimene|inimene|käed|käsi|kätt tõstev inimene|küsimus|mina tean|õnnelik|rõõmus|saan aidata|žest
+🙋‍♂️	kätt tõstev mees|käsi|mees|tervitus|žest
+🙋‍♀️	kätt tõstev naine|käsi|naine|tervitus|žest
+🧏	kurt inimene|juurdepääs|kõrv|kurt|kuulmine
+🧏‍♂️	kurt mees|kurt|mees
+🧏‍♀️	kurt naine|kurt|naine
+🙇	kummardav inimene|andestus|anumine|haletsus|inimene|kahetsus|kummardus|meditatsioon|mediteerimine|mees|vabandus|vabandust|žest
+🙇‍♂️	sügavalt kummarduv mees|kummardus|mees|vabandus|žest
+🙇‍♀️	sügavalt kummarduv naine|haledus|inimene|kahetsus|kummardama|kummardus|kummarduv|küsima|meditatsioon|mediteerima|naine|paluma|vabandus|žest
+🤦	meeleheide|aa|ei|hämming|inimene|jälle|lööma|mitte|nägu|omg|segadus|šokk
+🤦‍♂️	käega vastu pead lööv mees|aa|ei|hämming|jälle|lööma|meeleheide|mees|mitte|nägu|omg|segadus|šokk
+🤦‍♀️	käega vastu pead lööv naine|aa|ei|hämming|jälle|lööma|meeleheide|mitte|nägu|naine|omg|segadus|šokk
+🤷	õlakehitus|ei tea|idk|inimene|kehitus|kes teab|ma ei tea|mida iganes|õlg|teadmatus|ükskõiksus|võib-olla
+🤷‍♂️	õlgu kehitav mees|ei huvita|ei tea|inimene|kahtlus|kehitus|mees|mida iganes|õlakehitus|ükskõiksus|võib-olla
+🤷‍♀️	õlgu kehitav naine|ei huvita|ei tea|inimene|kahtlus|kehitus|ma ei tea|mida iganes|naine|õlakehitus|ükskõiksus|võib-olla
+🧑‍⚕️	tervishoiutöötaja|arst|meditsiiniõde|terapeut|tervishoid
+👨‍⚕️	meesarst|arst|meditsiin|meditsiiniõde|mees|tervis
+👩‍⚕️	naisarst|arst|inimene|meditsiin|meditsiiniõde|naine
+🧑‍🎓	õpilane|koolilõpetaja
+👨‍🎓	meesõpilane|lõpetaja|mees|õpilane
+👩‍🎓	naisõpilane|lõpetaja|naine|õpilane
+🧑‍🏫	õpetaja|koolitaja|professor
+👨‍🏫	meesõpetaja|juhendaja|mees|õpetaja|õppejõud|professor
+👩‍🏫	naisõpetaja|juhendaja|naine|õpetaja|õppejõud|professor
+🧑‍⚖️	kohtunik|kohus|õigusemõistmine
+👨‍⚖️	meeskohtunik|kohtunik|kohus|mees|õigus|seadus
+👩‍⚖️	naiskohtunik|kohtunik|kohus|naine|õigus|seadus
+🧑‍🌾	talunik|aednik|farmer
+👨‍🌾	meesfarmer|aednik|farmer|mees|põllumees|talunik
+👩‍🌾	naisfarmer|aednik|farmer|naine|põllumees|talunik
+🧑‍🍳	kokk|peakokk
+👨‍🍳	meeskokk|kokk|mees
+👩‍🍳	naiskokk|kokk|naine
+🧑‍🔧	mehaanik|elektrik|torulukksepp|torumees
+👨‍🔧	meesmehaanik|elektrik|mees|mehaanik|torulukksepp|torumees
+👩‍🔧	naismehaanik|elektrik|mehaanik|naine|torulukksepp
+🧑‍🏭	tehasetööline|liinitööline|tehas|tööline
+👨‍🏭	meessoost tehasetööline|liinitööline|mees|tehas|tööline
+👩‍🏭	naissoost tehasetööline|liinitööline|naine|tehas|tööline
+🧑‍💼	kontoritöötaja|ametnik|arhitekt|ärimees|juhataja|valgekrae
+👨‍💼	meeskontoritöötaja|arhitekt|äri|juhataja|kontor|mees|töötaja|valgekrae
+👩‍💼	naiskontoritöötaja|arhitekt|äri|juhataja|kontor|naine|töötaja|valgekrae
+🧑‍🔬	teadlane|bioloog|füüsik|insener|keemik
+👨‍🔬	meesteadlane|bioloog|füüsik|insener|keemik|matemaatik|mees|teadlane
+👩‍🔬	naisteadlane|bioloog|füüsik|insener|keemik|matemaatik|naine|teadlane
+🧑‍💻	programmeerija|arendaja|tarkvara|tehnoloog
+👨‍💻	meesprogrammeerija|arendaja|arvuti|mees|programmeerija|tarkvara|tehnoloog
+👩‍💻	naisprogrammeerija|arendaja|arvuti|naine|programmeerija|tarkvara|tehnoloog
+🧑‍🎤	laulja|artist|meelelahutaja|staar
+👨‍🎤	meeslaulja|laulja|meelelahutaja|mees|näitleja|rokk|rokkstaar|staar
+👩‍🎤	naislaulja|laulja|meelelahutaja|naine|näitleja|rokk|rokkstaar|staar
+🧑‍🎨	kunstnik|palett
+👨‍🎨	meeskunstnik|kunstnik|mees|palett
+👩‍🎨	naiskunstnik|kunstnik|naine|palett
+🧑‍✈️	piloot|lennuk
+👨‍✈️	meespiloot|lennuk|mees|piloot
+👩‍✈️	naispiloot|lennuk|naine|piloot
+🧑‍🚀	astronaut|rakett
+👨‍🚀	meesastronaut|astronaut|kosmos|mees|rakett
+👩‍🚀	naisastronaut|astronaut|kosmos|naine|rakett
+🧑‍🚒	tuletõrjuja|tuletõrjeauto
+👨‍🚒	meestuletõrjuja|mees|tuletõrjeauto|tuletõrjuja|tuli
+👩‍🚒	naistuletõrjuja|naine|tuletõrjeauto|tuletõrjuja|tuli
+👮	politseinik|arreteerimine|konstaabel|politsei|salapolitseinik|seadus|tee äärde
+👮‍♂️	meespolitseinik|konstaabel|mees|politseinik
+👮‍♀️	naispolitseinik|arreteerimine|konstaabel|naine|politsei|politseinik|salapolitseinik|seadus|tee äärde
+🕵️	detektiiv|spioon|uurija
+🕵️‍♂️	meesdetektiiv|detektiiv|mees|spioon|uurija
+🕵️‍♀️	naisdetektiiv|detektiiv|naine|spioon|uurija
+💂	valvur|buckingham|kiiver|london|palee
+💂‍♂️	meesvalvur|mees|valvur
+💂‍♀️	naisvalvur|buckingham|kiiver|london|naine|palee|valvur
+🥷	ninja|inimene|oskused|palgamõrvar|peidetud|salajane|salakuulaja|sõda|sõdalane|võitleja|võitlus
+👷	ehitaja|ehitus|inimene|kiiver|mees|parandus|remont|renvoeerimine|töö|tööline
+👷‍♂️	meesehitaja|ehitaja|ehitus|kiiver|mees
+👷‍♀️	naisehitaja|ehitaja|ehitus|inimene|kiiver|naine|parandus|remont|renvoeerimine|töö|tööline
+🫅	krooniga inimene|inimene|kroon|kuninglik|monarh|valitseja
+🤴	prints|fantaasia|kroon|kuningas|kuninglik|muinasjutt
+👸	printsess|fantaasia|kroon|kuninganna|kuninglik|muinasjutt
+👳	turbaniga inimene|inimene|turban
+👳‍♂️	mees turbaniga|mees|turban
+👳‍♀️	naine turbaninga|naine|turban
+👲	hiina mütsiga mees|gua|guapi|hiina|inimene|mao|müts|pi|pigimüts
+🧕	pearätiga naine|bandana|hijab|mantilla|naine|pea|pearätt|rätik|tichel
+🤵	inimene smokingus|inimene|pidulik|pulm|smoking
+🤵‍♂️	mees smokingis|mees|mees smokingus|smoking
+🤵‍♀️	naine smokingus|naine|smoking
+👰	loori kandev inimene|inmene|loor|pulm
+👰‍♂️	mees looriga|loor|mees
+👰‍♀️	naine looriga|loor|naine
+🤰	rase naine|naine|rase
+🫃	rase mees|kõht|mees|puhitus|rase|täis|ülesöömine
+🫄	rase inimene|inimene|kõht|puhitus|rase|täis|ülesöömine
+🤱	rinnaga toitmine|ema|imetamine|imik|naine|rind
+👩‍🍼	beebit toitev naine|beebi|ema|emme|imetamine|imik|lapsehoidja|naine|toitma|toitmine
+👨‍🍼	beebit toitev mees|beebi|imik|isa|issi|lapsehoidja|mees|toitma|toitmine
+🧑‍🍼	beebit toitev inimene|beebi|imetamine|imik|inimene|lapsehoidja|toitmine|vanem
+👼	inglibeebi|ingel|inglilaps|laps|lapsenägu|muinasjutt
+🎅	jõuluvana|fantaasia|isa|jõulud|pühad|tähistamine
+🤶	jõuluvana abikaasa|abikaasa|ema|fantaasia|jõulud|jõuluvana|pühad|tähistamine
+🧑‍🎄	päkats|fantaasia|jõulud|päkapikk|pühad|tähistamine
+🦸	superkangelane|hea|kangelane|supervõime
+🦸‍♂️	meeskangelane|hea|kangelane|mees|supervõimed
+🦸‍♀️	naissuperkangelane|hea|kangelane|kangelanna|naine|supervõimed
+🦹	superkurikael|inimene|kuri|kurikael|kurjategija|kurjus|paha|pahalane|supervõimed
+🦹‍♂️	meessoost superkurikael|kuri|kurikael|kurjategija|mees|supervõimed
+🦹‍♀️	naissoost superkurikael|kuri|kurikael|kurjategija|naine|supervõimed
+🧙	maag|fantaasia|loits|maagia|manamine|mäng|nõiamoor|nõid|võlur|võluvägi
+🧙‍♂️	meesmaag|võlur
+🧙‍♀️	naismaag|nõid
+🧚	haldjas|fantaasia|inimene|lillehaldjas|muinasjutt|müüt|tiivad
+🧚‍♂️	meeshaldjas|oberon|puck
+🧚‍♀️	naishaldjas|titania
+🧛	vampiir|dracula|ebasurnu|elav surnu|halloween|hambad|hirmus|kihvad|kostüüm|õudne|surematu|üleloomulik|veri
+🧛‍♂️	meesvampiir|dracula|surematu
+🧛‍♀️	naisvampiir|surematu
+🧜	näkk|folkloor|kolmhark|meri|muinasjutt|olend|ookean|sireen
+🧜‍♂️	meesnäkk|triton
+🧜‍♀️	merineitsi|naisnäkk
+🧝	päkapikk|fantaasia|folkloor|haldjad|haldjas|maagiline|müstiline|müütiline|päkapikud|võluvägi
+🧝‍♂️	meespäkapikk|maagiline
+🧝‍♀️	naispäkapikk|maagiline
+🧞	džinn|fantaasia|hõõruma|lamp|müstiline|müütiline|soovid
+🧞‍♂️	meesdžinn|džinn
+🧞‍♀️	naisdžinn|džinn
+🧟	zombi|ebasurnu|elav surnu|halloween|hirmus|maailmalõpp|õudne|õudus|surematu
+🧟‍♂️	meeszombi|elav surnu|surematu
+🧟‍♀️	naiszombi|elav surnu|surematu
+🧌	troll|fantaasia|koletis|muinasjutt|trollimine
+🫈	karvane olend|hiiglane|jeti|karvane|lumeinimene|mets
+💆	näomassaaž|hooldus|inimene|lõõgastav|lõõgastus|massaaž|naine|peavalu|pinge|salong|spaa|teraapia
+💆‍♂️	näomassaaži saav mees|inimene|lõõgastav|lõõgastuma|massaaž|mees|nägu|näomassaaž|pinge|rahustama|ravi|salong|spaa|teraapia
+💆‍♀️	näomassaaži saav naine|massaaž|nägu|naine|näomassaaž
+💇	juukselõikus|ilu|ilusalong|inimene|juuksur|juuste lõikamine|kosmetoloogia|salong|soengu tegemine|stiil
+💇‍♂️	mees juuksuris|ilu|ilusalong|juukselõikus|juuksur|juuste lõikamine|kosmetoloogia|mees|salong|soengu tegemine|stiil
+💇‍♀️	naine juuksuris|ilusalong|juukselõikus|juuksur|naine
+🚶	jalakäija|inimene|jalutamine|jalutuskäik|kõndimine|kõndiv inimene|kõnnak|lonkimine|mees|samm
+🚶‍♂️	kõndiv mees|jalakäija|jalutamine|kõndimine|mees
+🚶‍♀️	kõndiv naine|inimene|jalakäija|jalutamine|kõndimine|naine
+🚶‍➡️	jalakäija: suunaga paremale|inimene|jalakäija|jalutamine|jalutuskäik|kõndimine|kõndiv inimene|kõnnak|lonkimine|mees|paremale|samm|suunaga
+🚶‍♀️‍➡️	kõndiv naine: suunaga paremale|inimene|jalakäija|jalutamine|kõndimine|kõndiv naine|naine|paremale|suunaga
+🚶‍♂️‍➡️	kõndiv mees: suunaga paremale|jalakäija|jalutamine|kõndimine|kõndiv mees|mees|paremale|suunaga
+🧍	seisev inimene|inimene|seisev|seismine
+🧍‍♂️	seisev mees|mees|seisev|seismine
+🧍‍♀️	seisev naine|naine|seisev|seismine
+🧎	põlvitav inimene|inimene|põlvili|põlvitav
+🧎‍♂️	põlvitav mees|mees|põlvili|põlvitav
+🧎‍♀️	põlvitav naine|naine|põlvili|põlvitav
+🧎‍➡️	põlvitav inimene: suunaga paremale|inimene|paremale|põlvili|põlvitav|suunaga
+🧎‍♀️‍➡️	põlvitav naine: suunaga paremale|naine|paremale|põlvili|põlvitav|suunaga
+🧎‍♂️‍➡️	põlvitav mees: suunaga paremale|mees|paremale|põlvili|põlvitav|suunaga
+🧑‍🦯	valge kepiga inimene|ligipääs|pime
+🧑‍🦯‍➡️	valge kepiga inimene: suunaga paremale|ligipääs|paremale|pime|suunaga|valge kepiga inimene
+👨‍🦯	valge kepiga mees|ligipääs|mees|pime
+👨‍🦯‍➡️	valge kepiga mees: suunaga paremale|ligipääs|mees|paremale|pime|suunaga|valge kepiga mees
+👩‍🦯	valge kepiga naine|ligipääs|naine|pime
+👩‍🦯‍➡️	valge kepiga naine: suunaga paremale|ligipääs|naine|paremale|pime|suunaga|valge kepiga naine
+🧑‍🦼	elektrilises ratastoolis inimene|ligipääsetavus|ratastool
+🧑‍🦼‍➡️	elektrilises ratastoolis inimene: suunaga paremale|elektrilises ratastoolis inimene|ligipääsetavus|paremale|ratastool|suunaga
+👨‍🦼	elektriratastoolis olev mees|elektri|ligipääs|mees|ratastool
+👨‍🦼‍➡️	elektriratastoolis olev mees: suunaga paremale|elektri|ligipääs|mees|paremale|ratastool|suunaga
+👩‍🦼	elektriratastoolis olev naine|elektri|ligipääs|naine|ratastool
+👩‍🦼‍➡️	elektriratastoolis olev naine: suunaga paremale|elektri|ligipääs|naine|paremale|ratastool|suunaga
+🧑‍🦽	manuaalses ratastoolis inimene|ligipääsetavus|ratastool
+🧑‍🦽‍➡️	manuaalses ratastoolis inimene: suunaga paremale|ligipääsetavus|manuaalses ratastoolis inimene|paremale|ratastool|suunaga
+👨‍🦽	manuaalratastoolis olev mees|ligipääs|manuaal|mees|ratastool
+👨‍🦽‍➡️	manuaalratastoolis olev mees: suunaga paremale|ligipääs|manuaal|mees|paremale|ratastool|suunaga
+👩‍🦽	manuaalratastoolis olev naine|elektri|ligipääs|naine|ratastool
+👩‍🦽‍➡️	manuaalratastoolis olev naine: suunaga paremale|elektri|ligipääs|naine|paremale|ratastool|suunaga
+🏃	jooksja|inimene|jooks|jooksuvõistlus|kiire|kiirus|kiirustamine|liikumine|maraton
+🏃‍♂️	jooksev mees|jooksja|maraton|mees|võistlus
+🏃‍♀️	jooksev naine|inimene|jooksja|maraton|naine|võistlus
+🏃‍➡️	jooksja: suunaga paremale|inimene|jooks|jooksja|jooksuvõistlus|kiire|kiirus|kiirustamine|liikumine|maraton|paremale|suunaga
+🏃‍♀️‍➡️	jooksev naine: suunaga paremale|inimene|jooksev naine|jooksja|maraton|naine|paremale|suunaga|võistlus
+🏃‍♂️‍➡️	jooksev mees: suunaga paremale|jooksev mees|jooksja|maraton|mees|paremale|suunaga|võistlus
+🧑‍🩰	balletitantsija|ballett|tantsija
+💃	tantsiv naine|elegantne|flamenko|inimene|naine|pidulik|salsa|tango|tants|tantsimine
+🕺	tantsiv mees|elegantne|flamenko|mees|naine|pidulik|salsa|tango|tants|tantsimine
+🕴️	hõljuv ülikonnaga mees|äri|hõljuv|inimene|ülikond
+👯	pidutsevad jänesekõrvadega inimesed|hingesugulased|identne|inimesed|jänes|kaaslane|kaksik|kaksikud|kõrv|paar|parim|pidu|pidutsemine|sõber|tantsija|topelt
+👯‍♂️	pidutsevad jänesekõrvadega mehed|hingesugulased|identne|inimesed|jänes|kaaslane|kaksik|kaksikud|kõrv|mehed|paar|parim|pidu|pidutsemine|sõber|tantsija|topelt
+👯‍♀️	pidutsevad jänesekõrvadega naised|jänku|kõrvad|naised|tants
+🧖	inimene leiliruumis|aurusaun|hoolitsus|inimene|leil|lõõgastav|lõõgastus|luksuslik|päev|ruum|saun|spaa
+🧖‍♂️	leiliruumis olev mees|leiliruum|saun
+🧖‍♀️	naine leiliruumis|leiliruum|leiliruumis olev naine|saun
+🧗	mäkke roniv inimene|alpinism|alpinist|mägi|mägironija|ronimine|üles
+🧗‍♂️	mäkke roniv mees|mägironija
+🧗‍♀️	mäkke roniv naine|mägironija
+🤺	vehkleja|inimene|mõõk|sport|vehklemine
+🏇	hobuste võiduajamine|hobune|ratsutaja|ratsutamine|sport|võiduajamine
+⛷️	suusataja|lumi|suusk
+🏂	lumelaudur|lumelaud|lumi|sport|suusk
+🏌️	golfimängija|golf|golfikepp|griin|pall|pga|tii
+🏌️‍♂️	golfi mängiv mees|golf|mees
+🏌️‍♀️	golfi mängiv naine|golf|golfikepp|golfimängija|griin|naine|pall|pga|tii
+🏄	surfar|inimene|lained|ookean|rand|sport|surfamine
+🏄‍♂️	meessurfar|mees|surf|surfaja|surfar
+🏄‍♀️	naissurfar|inimene|naine|surf|surfaja|surfar
+🚣	aerupaadiga inimene|aer|aerutamine|inimene|järv|kalapüük|kanuu|mõla|paadisõit|paat|parv|sõiduk
+🚣‍♂️	aerupaadiga mees|aerupaat|mees|paat
+🚣‍♀️	aerupaadiga naine|aerupaat|naine|paat
+🏊	ujuja|inimene|sport|triatlon|ujumine|vabastiil
+🏊‍♂️	meesujuja|mees|ujuja|ujumine
+🏊‍♀️	naisujuja|mees|sport|triatlon|ujuja|ujumine
+⛹️	inimene palliga|inimene|korv|korvpall|mängija|meistrivõistlused|pall|põrgatamine|sportlik|triblamine|viskama
+⛹️‍♂️	mees palliga|mees|pall
+⛹️‍♀️	naine palliga|korv|korvpall|mängija|meistrivõistlused|naine|pall|põrgatamine|sportlik|triblamine|viskama
+🏋️	jõutõstja|inimene|jõutõstmine|jõutreening|kang|kulturist|raskused|tõstja|tõstmine|trenn
+🏋️‍♂️	meesjõutõstja|jõutõstja|kang|mees|tõstja
+🏋️‍♀️	naisjõutõstja|jõutõstmine|jõutreening|kang|kulturist|naine|raskused|tõstja|tõstmine|trenn
+🚴	jalgrattur|inimene|jalgratas|ratas|rattur|sport
+🚴‍♂️	meesrattur|jalgratas|mees|ratas|rattur
+🚴‍♀️	naisrattur|jalgratas|jalgrattur|naine|ratas|rattur|sport
+🚵	mägirattur|jalgratas|jalgrattur|mees|ratas|rattur|sport
+🚵‍♂️	meesmägirattur|jalgratas|mägiratas|mees|rattur
+🚵‍♀️	naismägirattur|jalgratas|jalgrattur|mägi|naine|ratas|rattur|sport
+🤸	hundiratast viskav inimene|aktiivne|elevil|iluvõimlemine|inimene|kukerpall|rõõmus|salto|sport
+🤸‍♂️	hundiratast viskav mees|aktiivne|elevil|iluvõimlemine|kukerpall|mees|rõõmus|salto|sport
+🤸‍♀️	hundiratast viskav naine|aktiivne|elevil|iluvõimlemine|kukerpall|naine|rõõmus|salto|sport
+🤼	maadlejad|inimesed|kahevõitlus|maadlus|ringis|sport|turniir|võitlus
+🤼‍♂️	maadlevad mehed|inimene|inimesed|maadlemine|maadlus|maadlusturniir|mees|mehed|ringis|sport|võitlus
+🤼‍♀️	maadlevad naised|inimene|inimesed|kahevõitlus|maadlemine|maadlus|maadlusturniir|naine|naised|ringis|sport|võitlus
+🤽	veepalli mängiv inimene|inimene|mängiv|polo|sport|ujumine|veepall|vesi
+🤽‍♂️	veepalli mängiv mees|mängiv|mees|polo|sport|ujumine|veepall|vesi
+🤽‍♀️	veepalli mängiv naine|mängiv|naine|polo|sport|ujumine|veepall|vesi
+🤾	käsipalli mängiv inimene|heitmine|inimene|käsipall|loopimine|pall|püüdmine|sport|viskamine
+🤾‍♂️	käsipalli mängiv mees|heitmine|käsipall|loopimine|mees|pall|püüdmine|sport|viskamine
+🤾‍♀️	käsipalli mängiv naine|heitmine|käsipall|loopimine|naine|pall|püüdmine|sport|viskamine
+🤹	žonglöör|inimene|käsitsemine|oskused|rööprähklemine|tasakaal|tasakaalutrikk|žongleerimine
+🤹‍♂️	meesžonglöör|käsitsemine|mees|oskused|rööprähklemine|tasakaal|žongleerimine|žonglöör
+🤹‍♀️	naisžonglöör|käsitsemine|meesžonglöör|naine|oskused|rööprähklemine|tasakaal|žongleerimine|žonglöör
+🧘	lootosasendis inimene|jalad risti|jooga|joogi|lõõgastav|lõõgastus|lootoseasendis inimene|meditatsioon|mediteerimine|rahu|rätsepaiste|rististe|zen
+🧘‍♂️	lootosasendis mees|jooga|meditatsioon
+🧘‍♀️	lootosasendis naine|jooga|meditatsioon
+🛀	inimene vannis|inimene|vann
+🛌	inimene voodis|head ööd|hotell|inimene|uni|voodi
+🧑‍🤝‍🧑	inimesed hoiavad käest kinni|hoiavad käest|hoiavad käest kinni|inimene|käed|paar
+👭	käest kinni hoidvad naised|flirt|käed|kaksikd|kallim|kinni|kohting|naised|õed|paar|parim|sõber|sõbrad|tüdrukud
+👫	mees ja naine hoiavad käest kinni|flirt|käed|kaksikud|kallim|kinni|kohting|naised|paar|parim|sõber|sõbrad|tüdrukud
+👬	käest kinni hoidvad mehed|flirt|käed|kaksikud|kallim|kinni|kohting|mehed|paar|parim|sõber|sõbrad|vennad
+💏	musi|aastapäev|armastus|inimene|kallim|kohting|koos|muahh|paar|romantika|süda|suudlus|xoxo
+👩‍❤️‍💋‍👨	musi: naine, mees|aastapäev|armastus|inimene|kallim|kohting|koos|mees|muahh|musi|naine|paar|romantika|süda|suudlus|xoxo
+👨‍❤️‍💋‍👨	musi: mees, mees|aastapäev|armastus|inimene|kallim|kohting|koos|mees|muahh|musi|paar|romantika|süda|suudlus|xoxo
+👩‍❤️‍💋‍👩	musi: naine, naine|aastapäev|armastus|inimene|kallim|kohting|koos|muahh|musi|naine|paar|romantika|süda|suudlus|xoxo
+💑	paarike südamega|armastus|romantika|süda
+👩‍❤️‍👨	paarike südamega: naine, mees|armastus|mees|naine|paarike südamega|romantika|süda
+👨‍❤️‍👨	paarike südamega: mees, mees|armastus|mees|paarike südamega|romantika|süda
+👩‍❤️‍👩	paarike südamega: naine, naine|armastus|naine|paarike südamega|romantika|süda
+👨‍👩‍👦	perekond: mees, naine, poiss|laps|mees|naine|perekond|poiss
+👨‍👩‍👧	perekond: mees, naine, tüdruk|laps|mees|naine|perekond|tüdruk
+👨‍👩‍👧‍👦	perekond: mees, naine, tüdruk, poiss|laps|mees|naine|perekond|poiss|tüdruk
+👨‍👩‍👦‍👦	perekond: mees, naine, poiss, poiss|laps|mees|naine|perekond|poiss
+👨‍👩‍👧‍👧	perekond: mees, naine, tüdruk, tüdruk|laps|mees|naine|perekond|tüdruk
+👨‍👨‍👦	perekond: mees, mees, poiss|laps|mees|perekond|poiss
+👨‍👨‍👧	perekond: mees, mees, tüdruk|laps|mees|perekond|tüdruk
+👨‍👨‍👧‍👦	perekond: mees, mees, tüdruk, poiss|laps|mees|perekond|poiss|tüdruk
+👨‍👨‍👦‍👦	perekond: mees, mees, poiss, poiss|laps|mees|perekond|poiss
+👨‍👨‍👧‍👧	perekond: mees, mees, tüdruk, tüdruk|laps|mees|perekond|tüdruk
+👩‍👩‍👦	perekond: naine, naine, poiss|laps|naine|perekond|poiss
+👩‍👩‍👧	perekond: naine, naine, tüdruk|laps|naine|perekond|tüdruk
+👩‍👩‍👧‍👦	perekond: naine, naine, tüdruk, poiss|laps|naine|perekond|poiss|tüdruk
+👩‍👩‍👦‍👦	perekond: naine, naine, poiss, poiss|laps|naine|perekond|poiss
+👩‍👩‍👧‍👧	perekond: naine, naine, tüdruk, tüdruk|laps|naine|perekond|tüdruk
+👨‍👦	perekond: mees, poiss|laps|mees|perekond|poiss
+👨‍👦‍👦	perekond: mees, poiss, poiss|laps|mees|perekond|poiss
+👨‍👧	perekond: mees, tüdruk|laps|mees|perekond|tüdruk
+👨‍👧‍👦	perekond: mees, tüdruk, poiss|laps|mees|perekond|poiss|tüdruk
+👨‍👧‍👧	perekond: mees, tüdruk, tüdruk|laps|mees|perekond|tüdruk
+👩‍👦	perekond: naine, poiss|laps|naine|perekond|poiss
+👩‍👦‍👦	perekond: naine, poiss, poiss|laps|naine|perekond|poiss
+👩‍👧	perekond: naine, tüdruk|laps|naine|perekond|tüdruk
+👩‍👧‍👦	perekond: naine, tüdruk, poiss|laps|naine|perekond|poiss|tüdruk
+👩‍👧‍👧	perekond: naine, tüdruk, tüdruk|laps|naine|perekond|tüdruk
+🗣️	kõnelev pea|nägu|pea|rääkimine|siluett
+👤	büsti siluett|büst|salapärane|siluett|vari
+👥	büstide siluetid|büst|büstid|inimesed|kõik|siluett|sõber|sõbrad
+🫂	kallistavad inimesed|aitäh|armastus|embus|hüvastijätt|inimesed|kallistus|mugavus|sõprus|tänu|tere|tervitus
+👪	perekond|laps
+🧑‍🧑‍🧒	perekond: täiskasvanu, täiskasvanu, laps|laps|perekond|täiskasvanu
+🧑‍🧑‍🧒‍🧒	perekond: täiskasvanu, täiskasvanu, laps, laps|laps|pere|täiskasvanu
+🧑‍🧒	perekond: täiskasvanu, laps|laps|pere|täiskasvanu
+🧑‍🧒‍🧒	perekond: täiskasvanu, laps, laps|laps|pere|täiskasvanu
+👣	jalajäljed|jalajälg|jälg|keha
+🫆	sõrmejälg|detektiiv|identiteet|jälg|kriminalistika|kuritegu|müsteerium|turvalisus|vihje
+🐵	ahvi nägu|ahv|banaan|loom|nägu
+🐒	ahv|banaan|loom
+🦍	gorilla|loom
+🦧	orangutan|ahv|inimahv|loom
+🐶	koera nägu|armas|koer|kutsikas|lemmikloom|loom|nägu
+🐕	koer|lemmikloom|loom
+🦮	juhtkoer|abi|juht|koer|pime|vaegnägija
+🐕‍🦺	teenistuskoer|abi|koer|loom|teenistus
+🐩	puudel|koer|kohev|loom
+🐺	hunt|loom|nägu
+🦊	rebane|loom|nägu|rebase nägu
+🦝	pesukaru|kaval|loom|uudishimulik
+🐱	kassi nägu|kass|kassipoeg|kiisu|lemmikloom|loom|nägu
+🐈	kass|kassipoeg|koer|lemmikloom|loom
+🐈‍⬛	must kass|ebaõnn|halloween|kass|loom|mjäu|must
+🦁	lõvi nägu|alfa|lakk|loom|lõvi|möire|nägu|safari|sodiaak|tähtkuju|tugev
+🐯	tiigri nägu|kiskja|loom|nägu|suur|tiiger
+🐅	tiiger|kass|kiskja|loom|suur|zoo
+🐆	leopard|kass|kiskja|loom|suur|zoo
+🐴	hobuse nägu|farm|hobune|loom|nägu|ratsutamine
+🫎	põder|hirv|imetaja|loom|sarved
+🫏	eesel|imetaja|jonnakas|kangekaelne|loom|muul
+🐎	hobune|farm|loom|ratsutamine|võiduajamine
+🦄	ükssarvik|nägu
+🦓	sebra|loom|triibud|vöödid
+🦌	hirv|loom
+🦬	piison|kari|loom|pühvel|pürg
+🐮	lehma nägu|ammuu|farm|lehm|loom|nägu|piim
+🐂	härg|farm|loom|sodiaak|sõnn|tähtkuju|veis
+🐃	vesipühvel|loom|pühvel|vesi|zoo
+🐄	lehm|ammuu|farm|loom|piim
+🐷	sea nägu|farm|loom|nägu|peekon|siga
+🐖	siga|emis|farm|loom|peekon
+🐗	metssiga|kult|loom
+🐽	sea kärss|farm|kärss|loom|nägu|nina|nuusutama|siga
+🐏	oinas|jäär|lammas|loom|sarved|sodiaak|tähtkuju|zoo
+🐑	lammas|farm|kohev|loom|mää|tall|utt|vill
+🐐	kits|farm|kaljukits|loom|piim|sodiaak|tähtkju
+🐪	kaamel|dromedar|kõrb|küür|loom
+🐫	kahe küüruga kaamel|baktrian|kaamel|küür|loom
+🦙	laama|alpaka|guanako|loom|vikunja|vill
+🦒	kaelkirjak|laigud|loom
+🐘	elevant|loom
+🦣	mammut|karvane|kihv|loom|suur|väljasurnud
+🦏	ninasarvik|loom
+🦛	jõehobu|jõehobuke|loom
+🐭	hiire nägu|hiir|loom|nägu
+🐁	hiir|loom
+🐀	rott|loom
+🐹	hamster|lemmikloom|loom|nägu
+🐰	jänese nägu|jänes|lemmikloom|loom|nägu
+🐇	jänes|lemmikloom|loom
+🐿️	vöötorav|loom|orav
+🦫	kobras|hambad|loom|tamm
+🦔	siil|loom|okkaline
+🦇	nahkhiir|loom|vampiir
+🐻	karu|grisli|loom|mesi|möire|nägu
+🐻‍❄️	jääkaru|arktika|karu|valge
+🐨	koaala|austraalia|karu|kukkurloom|loom|nägu
+🐼	panda|bambus|loom|nägu
+🦥	laiskloom|aeglane|laisik|laisk
+🦦	saarmas|jõgi|kala|udras
+🦨	skunk|hais|loom
+🦘	känguru|hüpe|kukkur|kukkurloom|loom
+🦡	mäger|loom|meemäger|nuhtlus
+🐾	käpajäljed|jalg|jälg|käpp
+🦃	kalkun|lind|tänupüha
+🐔	kana|lind|loom|ornitoloogia
+🐓	kukk|lind|loom|ornitoloogia
+🐣	kooruv tibu|koorumine|loom|muna|tibu
+🐤	väike tibu|lind|loom|ornitoloogia|tibu
+🐥	väike tibu eestvaates|eestvaates|lind|loom|ornitoloogia|tibu
+🐦	lind|loom|ornitoloogia
+🐧	pingviin|antarktika|lind|loom|ornitoloogia
+🕊️	tuvi|lendama|lind|ornitoloogia|rahu
+🦅	kotkas|lind|loom|ornitoloogia
+🦆	part|lind|loom|ornitoloogia
+🦢	luik|inetu pardipoeg|lind|luigepoeg
+🦉	öökull|lind|loom|ornitoloogia|tark
+🦤	dodo|lind|loom|ornitoloogia|suur|väljasurev
+🪶	sulg|kerge|lendama|suled
+🦩	flamingo|lind|troopiline
+🦚	paabulind|edev|ilus|lind|loom|ornitoloogia|uhke|värviline
+🦜	papagoi|lind|loom|ornitoloogia|piraat|rääkima
+🪽	tiib|hõljuma|ingellik|lendab|lennata|lennundus|lind|mütoloogia|taevalik|tõusma
+🐦‍⬛	must lind|kaaren|kraaks|lind|loom|must|nokk|ornitoloogia|ronk|vares
+🪿	hani|haned|jaht|lind|loom|ornitoloogia|part|parv|prääks
+🐦‍🔥	fööniks|elluärkamine|fantaasia|hiilgus|reinkarnatsioon|surematu|taassünd|tõusev|tõusmine|tulelind|tulilind
+🐸	konn|loom|nägu
+🐊	krokodill|loom
+🐢	kilpkonn|loom
+🦎	sisalik|loom|roomaja
+🐍	madu|loom|maokandja|sodiaak|tähtkuju
+🐲	draakoni nägu|draakon|loom|muinasjutt|nägu
+🐉	draakon|lohe|loom|muinasjutt|rüütlid
+🦕	sauropood|brahhiosaurus|brontosaurus|diplodookus|sauropod
+🦖	türannosaurus|dinosaurus|loom|t-rex
+🐳	vett pritsiv vaal|loom|nägu|ookean|rand|vaal|vesi
+🐋	vaal|loom|ookean|rand
+🐬	delfiin|loib|loom|ookean|rand
+🫍	mõõkvaal|mereline|ookean|vaal
+🦭	hüljes|merilõvi
+🐟	kala|kalad|loom|õhtusöök|sodiaak|tähtkuju
+🐠	troopiline kala|kala|loom|troopiline
+🐡	siilkala|kala|loom
+🦈	hai|kala|loom
+🐙	kaheksajalg|elukas|loom|ookean
+🐚	spiraalne teokarp|karp|spiraalne|teokarp
+🪸	korall|kliimamuutus|meri|ookean|riff
+🪼	meduus|akvaarium|kombitsad|kõrvetus|loom|mereelukas|meri|mollusk|ookean|plankton|põletus|selgrootu
+🦀	krabi|sodiaak|söök|tähtkuju|vähk
+🦞	homaar|homaarisupp|mereannid|söök|sõrad
+🦐	krevett|koorikloom|söök|toit|väike
+🦑	kalmaar|mollusk|söök|toit
+🦪	auster|elus|karp|pärl|sukeldumine
+🐌	tigu|aed|loom|nälkjas
+🦋	liblikas|ilus|putukas
+🫌	monarhliblikas|habras|lootus|metamorfoos|muundumine|muutus|putukas|ränne|röövik
+🐛	röövik|aed|loom|putukas
+🐜	sipelgas|aed|loom|putukas
+🐝	mesilane|kevad|loodus|loom|mesi|putukas
+🪲	mardikas|loom|põrnikas|putukas
+🐞	lepatriinu|loodus|loom|põrnikas|putukas
+🦗	kilk|loom|putukas|rohutirts
+🪳	prussakas|putukas|tarakan
+🕷️	ämblik|loom|putukas
+🕸️	ämblikuvõrk|ämblik|võrk
+🦂	suur skorpion|loom|skorpion|sodiaak|tähtkuju
+🦟	sääsk|haigus|loom|malaaria|palavik|putukas|viirus
+🪰	kärbes|haigus|loom|parm|roiskumine|toakärbes|tõuk
+🪱	uss|loom|parasiit|rõnguss|vihmauss
+🦠	mikroob|amööb|bakter|viirus
+💐	kimp|lill|romantika|taim
+🌸	kirsiõis|kirss|lill|õis|taim
+💮	valge lill|lill|õis|valge
+🪷	lootos|budism|hinduism|ilu|lill|puhtus|rahu
+🏵️	rosett|lill|taim
+🌹	roos|armastus|elegantne|ilu|lill|õis|punane|taim|valentin
+🥀	närbunud lill|lill|närbunud|suremas
+🌺	hibisk|lill|taim
+🌻	päevalill|lill|päike|taim
+🌼	õis|lill|taim
+🌷	tulp|kasv|lill|õis|taim
+🪻	hüatsint|indigo|lavendel|lill|lilla|lõvilõug|lupiin|taim
+🌱	võrse|idu|loom|noor|taim
+🪴	potilill|hoolitsema|kasvatama|kaunistus|kodu|pott|taim
+🌲	igihaljas puu|igihaljas|puu|taim
+🌳	lehtpuu|leht|puu|taim
+🌴	palmipuu|loom|palm|puu|rand|taim
+🌵	kaktus|kõrb|loodus|põud|taim
+🌾	riisitaim|riis|taim|vihk
+🌿	maitsetaim|leht|taim
+☘️	ristik|taim
+🍀	nelja lehega ristik|leht|neli|ristik|taim
+🍁	vahtraleht|langev|leht|taim|vaher
+🍂	langenud leht|langenud|leht|sügis
+🍃	tuules lendlev leht|leht|taim|tuul
+🪹	tühi pesa|kodu|pesa|pesitsemine|tühi
+🪺	munadega pesa|lind|muna|munad|oks|pesa|pesitsemine
+🍄	seen|kärbseseen|mürgiseen
+🪾	raagus puu|põud|talv|viljatu
+🍇	viinamarjad|puuvili|taim|viinamari
+🍈	melon|puuvili
+🍉	arbuus|puuvili
+🍊	mandariin|apelsin|c|nektariin|puuvili|tsitrus|vitamiin
+🍋	sidrun|puuvili|söök|taim
+🍋‍🟩	laim|happelisus|hapu|kokteil|koor|laimikook|mahl|margarita|mojito|puuvili|roheline|salsa|tekiila|troopiline|tsitrus|värskendav
+🍌	banaan|kaalium|puuvili
+🍍	ananass|colada|pina|puuvili|troopiline
+🥭	mango|puuvili|söök|troopiline
+🍎	punane õun|dieet|küps|õun|punane|puuvili|söök|tervis
+🍏	roheline õun|õun|puuvili|roheline
+🍐	pirn|puuvili
+🍑	virsik|puuvili
+🍒	kirsid|kirss|marjad|punane|puuvili
+🍓	maasikas|mari|puuvili
+🫐	mustikad|mari|mustikas|sinine|toit
+🥝	kiivi|puuvili|söök|toit
+🍅	tomat|köögivili|söök|taim
+🫒	oliiv|toit
+🥥	kookospähkel|palm|piña colada|söök
+🥑	avokaado|puuvili|söök|toit
+🍆	baklažaan|köögivili|söök|taim
+🥔	kartul|juurvili|söök|toit
+🥕	porgand|juurvili|söök|toit
+🌽	maisitõlvik|mais|söök|taim|tõlvik
+🌶️	tuline pipar|pipar|tuline
+🫑	paprika|köögivili|pipar|söök|toit
+🥒	kurk|köögivili|söök|toit
+🫝	hapukurk|häda|käärima|kurk|maitseaine|soolvesi
+🥬	lehtköögivili|hiina kapsas|kapsas|lehed|lehtkapsas|lehtsalat|roheline
+🥦	brokoli|metskapsas
+🧄	küüslauk|maitseaine
+🧅	sibul|maitseaine
+🥜	maapähklid|maapähkel|pähkel|söök|toit
+🫘	oad|kaunvili|toit|uba|väike
+🌰	kastan|söök|taim
+🫚	ingver|juur|looduslik|õlu|vürts
+🫛	hernekaun|edamame|hernes|kaun|kaunvili|köögivili|oad
+🍄‍🟫	šampinjon|köögivili|loodus|pitsalisandid|portobello|pruun seen|puravik|seen|shiitake|söök|spoor|taimetoit|toit|trühvel
+🫜	juurvili|aed|juurikas|kaalikas|naeris|peet|redis|salat|söök|taimetoit|toit
+🍞	leib|nisu|päts|restoran|sai|süsivesikud|teravili|toit
+🥐	sarvesai|croissant|hommikusöök|prantsuse|sai|söök|toit
+🥖	baguette|pikk|prantsuse|sai|söök|toit
+🫓	lameleib|arepa|lavašš|naan|pita
+🥨	soolakringel|keerutatud|kringel
+🥯	rõngassai|hommikusöök|määre|pagaritoode
+🥞	pannkoogid|crêpe|hommikusöök|pannkook|toit
+🧇	vahvel|hommikusöök|kõhklev|söök|vahvliraud
+🧀	juustutükk|juust
+🍖	kondiga liha|kont|liha
+🍗	kanakoib|kalkun|kana|koib|kont|linnuliha|luu|söök
+🥩	lihalõik|karbonaad|lambalihakarbonaad|liha|praelõik|punane|sealihakarbonaad|söök|steik
+🥓	peekon|hommikusöök|liha|toit
+🍔	hamburger|burger|kiirtoit|näljane|söök
+🍟	friikartulid|friikartul|kiirtoit|söök
+🍕	pitsa|juust|näljane|pepperoni|pizza|söök|viil
+🌭	hot dog|dog|frankfurter|hot|hotdog|vorst
+🥪	võileib|leib
+🌮	tako|mehhiko
+🌯	burrito|mehhiko|vrapp
+🫔	tamale|maisikakk|mehhiko|pamonha|täidetud|toit
+🥙	täidetud pita|falafel|gyro|kebab|pita|täidetud|toit
+🧆	falafel|kikerhernes|lihapall
+🥚	muna|hommikusöök|toit
+🍳	toiduvalmistamine|hommikusöök|kokkamine|muna|pann|praadimine|restoran
+🥘	panniroog|paella|söök|toit|ühepajatoit
+🍲	potitäis toitu|hautis|pott|söök|supp
+🫕	fondüü|juust|nõu|šokolaad|sulatatud|šveitsi
+🥣	lusikaga kauss|helbed|hommikusöök|lusikas|puder|riisipuding|söök
+🥗	roheline salat|roheline|salat|söök|toit
+🍿	popkorn|film|mais
+🧈	või|piimatoode
+🧂	sool|maitseaine|soolatoos
+🥫	toidukonserv|konserv|söök|toit
+🍱	bento einekarp|bento|karp|söök|toit
+🍘	riisiküpsis|leib|riis|söök
+🍙	riisipall|jaapani|pall|riis|söök
+🍚	keedetud riis|keedetud|riis|söök
+🍛	karriga riis|karri|riis|söök
+🍜	aurav kauss|aurav|kauss|nuudlid|pho|pulgad|ramen|söök|supp
+🍝	spagetid|lihapallid|pasta|restoran|söök
+🍠	röstitud bataat|bataat|kartul|röstitud|söök
+🍢	oden|kebab|mereannid|pulk|söök
+🍣	suši|söök|sushi
+🍤	praetud krevett|krevett|praetud|söök|tempura
+🍥	keerdudega kalakotlet|kala|keerdudega|kook|kotlet|pirukas|restoran|söök|spiraal
+🥮	kuukook|festival|söök|sügis|yuèbǐng
+🍡	dango|jaapani|magus|magustoit|pulk|söök
+🥟	pelmeen|empanada|gyōza|jiaozi|pierogi|söök
+🥠	õnneküpsis|ennustus
+🥡	kaasamüügikarp|kiirtoidukarp
+🍦	pehme jäätis|jäätis|magus|magustoit|pehme|restoran|söök
+🍧	mahlajää|jää|jäätis|magus|magustoit|restoran
+🍨	jäätis|magus|magustoit|restoran|söök
+🍩	sõõrik|hommikusöök|magus|magustoit|toit
+🍪	küpsis|magus|magustoit|söök
+🎂	sünnipäevatort|kook|küünlad|magustoit|söök|sünnipäev|tort
+🍰	liivataignakook|kook|lõik|magus|magustoit|söök
+🧁	muffin|magus|magustoit|pagaritoode|söök
+🥧	pirukas|kõrvits|liha|lõik|õun|puuvili|söök|täidis
+🍫	šokolaaditahvel|magus|magustoit|šokolaad|söök
+🍬	komm|kommipaber|magus|magustoit|restoran|söök
+🍭	pulgakomm|komm|magus|magustoit|restoran|söök
+🍮	vanillipuding|magus|magustoit|puding|söök
+🍯	meepott|karu|magus|mesi|purk|söök
+🍼	lutipudel|beebi|piim|pudel
+🥛	klaas piima|jook|klaas|piim
+☕	kuum jook|jook|kohv|kuum|tee
+🫖	teekann|jooma|kann|tee|toit
+🍵	kõrvata teetass|jook|tass|tee|teetass
+🍶	riisiviin|baar|jook|pudel|tass
+🍾	pudeli avamine|baar|jook|kork|pudel
+🍷	veiniklaas|baar|jook|klaas|vein
+🍸	kokteiliklaas|baar|jook|klaas|kokteil
+🍹	troopiline jook|baar|jook|troopiline
+🍺	õllekann|baar|jook|kann|õlu
+🍻	kõlisevad õllekannud|baar|jook|kann|õlu
+🥂	kõlisevad klaasid|jooma|klaasid|kõlisev|kõlks|šampanja|tähistama
+🥃	joogiklaas|napsuklaas|viskiklaas
+🫗	vedeliku kallamine|jooma|kallama|klaas|oih|õnnetus|tühi|vesi
+🥤	kõrrega tops|jook|kõrs|mahl|tops|vesi limonaad
+🧋	pärlitee|mull|mullitee|pärl|piim|tee
+🧃	joogipakk|jook|kõrs|magus|mahl|mahlapakk
+🧉	mate|jook|tee
+🧊	jääkuubik|jää|jäämägi|külm|kuubik
+🥢	söögipulgad|hashi
+🍽️	kahvel, nuga ja taldrik|kahvel|kokkamine|nuga|õhtusöök|söömine|taldrik
+🍴	kahvel ja nuga|hommikusöök|kahvel|kokkamine|lõuna|maitsev|näljane|nuga|õhtusöök|restoran|söögiriistad|sööma|söömine|toit
+🥄	lusikas|lauanõud|söök
+🔪	kööginuga|köök|nuga|relv|tööriist
+🫙	purk|anum|kaste|maitseaine|säilitama|tühi
+🏺	amfora|jook|kann|vaas|veevalaja
+🌍	euroopa ja aafrika gloobusel|aafrika|euroopa|euroopa-aafrika|gloobus|maa|maailm
+🌎	ameerika mandrid gloobusel|ameerika|gloobus|maa|maailm
+🌏	aasia ja austraalia gloobusel|aasia|aasia-austraalia|austraalia|gloobus|maa|maailm
+🌐	meridiaanidega gloobus|gloobus|maa|maailm|meridiaanid
+🗺️	maailmakaart|kaart|maailm
+🗾	jaapani kaart|jaapan|kaart
+🧭	kompass|magnetiline|navigeerimine|orienteerumine
+🏔️	lumine mägi|külm|lumi|mägi
+⛰️	mägi
+🛘	maalihe|katastroof|kivid|laviin|maavärin|mägi|mudalaviin|oht
+🌋	vulkaan|laava|mägi|purse
+🗻	fuji mägi|fuji|mägi
+🏕️	telkimine|telk
+🏖️	päikesevari rannas|päikesevari|rand
+🏜️	kõrb
+🏝️	asustamata saar|asustamata|saar
+🏞️	rahvuspark|park
+🏟️	staadion
+🏛️	antiikhoone|hoone|klassikaline
+🏗️	ehitus|kraana|maja
+🧱	telliskivi|mört|savi|sein|telliskivid
+🪨	kivi|kaljurahn|kivirahn|kõva|raske|tugev
+🪵	puit|ehituspuit|känd|palk|puu|saepuit
+🛖	hütt|jurta|kodu|maja|peavari|tare
+🏘️	majad|hoone|maja
+🏚️	mahajäetud maja|hoone|mahajäetud|maja
+🏠	maja|kodu
+🏡	aiaga maja|aed|kodu|maja
+🏢	kontorihoone|hoone|maja
+🏣	jaapani postkontor|hoone|post
+🏤	postkontor|hoone|post
+🏥	haigla|arst|hoone|meditsiin
+🏦	pank|hoone
+🏨	hotell|hoone
+🏩	armuhotell|armastus|hoone|hotell
+🏪	kauplus|hoone|pood
+🏫	kool|hoone
+🏬	kaubamaja|hoone|pood
+🏭	tehas|hoone
+🏯	jaapani loss|jaapan|loss
+🏰	loss|hoone
+💒	pulmad|kabel|kirik|romantika
+🗼	tokyo torn|tokyo|torn
+🗽	vabadussammas|kuju|sammas|vabadus
+⛪	kirik|kristlus|maja|rist|usk
+🕌	mošee|islam|moslem|usk
+🛕	hinduistlik tempel|hindu|hinduism|tempel
+🕍	sünagoog|judaism|juut|usk
+⛩️	shinto tempel|shinto|tempel|usk
+🕋	kaaba|islam|moslem|usk
+⛲	purskkaev
+⛺	telk|laager|telkimine
+🌁	udune|ilm|udu
+🌃	öine tähistaevas|ilm|öö|täht
+🏙️	linna siluett|linn|maja
+🌄	päikesetõus mägedes|hommik|ilm|mägi|päike|päikesetõus
+🌅	päikesetõus|hommik|ilm|päike
+🌆	linna siluett videvikus|hoone|ilm|loojang|õhtu|päike|siluett|videvik
+🌇	päikeseloojang|hoone|ilm|loojang|päike
+🌉	sild öösel|ilm|öö|sild
+♨️	kuumaveeallikad|allikad|aur|kuum
+🎠	karussellihobune|hobune|karussell
+🛝	liumägi|lõbustuspark|mängima|mänguväljak
+🎡	vaateratas|lõbustuspark
+🎢	ameerika mäed|ameerika|lõbustuspark|mäed
+💈	habemeajaja tähis|habemeajaja|hambemeajamine|juukselõikus|lõikus|post
+🎪	tsirkusetelk|telk|tsirkus
+🚂	vedur|aur|raudtee|rong|sõiduk
+🚃	rongivagun|elekter|rong|rööpad|sõiduk|tramm|troll|vagun
+🚄	kiirrong|kiirus|raudtee|rong|shinkansen
+🚅	terava ninaga kiirrong|kiirrong|nina|raudtee|rong|shinkansen|sõiduk|terav
+🚆	rong|raudtee|sõiduk
+🚇	metroo|rong|sõiduk
+🚈	kergraudtee|raudtee|rong|saabunud|sõiduk
+🚉	jaam|raudtee|rong
+🚊	tramm|troll
+🚝	üherööpmeline raudtee|raudtee|rong|sõiduk
+🚞	mägiraudtee|mägi|raudtee|reis|vagun
+🚋	trammivagun|tramm|troll|vagun
+🚌	buss|sõiduk
+🚍	buss eestvaates|auto|buss|eestvaates
+🚎	trollibuss|buss|tramm|troll
+🚐	väikebuss|buss|sõiduk
+🚑	kiirabiauto|kiirabi|sõiduk
+🚒	tuletõrjeauto|auto|sõiduk|tuletõrje
+🚓	politseiauto|auto|patrull|politsei|sõiduk
+🚔	politseiauto eestvaates|auto|eestvaade|politsei|sõiduk
+🚕	takso|sõiduk
+🚖	takso eestvaates|eestvaade|sõiduk|takso
+🚗	auto|sõiduk
+🚘	auto eestvaates|auto|eestvaade|sõiduk
+🚙	mahtuniversaal|auto|sõiduk|universaal
+🛻	pikap|auto|kast|maastur|transport
+🚚	kulleriauto|kuller|sõiduk|veoauto
+🚛	veok|sõiduk|veoauto
+🚜	traktor|sõiduk
+🏎️	võidusõiduauto|auto|kiire
+🏍️	mootorratas|võidusõit
+🛵	motoroller|roller
+🦽	manuaalratastool|juurdepääs|ligipääs|ratastool
+🦼	elektriratastool|juurdepääs|ligipääs|ratastool
+🛺	autorikša|rikša|tuk-tuk
+🚲	jalgratas|ratas|sõiduk
+🛴	tõukeratas|tõukekas
+🛹	rula|rulalaud
+🛼	rulluisk|rulluisutama|sport|uisk
+🚏	bussipeatus|buss|peatus
+🛣️	kiirtee|maantee|tee
+🛤️	raudteerööpad|raudtee|rong|sõiduk
+🛢️	õlitünn|õli|tünn
+⛽	tankur|bensiin|diisel|kütus|tankla
+🛞	ratas|auto|pöörama|rehv|ring
+🚨	politseiauto vilkur|auto|politsei|pöörlemine|sõiduk|vilkur
+🚥	horisontaalne foor|foor|liiklus
+🚦	vertikaalne foor|foor|liiklus
+🛑	stoppmärk|kaheksanurk|märk|stopp
+🚧	ehitustööd|barjäär|tõke
+🛙	tuletorn|juhatamine|lootus|majakas|merendus|meri|navigatsioon|signaal|valgus|valgustumine
+⚓	ankur|laev|tööriist
+🛟	päästerõngas|elupäästev|ohutus|päästevahend|pinnal püsima|ujumine|vetelpääste
+⛵	purjepaat|jaht|meri|paat|puhkus|sõiduk
+🛶	kanuu|paat
+🚤	kiirkaater|järv|kaater|luksus|miljardär|miljonär|paat|reis|suvi
+🛳️	reisilaev|laev|reisija|sõiduk
+⛴️	praam|laev|sõiduk
+🛥️	mootorpaat|paat|sõiduk
+🚢	laev|sõiduk
+✈️	lennuk|sõiduk
+🛩️	väikelennuk|lennuk|sõiduk
+🛫	õhkutõusev lennuk|lennuk|õhkutõus|sõiduk
+🛬	maanduv lennuk|lennuk|maandumine|sõiduk
+🪂	langevarjur|langevari|langevarjuga hüppamine|langevarjuhüpe
+💺	iste|tool
+🚁	helikopter|kopter|reis|sõiduk
+🚟	rippraudtee|raudtee|sõiduk|vagun
+🚠	köistee mägedes|gondel|köis|köistee|mägi|suusatamine
+🚡	köisraudtee|gondel|köis|raudtee|sõiduk|vagun
+🛰️	satelliit|kosmos
+🚀	rakett|kosmos|sõiduk
+🛸	lendav taldrik|maaväline|tulnukad|ufo
+🛎️	märgukell|hotell|jooksupoiss|kell|kõlisti
+🧳	kohver|pakkimine|reis
+⌛	liivakell|kell|liiv
+⏳	voolava liivaga kell|kell|liiv|liivakell|ootamine|taimer|valmis|voolav|yolo
+⌚	käekell|kell
+⏰	äratuskell|äratus|kell
+⏱️	stopper|kell
+⏲️	taimer|kell
+🕰️	kaminakell|kell
+🕛	kell kaksteist|00|12|12:00|kaksteist|kell
+🕧	kell pool üks|12|12:30|30|kell|pool|üks
+🕐	kell üks|00|1|1:00|kell|üks
+🕜	kell pool kaks|1|1:30|30|kaks|kell|pool
+🕑	kell kaks|00|2|2:00|kaks|kell
+🕝	kell pool kolm|2|2:30|30|kell|kolm|pool
+🕒	kell kolm|00|3|3:00|kell|kolm
+🕞	kell pool neli|3|3:30|30|kell|neli|pool
+🕓	kell neli|00|4|4:00|kell|neli
+🕟	kell pool viis|30|4|4:30|kell|pool|viis
+🕔	kell viis|00|5|5:00|kell|viis
+🕠	kell pool kuus|30|5|5:30|kell|kuus|pool
+🕕	kell kuus|00|6|6:00|kell|kuus
+🕡	kell pool seitse|30|6|6:30|kell|pool|seitse
+🕖	kell seitse|00|7|7:00|kell|seitse
+🕢	kell pool kaheksa|30|7|7:30|kaheksa|kell|pool
+🕗	kell kaheksa|00|8|8:00|kaheksa|kell
+🕣	kell pool üheksa|30|8|8:30|kell|pool|üheksa
+🕘	kell üheksa|00|9|9:00|kell|üheksa
+🕤	kell pool kümme|30|9|9:30|kell|kümme|pool
+🕙	kell kümme|00|10|10:00|kell|kümme
+🕥	kell pool üksteist|10|10:30|30|kell|pool|üksteist
+🕚	kell üksteist|00|11|11:00|kell|üksteist
+🕦	kell pool kaksteist|11|11:30|30|kell|pool kaksteist
+🌑	noorkuu|ilm|kosmos|kuu|pime
+🌒	kasvav kuusirp|ilm|kosmos|kuu|noorkuu|sirp
+🌓	kasvav poolkuu|ilm|kosmos|kuu|poolkuu
+🌔	kasvav kuu|ilm|kasvav|kuu|poolkuu
+🌕	täiskuu|ilm|kosmos|kuu
+🌖	kahanev kuu|ilm|kahanev|kosmos|kuu
+🌗	kahanev poolkuu|ilm|kosmos|kuu|poolkuu
+🌘	kahanev kuusirp|ilm|kahanev|kosmos|kuu|sirp
+🌙	kuusirp|ilm|kosmos|kuu|sirp
+🌚	näoga noorkuu|ilm|kosmos|kuu|nägu
+🌛	näoga kasvav kuu|ilm|kosmos|kuu|nägu|poolkuu
+🌜	näoga kahanev kuu|ilm|kosmos|kuu|nägu|poolkuu
+🌡️	kraadiklaas|ilm
+☀️	päike|ere|ilm|kiired|kosmos
+🌝	näoga täiskuu|ere|ilm|kosmos|kuu|nägu|täiskuu
+🌞	näoga päike|ere|ilm|kosmos|nägu|päike
+🪐	rõngastega planeet|saturn
+⭐	täht|keskmine täht|tärn
+🌟	helendav täht|helendav|sära|täht
+🌠	langev täht|komeet|kosmos|langev|täht
+🌌	linnutee|kosmos|tähed
+☁️	pilv|ilm
+⛅	päike pilve taga|ilm|päike|pilv
+⛈️	äikese- ja vihmapilv|äike|ilm|pilv|vihm
+🌤️	päike väikese pilve taga|ilm|päike|pilv
+🌥️	päike suure pilve taga|ilm|päike|pilv
+🌦️	päike vihmapilve taga|ilm|päike|pilv|vihm
+🌧️	vihmapilv|ilm|pilv|vihm
+🌨️	lumepilv|ilm|külm|lumi|pilv
+🌩️	äikesepilv|äike|ilm|pilv|välk
+🌪️	keeristorm|ilm|keeris|tornaado
+🌫️	udu|ilm|pilv
+🌬️	näoga tuul|ilm|nägu|tuul
+🌀	tsüklon|ilm|orkaan|taifuun|tornaado
+🌈	vikerkaar|ilm|vihm
+🌂	suletud vihmavari|ilm|riided|vihm|vihmavari
+☂️	vihmavari|ilm|riided|vihm
+☔	piiskadega vihmavari|ilm|piisk|riided|vihm|vihmavari
+⛱️	päikesevari maas|ilm|päike|vihm|vihmavari|vihmavari maas
+⚡	kõrgepinge|elekter|oht|pinge|šokk|välk
+❄️	lumehelves|ilm|külm|lumi
+☃️	lumememm|ilm|külm|lumi
+⛄	lumeta lumememm|ilm|külm|lumememm|lumi
+☄️	komeet|kosmos
+🪋	meteoor|apokalüpsis|gravitatsioon|kivi|kosmos|langemine|täht|tulekera
+🔥	tuli|leek
+💧	piisk|higi|ilm|koomiks|külm|pisar
+🌊	veelaine|ilm|laine|meri|ookean|vesi
+🎃	kõrvitsalatern|halloween|kõrvits|latern
+🎄	jõulupuu|jõulud|kuusk|pühad
+🎆	ilutulestik|tähistamine
+🎇	säraküünal|ilutulestik
+🧨	ilutulestikurakett|dünamiit|ilutulestik|lõhkeaine|pauk|rakett|säde|valgus
+✨	sädemed|*|säde|sära|täht
+🎈	õhupall|tähistamine
+🎉	pidupäev|pidu|sünnipäev|üllatus
+🎊	konfetid|pidu|tähistama
+🎋	tanabata soovipuu|pidu|puu
+🎍	väravamänd|bambus|mänd|puu|taim
+🎎	jaapani nukud|festival|nukk
+🎏	kalakujuline vimpel|kala|lipp|vimpel
+🎐	tuulekell|kell|tuul
+🎑	kuutseremoonia|festival|kuu|tseremoonia
+🧧	punane ümbrik|edu|hóngbāo|kingitus|õnn|raha
+🎀	lint|lips
+🎁	kingipakk|karp|kink|pakitud
+🎗️	kollane lint|kollane|lint
+🎟️	piletid|pilet|sissepääs
+🎫	pilet|pääse
+🎖️	sõjamedal|medal|sõjavägi
+🏆	karikas|auhind|sport|trofee|tšempion|võit
+🏅	medal|kuld|sport|võit
+🥇	kuldmedal|esimene|koht|kuld|medal|võit
+🥈	hõbemedal|hõbe|koht|medal|teine
+🥉	pronksmedal|koht|kolmas|medal|pronks
+⚽	jalgpall|pall|sport
+⚾	pesapall|pall|sport
+🥎	pehmepall|kindad|pall|pesapall|vise
+🏀	korvpall|pall|sport
+🏐	võrkpall|mäng|pall|sport
+🏈	ameerika jalgpall|ameerika|jalgpall|pall|sport
+🏉	ragbipall|jalgpall|pall|ragbi|sport
+🎾	tennis|pall|reket|sport
+🥏	visketaldrik|frisbi|lendav|taldrik
+🎳	keegel|kurikas|kuul|mäng|sport
+🏏	kriket|kurikas|mäng|pall|sport
+🏑	maahoki|hoki|kepp|mäng|pall|sport|väljak
+🏒	jäähoki|hoki|jää|kepp|litter|mäng|sport
+🥍	kahvpall|kahvpallikepp|kepp|pall|värav
+🏓	pingpong|lauatennis|mäng|pall|reket|sport|tennis
+🏸	sulgpall|mäng|reket|sport
+🥊	poksikinnas|kinnas|poks|sport
+🥋	võitluskunstide riietus|judo|karate|riietus|taekwondo|võitluskunst
+🥅	väravavõrk|sport|värav|võrk
+⛳	golfilipp|auk|golf|lipp|sport
+⛸️	uisk|jää|uisutamine
+🎣	õng|kala|kalastamine|meelelahutus|sport
+🤿	sukeldumismask|akvalang|snorgeldamine|sukeldumine
+🎽	jooksusärk|jooks|kergejõustik|särk
+🎿	suusad|lumi|sport|suusk
+🛷	kelk|regi|saan
+🥌	jääkeegli kivi|curling|jääkeegel|kivi|mäng
+🎯	täistabamus|mäng|meelelahutus|noolemäng|sihtmärk|tabamus
+🪀	jojo|edasi-tagasi|mänguasi|yoyo
+🪁	tuulelohe|lennutamine|lohe|tuul
+🔫	veepüstol|püstol|relv|revolver|tööriist
+🎱	piljardikuul|8|kuul|mäng|piljard
+🔮	kristallkuul|ennustamine|muinasjutt|tööriist
+🪄	võlukepp|maagia|nõid|võlukunst|võlur
+🎮	videomäng|mäng|pult
+🕹️	juhtpult|mäng|pult
+🎰	mänguautomaat|automaat|mäng
+🎲	täring|mäng
+🧩	pusletükk|pusle|tükk|ühendamine
+🧸	mängukaru|lelu|mänguasi|pehme|plüüs
+🪅	piñata|kommid|mehhiko|peomäng|pidu|pinata
+🪩	diskokera|disko|kera|kuul|peegel|pidu|sära|tants
+🪆	matrjoška|matrjoškad|nukk|vene
+♠️	poti|kaart|mäng|mast
+♥️	ärtu|kaart|mäng|mast
+♦️	ruutu|kaart|mäng|mast
+♣️	risti|kaart|mäng|mast
+♟️	ettur|kõrvalejäetav|male|tüssamine
+🃏	jokker|kaart|mäng
+🀄	mahjongi punane draakon|mahjong|mäng|punane
+🎴	mängukaardid|jaapan|kaardid|kaart|lill|mäng
+🎭	lavakunst|kunst|lava|mask|teater
+🖼️	raamitud pilt|kunst|maal|muuseum|pilt
+🎨	kunstniku palett|kunst|maal|muuseum|palett
+🧵	niit|niidirull|nõel|õmblemine
+🪡	õmblusnõel|niit|nõel|õmblemine|õmblused|rätsep|tikkimine
+🧶	lõng|heegeldamine|kera|kudumine|lõngakera
+🪢	sõlm|keerd|köis|nöör|siduma
+👓	prillid|mood|silm
+🕶️	päikeseprillid|prillid|silm|tume
+🥽	kaitseprillid|keevitamine|silmakaitse|ujumine
+🥼	laborikittel|arst|katse|laborant|teadlane
+🦺	ohutusvest|hädaolukord|ohutus|vest
+👔	lips|riided
+👕	t-särk|riided|särk
+👖	teksad|püksid|riided
+🧣	sall|kael|külm
+🧤	kindad|käsi
+🧥	mantel|jakk
+🧦	sokid|sokk|sukad|sukk
+👗	kleit|riided
+👘	kimono|riided
+🥻	sari|kleit|rõivas
+🩱	ujumistrikoo|trikoo|ujumiskostüüm
+🩲	ujumispüksid|aluspesu|ujumiskostüüm|ujumisriie
+🩳	šortsid|aluspesu|aluspüksid|lühikesed|püksid|ujumispüksid
+👙	bikiinid|riided|ujumine
+👚	naisteriided|naine|riided
+🪭	volditav lehvik|flirt|häbelik|jahutav|jahutus|kuum|lehvik|palav|tants|tuul
+👛	ridikül|käekott|kott|münt|ostma|rahakott|riided|riietus
+👜	käekott|kott|riided
+👝	kott|riided
+🛍️	ostukotid|hotell|kott|ostud
+🎒	ranits|kool|kott
+🩴	varbavahesandaalid|plätud|rannajalatsid|rannasandaalid|sandaalid
+👞	meesteking|king|mees|riided
+👟	jooksuking|king|riided|sport|toss
+🥾	matkasaabas|matk|matkaja|matkamine|saabas|seljakotimatk
+🥿	madal king|baleriina|king|madal|mugav|suss
+👠	kõrge kontsaga king|king|konts|naine|riided
+👡	naistesandaal|king|naine|riided|sandaal
+🩰	balletikingad|ballett|tants
+👢	naistesaabas|king|naine|riided|saabas
+🪮	juuksehark|afro|hark|juuksed|kamm
+👑	kroon|kuninganna|kuningas|riided
+👒	naistekübar|kübar|müts|naine|riided
+🎩	torukübar|kübar|müts|riided
+🎓	koolilõpumüts|lõpetamine|müts|riided
+🧢	nokkmüts|müts|nokk|pesapall
+🪖	sõdurikiiver|armee|kaitsevägi|kiiver|sõda|sõdur|sõjavägi
+⛑️	valge ristiga kiiver|abi|kiirabi|kiiver|müts|nägu|rist
+📿	palvehelmed|helmed|kaelakee|palvetamine|riided|usk
+💄	huulepulk|kosmeetika|meik
+💍	sõrmus|abielus|kihlatud|kihlus|pulmad|romantika|sädelev|särav|teemant
+💎	kalliskivi|juveel|romantika|teemant
+🔇	vaigistatud kõlar|heli|kõlar|vaikne
+🔈	vaikse heliga kõlar|heli|kõlar|vaikne
+🔉	poolvalju heliga kõlar|heli|kõlar|vaikne
+🔊	valju heliga kõlar|heli|kõlar|vali
+📢	valjuhääldi|avalik|kõne|vali
+📣	megafon|kõne
+📯	postisarv|post|sarv
+🔔	kelluke|heli|kell|kirik
+🔕	vaigistatud kelluke|keelatud|kelluke|kelluke keelumärgiga|vaigistus|vaikne|vaikus
+🎼	noodijoonestik|muusika|noot
+🎵	noot|muusika
+🎶	noodid|muusika|noot
+🎙️	stuudiomikrofon|mikrofon|muusika|stuudio
+🎚️	liugur|muusika|tase
+🎛️	juhtnupud|heli|muusika|nupud
+🎤	mikrofon|heli|karaoke|laulmine|muusika
+🎧	kõrvaklapid
+📻	raadio|meelelahutus|video
+🎷	saksofon|muusika|pill
+🎺	trompet|muusika|pill
+🪊	tromboon|džäss|instrument|kurb|muusika|puhkpill
+🪗	akordion|instrument|lõõts|muusika|pill
+🎸	kitarr|muusika|pill
+🎹	klahvpill|klaver|muusika|pill
+🎻	viiul|muusika|pill
+🪕	bandžo|keelpill|muusika
+🥁	trumm|muusika|trummipulgad
+🪘	aafrika trumm|aafrika|djembe|rütm|trumm
+🪇	marakas|instrument|kõristi|löökpill|marakad|muusika|pidu|pill|raputus
+🪈	flööt|flöödimängija|instrument|muusika|orkester|pikolo|puhkpill|puupuhkpill|vile|vilepill
+🪉	harf|armastus|cupido|instrument|muusika|orkester
+📱	mobiiltelefon|mobiil|telefon
+📲	noolega mobiiltelefon|kõne|mobiil|nool|telefon
+☎️	telefon|punane
+📞	telefonitoru|telefon|toru
+📟	piipar|peiler
+📠	faksimasin|faks|masin
+🔋	aku|patarei
+🪫	aku tühjeneb|aku|elektroonika|energia|tühi|vähe
+🔌	elektripistik|elekter|pistik
+💻	sülearvuti|arvuti
+🖥️	lauaarvuti|arvuti
+🖨️	printer|arvuti
+⌨️	klaviatuur|arvuti
+🖱️	arvutihiir|arvuti|hiir|nupp
+🖲️	juhtkuul|arvuti|kuul
+💽	arvutiketas|arvuti|ketas|optiline
+💾	diskett|arvuti|ketas
+💿	optiline ketas|arvuti|cd|dvd|ketas|optiline
+📀	dvd|arvuti|blu-ray|cd|ketas|optiline
+🧮	arvelaud|arvutamine
+🎥	filmikaamera|film|kaamera|video
+🎞️	filmikaadrid|film|filmilint|kaadrid|video
+📽️	filmiprojektor|film|kino|projektor|video
+🎬	klapptahvel|film|video
+📺	teler|tv|video
+📷	kaamera|video
+📸	välguga kaamera|foto|kaamera|pildistamine|välk
+📹	videokaamera|kaamera|video
+📼	videokassett|kassett|video
+🔍	vasakule kallutatud luup|otsi|suurendusklaas|tööriist
+🔎	paremale kallutatud luup|otsi|suurendusklaas|tööriist
+🕯️	küünal|valgus
+💡	lamp|elekter|idee|pirn|valgus
+🔦	taskulamp|elekter|tööriist|valgus
+🏮	punane paberlatern|lamp|latern|punane|valgus
+🪔	diya-lamp|diya|lamp|õli
+📔	dekoratiivse kaanega märkmik|kaaned|märkmik|raamat
+📕	suletud raamat|raamat|suletud
+📖	avatud raamat|avatud|raamat
+📗	roheline raamat|raamat|roheline
+📘	sinine raamat|raamat|sinine
+📙	oranž raamat|oranž|raamat
+📚	raamatud|fantaasia|haridus|kool|lugemine|õppimine|raamat|raamatukogu|romaanid|teadmised
+📓	päevik|raamat
+📒	arveraamat|arve|raamat
+📃	kaardunud paberileht|dokument|leht
+📜	käsikiri|paber
+📄	paberilehe eestvaade|dokument|leht
+📰	ajaleht|uudised
+🗞️	rullikeeratud ajaleht|ajaleht|rull|uudised
+📑	järjehoidjad|järjehoidja|märgis|marker
+🔖	järjehoidja
+🏷️	silt
+🪙	münt|dollar|euro|hõbe|kuld|metall|raha|rikas|varandus
+💰	rahapaun|dollar|kott|raha|rahakott
+🪎	aardelaegas|auhind|hõbe|juveelid|kalliskivi|kuld|raha|rikkus|saak|väärisesemed
+💴	jeeni rahatäht|jeen|pank|raha|rahatäht|valuuta
+💵	dollari rahatäht|dollar|pank|raha|rahatäht|valuuta
+💶	euro rahatäht|euro|pank|raha|rahatäht|valuuta
+💷	naela rahatäht|nael|naelsterling|pank|rahatäht|valuuta
+💸	tiibadega raha|dollar|pank|raha|tiivad
+💳	krediitkaart|kaart|krediit|pank|raha
+🧾	kviitung|arvepidamine|dokument|raamatupidamine|tõend
+💹	tõusev graafik jeenisümboliga|graafik|jeen|kasv|turg|valuuta
+✉️	ümbrik|e-post|kiri|post
+📧	meilisõnum|kiri|meil|ümbrik
+📨	sissetulev ümbrik|e-post|kiri|meil|ümbrik
+📩	noolega ümbrik|alla|e-kiri|kiri|meil|nool|saadetud|saatma|suhtlus|ümbrik|väljaminev
+📤	väljaminev post|alus|kast|kiri|post
+📥	sissetulev post|alus|kast|kiri|post
+📦	pakk|karp|kast|saadetis|saatmine|suhtlus
+📫	suletud postkast tõstetud lipuga|postkast|suletud
+📪	suletud postkast langetatud lipuga|postkast|suletud
+📬	avatud postkast tõstetud lipuga|avatud|postkast
+📭	avatud postkast langetatud lipuga|avatud|postkast
+📮	postkast|post
+🗳️	hääletuskast|hääletus|kast
+✏️	pliiats
+✒️	must sulepea|pastakas|sulepea
+🖋️	sulepea|pastakas
+🖊️	pastapliiats|pastakas|pliiats
+🖌️	pintsel|värvimine
+🖍️	kriit
+📝	memo|märge|pliiats
+🪌	kustutuskumm|eemaldama|joonistus|kirjutama|korrektor|korrigeerima|kustuta|kustutama|nühkima|tagasi võtma|viga
+💼	portfell|kohver
+📁	kaust|dokument|fail|toimik
+📂	avatud kaust|avatud|dokument|fail|kaust|toimik
+🗂️	register|kaart
+📅	kalender|kuupäev
+📆	rebitav kalender|kalender|kuupäev
+🗒️	spiraalmärkmik|märkmik|spiraal
+🗓️	spiraalkalender|kalender|spiraal
+📇	kataloog|kaart|register
+📈	tõusev graafik|graafik|kasv|tendents|üles
+📉	langev graafik|alla|graafik|langus|tendents
+📊	tulpdiagramm|diagramm|graafik|tulp
+📋	kirjutamisalus|alus|leht|paber
+📌	nööpnõel|nõel
+📍	ümara peaga nööpnõel|nõel|nööpnõel
+📎	kirjaklamber|klamber
+🖇️	ühendatud kirjaklambrid|kirjaklamber|klamber
+📏	sirge joonlaud|sirge
+📐	kolmnurkne joonlaud|joonlaud|kolmnurk
+✂️	käärid|tööriist
+🗃️	dokumendikast|dokument|kast|register
+🗄️	dokumendikapp|dokument|kapp|register
+🗑️	prügikorv|prügi
+🔒	lukk|lukus|privaatne|suletud|tabalukk
+🔓	avatud lukk|avatud|lukk|tabalukk
+🔏	lukk ja pastakas|lukk|lukk ja sulepea|privaatsus|sulepea|tint
+🔐	suletud lukk võtmega|lukk|lukus|suletud|tabalukk|võti
+🔑	võti|lukk|parool
+🗝️	vana võti|lukk|vana|võti
+🪍	käepidemega võrk|kogumine|lõks|püüdmine|võrk
+🔨	haamer|tööriist
+🪓	kirves|lõhkumine|puud|raiumine
+⛏️	kirka|tööriist
+⚒️	haamer ja kirka|haamer|kirka|tööriist
+🛠️	haamer ja mutrivõti|haamer|mutrivõti|tööriist
+🗡️	pistoda|nuga|relv
+⚔️	ristatud mõõgad|mõõgad|relv|risti
+💣	pomm|koomiks|kuum|ohtlik|plahvatus
+🪃	bumerang|relv|tagasilend|tagasipöördumine
+🏹	vibu ja nool|ambur|nool|relv|vibu
+🛡️	kilp|relv
+🪚	käsisaag|puit|puusepp|saag|tööriist
+🔧	mutrivõti|tööriist
+🪛	kruvikeeraja|kruvi|lapikpea|tööriist
+🔩	polt ja mutter|mutter|polt|tööriist
+⚙️	hammasratas|tööriist
+🗜️	kruustangid|tööriist
+⚖️	kaalukausid|kaalud|sodiaak|tööriist
+🦯	valge kepp|kohalejõudmine|ligipääs|pime
+🔗	lüli|ahel
+⛓️‍💥	katkine kett|ahel|käerauad|katki|katkitegemine|kett|vabadus
+⛓️	ahelad|ahel|kett
+🪝	konks|kala|kinnitamine|kõver|müümine|püük|tõstmine
+🧰	tööriistakast|kast|laegas|tööriistad
+🧲	magnet|atraktsioon|hobuseraud|kuju|külgetõmbejõud|negatiivne|positiivne|u
+🪜	redel|aste|ronima|trepp
+🪏	labidas|auk|kaevama|kühveldama
+⚗️	destilleerimisnõu|keemia|tööriist
+🧪	katseklaas|katse|keemia|keemik|labor|teadus
+🧫	petri tass|bakterid|bioloog|bioloogia|kultuur|labor
+🧬	dna|bioloog|elu|evolutsioon|geen|geneetika
+🔬	mikroskoop|eksperiment|labor|teadus|tööriist
+🔭	teleskoop|kontakt|maaväline|teadus|tööriist
+📡	satelliitantenn|antenn|satelliit|taldrik
+💉	süstal|arst|haigus|nõel|ravim
+🩸	veretilk|doonorlus|meditsiin|menstruatsioon|tilk|veri|vigastus
+💊	tablett|arst|haige|ravim
+🩹	plaaster|meditsiin
+🩼	kark|abivahend|erivajadus|kepp|liikumine|puue|valus|vigastatud
+🩺	stetoskoop|arst|kuuldetoru|meditsiin|süda
+🩻	röntgen|kondid|luud|meditsiin|skelett
+🚪	uks
+🛗	lift|elevaator|juurdepääs|ligipääs|tõstuk
+🪞	peegel|meik|peegeldi|peegeldus
+🪟	aken|avamine|läbipaistev|raam|vaade
+🛏️	voodi|hotell|uni
+🛋️	diivan ja lamp|diivan|hotell|lamp
+🪑	tool|iste|istumine
+🚽	wc-pott|tualett|wc
+🪠	valamupump|imipump|pump|pumpamine|ummistus|valamu
+🚿	dušš|vesi
+🛁	vann
+🪤	hiirelõks|hiir|juust|lõks|püünis|sööt
+🪒	habemenuga|habe|raseerimine|terav
+🧴	emulsioonipudel|emulsioon|niisutav kreem|päevituskreem|šampoon
+🧷	haaknõel|mähe|punkrokk
+🧹	luud|nõid|puhastamine|pühkimine
+🧺	korv|pesu|piknik|taluelu
+🧻	paberirull|paberkäterätid|tualettpaber
+🪣	ämber|pang
+🧼	seep|pesemine|puhastamine|seebialus|seebivaht|tükiseep
+🫧	mullid|hõljuma|mull|pärl|puhas|röhitsema|seep|vee all
+🪥	hambahari|hambad|hari|hügieen|pesema|vannituba
+🧽	pesukäsn|imav|pesemine|poorne|svamm
+🧯	tulekustuti|kustutamine|summutamine|tuli
+🛒	ostukäru|käru|ostma|ostud|poodlemine
+🚬	sigaret|suits|suitsetama|suitsetamine
+⚰️	kirst|surm|surnud|vampiir
+🪦	hauakivi|haud|kalmistu|surnuaed
+⚱️	tuhaurn|matus|surm|urn
+🧿	nazari amulett|amulett|helmes|kuri silm|nazari silm|talisman
+🪬	hamsa|amulett|fatima|kaitse|käsi|mary|miriam|õnn
+🗿	moai|kuju|nägu
+🪧	plakat|meeleavaldus|protest|silt
+🪪	id-kaart|dokument|id|litsents|luba|sisselogimisteave|turve
+🏧	pangaautomaat|märk|pank|silt|sularaha|teller
+🚮	prügikasti silt|praht|prügikast
+🚰	joogivesi|joodav|vesi
+♿	ratastool|juurdepääs
+🚹	meeste-wc|mees|meeste|tualett|vets|wc
+🚺	naiste-wc|naine|naiste|tualett|vets|wc
+🚻	tualett|wc
+🚼	beebi sümbol|beebi|imik|mähe
+🚾	wc|tualett|vesi
+🛂	passikontroll|kontroll|pass
+🛃	toll
+🛄	pagasi kättesaamine|kättesaamine|pagas
+🛅	hoiukapid|kapp|pagas
+⚠️	hoiatus|ettevaatust
+🚸	lapsed teel|jalakäija|laps|liiklus|tänav
+⛔	sisenemine keelatud|keelatud|liiklus|sisenemine
+🚫	keelatud|sisenemine
+🚳	jalgrattad keelatud|jalgratas|keelatud|sõiduk
+🚭	suitsetamine keelatud|keelatud|suitsetamine
+🚯	risustamine keelatud|keelatud|risustamine
+🚱	joomiseks kõlbmatu vesi|joodav|keelatud|vesi
+🚷	jalakäijad keelatud|jalakäija|keelatud
+📵	telefonid on keelatud|ei|keelatud|mobiil|telefon
+🔞	alla 18-aastastele keelatud|18|alaealine|kaheksateist|keelatud|vanusepiirang
+☢️	radioaktiivne|oht
+☣️	bioloogiline oht|bioloogiline|oht|sümbol
+⬆️	nool üles|nool|põhi|suund
+↗️	nool üles paremale|kirre|nool|suund
+➡️	nool paremale|ida|nool|suund
+↘️	nool alla paremale|kagu|nool|suund
+⬇️	nool alla|lõuna|nool|suund
+↙️	nool alla vasakule|edel|nool|suund
+⬅️	nool vasakule|lääs|nool|suund
+↖️	nool üles vasakule|loe|nool|suund
+↕️	nool üles-alla|nool
+↔️	nool paremale-vasakule|nool
+↩️	kaardus nool vasakule|nool|vasak
+↪️	kaardus nool paremale|nool|parem
+⤴️	kaardus nool üles|nool|üles
+⤵️	kaardus nool alla|alla|nool
+🔃	vertikaalsed nooled päripäeva|laadimine|nool|päripäeva
+🔄	nooled vastupäeva|nool|vastupäeva
+🔙	nool back|nool|tagasi
+🔚	nool end|lõpp|nool
+🔛	nool on!|märk|nool|on!|sees
+🔜	nool soon|nool|varsti
+🔝	nool top|nool|üles
+🛐	pühakoda|palvetamine|usk
+⚛️	aatomi sümbol|aatom|ateist
+🕉️	hinduism|hindu|usk
+✡️	taaveti täht|judaism|juut|taavet|täht|usk
+☸️	dharma ratas|budism|dharma|ratas|usk
+☯️	yin-yang|taoism|usk|yang|yin
+✝️	ladina rist|kristlus|rist|usk
+☦️	õigeusu rist|kristlus|rist|usk
+☪️	täht ja kuusirp|islam|moslem|usk
+☮️	rahu sümbol|rahu
+🕎	menoraa|hanukkah|judaism|küünlajalg|religioon|usk
+🔯	punktiga kuusnurkne täht|judaism|kuusnurkne|õnn|punktiga|täht
+🪯	khanda|deg|fateh|khalsa|religioon|sikh|sikhism|tegh
+♈	jäär|sodiaak
+♉	sõnn|sodiaak
+♊	kaksikud|sodiaak
+♋	vähk|sodiaak
+♌	lõvi|sodiaak
+♍	neitsi|sodiaak
+♎	kaalud|sodiaak
+♏	skorpion|sodiaak
+♐	ambur|sodiaak
+♑	kaljukits|sodiaak
+♒	veevalaja|sodiaak
+♓	kalad|sodiaak
+⛎	maokandja|sodiaak
+🔀	juhusliku järjekorra nupp|juhuslik|nool|risti
+🔁	kordamisnupp|kordus|nool|nupp|päripäeva
+🔂	ühe korduse nupp|kordus|nool|nupp|päripäeva|ühe
+▶️	esitusnupp|esitamine|kolmnurk|nool
+⏩	edasikerimisnupp|edasi|kerimine|nool|topelt
+⏭️	järgmise loo nupp|järgmine|kolmnurk|lugu|nool
+⏯️	esitus- ja pausinupp|esitamine|kolmnurk|nool|paus
+◀️	tagurpidi esitamise nupp|kolmnurk|nool|tagasi
+⏪	tagasikerimise nupp|kerimine|kolmnurk|tagasi|topelt
+⏮️	eelmise loo nupp|eelmine|kolmnurk|lugu|nool|stseen
+🔼	ülesnupp|nool|nupp|üles
+⏫	kiirkerimine üles|nool|topelt
+🔽	allanupp|alla|nool|nupp
+⏬	kiirkerimine alla|alla|nool|topelt
+⏸️	pausinupp|nupp|paus|topelt|vertikaalne
+⏹️	peatamisnupp|nupp|ruut|stopp
+⏺️	salvestusnupp|ring|salvestamine
+⏏️	väljutamisnupp|nupp|välja
+🎦	kino|film|kaamera
+🔅	tuhmistamisnupp|eredus|hämar|tuhm
+🔆	ereduse nupp|ere|eredus
+📶	levi|antenn|mobiil|signaal|telefon
+🛜	juhtmevaba|arvuti|internet|nutitelefon|pääsupunkt|ruuter|ühendus|võrk|wifi|wlan
+📳	värinarežiim|mobiil|režiim|telefon|värin
+📴	väljalülitatud mobiiltelefon|mobiil|telefon|väljas
+♀️	naisesümbol|naine|sümbol
+♂️	mehesümbol|mees|sümbol
+⚧️	transsoolisuse sümbol|transsoolisus
+✖️	korrutamine|korrutusmärk|tühistama|x
+➕	liitmine|+|matemaatika|pluss|plussmärk
+➖	lahutamine|-|−|kriips|matemaatika|miinus
+➗	jagamine|÷|jagamismärk|märk|matemaatika
+🟰	tugev võrdusmärk|matemaatika|tugev|vastus|võrdsus|võrdusmärk
+♾️	lõpmatus|igavesti|kõikehaarav|lõpmatu
+‼️	topelthüüumärk|!|!!|hüüumärk|kirjavahemärk|märk|topelt
+⁉️	küsimärgiga hüüumärk|!|!?|?|hüüumärk|küsimärk
+❓	punane küsimärk|?|kirjavahemärk|küsimärk|küsimus
+❔	valge küsimärk|?|kirjavahemärk|küsimärk|küsimus
+❕	valge hüüumärk|!|hüüumärk
+❗	punane hüüumärk|!|hüüumärk|kirjavahemärk
+〰️	laineline kriips|kirjavahemärk|kriips|laineline
+💱	valuutavahetus|pank|raha|vahetus|valuuta
+💲	suur dollarimärk|dollar|raha|valuuta
+⚕️	meditsiinisümbol|asklepios|meditsiin
+♻️	taaskasutuse sümbol|nooled|sümbol|taaskasutus
+⚜️	prantsuse liilia|bourbonide liilia|fleur-de-lis|rüütlid
+🔱	kolmhargi sümbol|ankur|embleem|kolmhark|laev|poseidon|tööriist
+📛	nimesilt|märk|nimi
+🔰	algaja sümbol|algaja|kollane|leht|roheline
+⭕	seest tühi punane ringjoon|o|rõngas|suur ringjoon
+✅	märkenupp|✓|korras|linnuke|märge|nupp|tehtud|valmis
+☑️	märgitud ruut|✓|hääletus|linnuke|märge|märgitud|ruut|tehtud
+✔️	märge|✓|linnuke|märgitud|suur|tehtud
+❌	rist|×|ei|korrutamine|korrutusmärk|x
+❎	korrutusmärgiga nupp|×|korrutus|märk|nupp|ruut|x
+➰	silmus|lokk
+➿	topeltsilmus|silmus|topelt
+〽️	osa vaheldumise märk|märk|osa
+✳️	kaheksa tipuga tärn|*|tärn
+✴️	kaheksa tipuga täht|*|täht
+❇️	sädelus|*
+©️	autoriõigus|c
+®️	registreeritud|r
+™️	kaubamärk|märk
+🫟	plärakas|holi|plekk|pritse|värv
+*️⃣	klahv: *|klahv
+0️⃣	klahv: 0|0|klahv|null
+1️⃣	klahv: 1|1|klahv|üks
+2️⃣	klahv: 2|2|kaks|klahv
+3️⃣	klahv: 3|3|klahv|kolm
+4️⃣	klahv: 4|4|klahv|neli
+5️⃣	klahv: 5|5|klahv|viis
+6️⃣	klahv: 6|6|klahv|kuus
+7️⃣	klahv: 7|7|klahv|seitse
+8️⃣	klahv: 8|8|kaheksa|klahv
+9️⃣	klahv: 9|9|klahv|üheksa
+🔟	klahv: 10|klahv
+🔠	ladina suurtähed|abcd|ladina|suurtähed|tähed
+🔡	ladina väiketähed|abcd|ladina|tähed|väiketähed
+🔢	numbrid|1234
+🔣	sümbolid|sisestus
+🔤	ladina tähed|abc|ladina|tähed|tähestik
+🅰️	nupp a (veregrupp)|nupp|tüüp|veri
+🆎	nupp ab (veregrupp)|ab|nupp|tüüp|veri
+🅱️	nupp b (veregrupp)|b|nupp|tüüp|veri
+🆑	nupp cl|cl|nupp
+🆒	nupp cool|cool|lahe|nupp
+🆓	nupp free|free|nupp|tasuta
+ℹ️	teabeallikas|i|info|teave
+🆔	nupp id|id|identiteet|nupp
+Ⓜ️	m ringis|m|ring
+🆕	nupp new|new|nupp|uus
+🆖	nupp ng|ng|nupp
+🅾️	nupp 0 (veregrupp)|nupp|o|tüüp|veri
+🆗	nupp ok|ok
+🅿️	nupp p|nupp|p|parkimine|parkla
+🆘	nupp sos|abi|appi|sos
+🆙	nupp up!|märk|üles
+🆚	nupp vs|nupp|versus|vs
+🈁	jaapani nupp "siin"|"siin"|jaapani keel|katakana
+🈂️	jaapani nupp "teenustasu"|"teenustasu"|jaapani keel|katakana
+🈷️	jaapani nupp "kuutasu"|"kuutasu"|ideogramm|jaapani keel
+🈶	jaapani nupp "pole tasuta"|"pole tasuta"|ideogramm|jaapani keel
+🈯	jaapani nupp "reserveeritud"|"reserveeritud"|ideogramm|jaapani keel
+🉐	jaapani nupp "soodne"|"soodne"|ideogramm|jaapani keel
+🈹	jaapani nupp "allahindlus"|"allahindlus"|ideogramm|jaapani keel
+🈚	jaapani nupp "tasuta"|"tasuta"|ideogramm|jaapani keel
+🈲	jaapani nupp "keelatud"|"keelatud"|ideogramm|jaapani keel
+🉑	jaapani nupp "vastuvõetav"|"vastuvõetav"|ideogramm|jaapani keel
+🈸	jaapani nupp "rakendus"|"rakendus"|ideogramm|jaapani keel
+🈴	jaapani nupp "sooritatud"|"sooritatud"|ideogramm|jaapani keel
+🈳	jaapani nupp "vaba"|"vaba"|ideogramm|jaapani keel
+㊗️	jaapani nupp "õnnitlused"|"õnnitlused"|ideogramm|jaapani keel
+㊙️	jaapani nupp "saladus"|"saladus"|ideogramm|jaapani keel
+🈺	jaapani nupp "avatud"|"avatud"|ideogramm|jaapani keel
+🈵	jaapani nupp "pole vaba"|"pole vaba"|ideogramm|jaapani keel
+🔴	punane ring|geomeetria|punane|ring
+🟠	oranž ring|kera|oranž|ring
+🟡	kollane ring|kera|kollane|ring
+🟢	roheline ring|kera|ring|roheline
+🔵	sinine ring|geomeetria|ring|sinine
+🟣	lilla ring|kera|lilla|ring
+🟤	pruun ring|kera|pruun|ring
+⚫	must ring|geomeetria|must|ring
+⚪	valge ring|geomeetria|ring|valge
+🟥	punane ruut|nelinurk|punane|ruut
+🟧	oranž ruut|nelinurk|oranž|ruut
+🟨	kollane ruut|kollane|nelinurk|ruut
+🟩	roheline ruut|nelinurk|roheline|ruut
+🟦	sinine ruut|nelinurk|ruut|sinine
+🟪	lilla ruut|lilla|nelinurk|ruut
+🟫	pruun ruut|nelinurk|pruun|ruut
+⬛	suur must ruut|geomeetria|must|ruut|suur
+⬜	suur valge ruut|geomeetria|ruut|suur|valge
+◼️	keskmine must ruut|geomeetria|ruut
+◻️	keskmine valge ruut|geomeetria|ruut
+◾	väiksem must ruut|geomeetria|keskmine|must|ruut|väike
+◽	väiksem valge ruut|geomeetria|ruut
+▪️	väike must ruut|geomeetria|ruut
+▫️	väike valge ruut|geomeetria|ruut|väike|valge
+🔶	suur oranž romb|geomeetria|oranž|suur|teemant
+🔷	suur sinine romb|geomeetria|romb|sinine|teemant
+🔸	väike oranž romb|geomeetria|oranž|romb|teemant
+🔹	väike sinine romb|geomeetria|romb|sinine|teemant
+🔺	punane kolmnurk|geomeetria|punane|üles
+🔻	punane tagurpidi kolmnurk|alla|geomeetria|punane
+💠	punktiga romb|geomeetria|koomiks|romb|sees|teemant
+🔘	raadionupp|geomeetria|nupp|raadio
+🔳	valge ruudukujuline nupp|geomeetria|nupp|piirjoon|ruut
+🔲	must ruudukujuline nupp|geomeetria|nupp|piirjoon|ruut
+🏁	ruudulipp|finiš|lipp|lipud|mäng|ralli|ruuduline|sport|võidusõit|võit
+🚩	kolmnurkne lipp|kolmnurk|lipp
+🎌	ristatud lipud|jaapan|lipp|pidu|risti
+🏴	must lipp|lehvimine|lipp
+🏳️	valge lipp|lehvimine|lipp
+🏳️‍🌈	vikerkaarelipp|lipp|vikerkaar
+🏳️‍⚧️	transsoolisuse lipp|helesinine|lipp|roosa|transsoolisus|valge
+🏴‍☠️	piraadilipp|piraat|röövimine|varandus
+🇦🇨	lipp: ascensioni saar|lipp
+🇦🇩	lipp: andorra|lipp
+🇦🇪	lipp: araabia ühendemiraadid|lipp
+🇦🇫	lipp: afganistan|lipp
+🇦🇬	lipp: antigua ja barbuda|lipp
+🇦🇮	lipp: anguilla|lipp
+🇦🇱	lipp: albaania|lipp
+🇦🇲	lipp: armeenia|lipp
+🇦🇴	lipp: angola|lipp
+🇦🇶	lipp: antarktika|lipp
+🇦🇷	lipp: argentina|lipp
+🇦🇸	lipp: ameerika samoa|lipp
+🇦🇹	lipp: austria|lipp
+🇦🇺	lipp: austraalia|lipp
+🇦🇼	lipp: aruba|lipp
+🇦🇽	lipp: ahvenamaa|lipp
+🇦🇿	lipp: aserbaidžaan|lipp
+🇧🇦	lipp: bosnia ja hertsegoviina|lipp
+🇧🇧	lipp: barbados|lipp
+🇧🇩	lipp: bangladesh|lipp
+🇧🇪	lipp: belgia|lipp
+🇧🇫	lipp: burkina faso|lipp
+🇧🇬	lipp: bulgaaria|lipp
+🇧🇭	lipp: bahrein|lipp
+🇧🇮	lipp: burundi|lipp
+🇧🇯	lipp: benin|lipp
+🇧🇱	lipp: saint-barthélemy|lipp
+🇧🇲	lipp: bermuda|lipp
+🇧🇳	lipp: brunei|lipp
+🇧🇴	lipp: boliivia|lipp
+🇧🇶	lipp: kariibi madalmaad|lipp
+🇧🇷	lipp: brasiilia|lipp
+🇧🇸	lipp: bahama|lipp
+🇧🇹	lipp: bhutan|lipp
+🇧🇻	lipp: bouvet’ saar|lipp
+🇧🇼	lipp: botswana|lipp
+🇧🇾	lipp: valgevene|lipp
+🇧🇿	lipp: belize|lipp
+🇨🇦	lipp: kanada|lipp
+🇨🇨	lipp: kookossaared|lipp
+🇨🇩	lipp: kongo dv|lipp
+🇨🇫	lipp: kesk-aafrika vabariik|lipp
+🇨🇬	lipp: kongo vabariik|lipp
+🇨🇭	lipp: šveits|lipp
+🇨🇮	lipp: elevandiluurannik|lipp
+🇨🇰	lipp: cooki saared|lipp
+🇨🇱	lipp: tšiili|lipp
+🇨🇲	lipp: kamerun|lipp
+🇨🇳	lipp: hiina|lipp
+🇨🇴	lipp: colombia|lipp
+🇨🇵	lipp: clippertoni saar|lipp
+🇨🇶	lipp: sark|lipp
+🇨🇷	lipp: costa rica|lipp
+🇨🇺	lipp: kuuba|lipp
+🇨🇻	lipp: roheneemesaared|lipp
+🇨🇼	lipp: curaçao|lipp
+🇨🇽	lipp: jõulusaar|lipp
+🇨🇾	lipp: küpros|lipp
+🇨🇿	lipp: tšehhi|lipp
+🇩🇪	lipp: saksamaa|lipp
+🇩🇬	lipp: diego garcia|lipp
+🇩🇯	lipp: djibouti|lipp
+🇩🇰	lipp: taani|lipp
+🇩🇲	lipp: dominica|lipp
+🇩🇴	lipp: dominikaani vabariik|lipp
+🇩🇿	lipp: alžeeria|lipp
+🇪🇦	lipp: ceuta ja melilla|lipp
+🇪🇨	lipp: ecuador|lipp
+🇪🇪	lipp: eesti|lipp
+🇪🇬	lipp: egiptus|lipp
+🇪🇭	lipp: lääne-sahara|lipp
+🇪🇷	lipp: eritrea|lipp
+🇪🇸	lipp: hispaania|lipp
+🇪🇹	lipp: etioopia|lipp
+🇪🇺	lipp: euroopa liit|lipp
+🇫🇮	lipp: soome|lipp
+🇫🇯	lipp: fidži|lipp
+🇫🇰	lipp: falklandi saared|lipp
+🇫🇲	lipp: mikroneesia|lipp
+🇫🇴	lipp: fääri saared|lipp
+🇫🇷	lipp: prantsusmaa|lipp
+🇬🇦	lipp: gabon|lipp
+🇬🇧	lipp: ühendkuningriik|lipp
+🇬🇩	lipp: grenada|lipp
+🇬🇪	lipp: gruusia|lipp
+🇬🇫	lipp: prantsuse guajaana|lipp
+🇬🇬	lipp: guernsey|lipp
+🇬🇭	lipp: ghana|lipp
+🇬🇮	lipp: gibraltar|lipp
+🇬🇱	lipp: gröönimaa|lipp
+🇬🇲	lipp: gambia|lipp
+🇬🇳	lipp: guinea|lipp
+🇬🇵	lipp: guadeloupe|lipp
+🇬🇶	lipp: ekvatoriaal-guinea|lipp
+🇬🇷	lipp: kreeka|lipp
+🇬🇸	lipp: lõuna-georgia ja lõuna-sandwichi saared|lipp
+🇬🇹	lipp: guatemala|lipp
+🇬🇺	lipp: guam|lipp
+🇬🇼	lipp: guinea-bissau|lipp
+🇬🇾	lipp: guyana|lipp
+🇭🇰	lipp: hongkongi erihalduspiirkond|lipp
+🇭🇲	lipp: heardi ja mcdonaldi saared|lipp
+🇭🇳	lipp: honduras|lipp
+🇭🇷	lipp: horvaatia|lipp
+🇭🇹	lipp: haiti|lipp
+🇭🇺	lipp: ungari|lipp
+🇮🇨	lipp: kanaari saared|lipp
+🇮🇩	lipp: indoneesia|lipp
+🇮🇪	lipp: iirimaa|lipp
+🇮🇱	lipp: iisrael|lipp
+🇮🇲	lipp: mani saar|lipp
+🇮🇳	lipp: india|lipp
+🇮🇴	lipp: briti india ookeani ala|lipp
+🇮🇶	lipp: iraak|lipp
+🇮🇷	lipp: iraan|lipp
+🇮🇸	lipp: island|lipp
+🇮🇹	lipp: itaalia|lipp
+🇯🇪	lipp: jersey|lipp
+🇯🇲	lipp: jamaica|lipp
+🇯🇴	lipp: jordaania|lipp
+🇯🇵	lipp: jaapan|lipp
+🇰🇪	lipp: keenia|lipp
+🇰🇬	lipp: kõrgõzstan|lipp
+🇰🇭	lipp: kambodža|lipp
+🇰🇮	lipp: kiribati|lipp
+🇰🇲	lipp: komoorid|lipp
+🇰🇳	lipp: saint kitts ja nevis|lipp
+🇰🇵	lipp: põhja-korea|lipp
+🇰🇷	lipp: lõuna-korea|lipp
+🇰🇼	lipp: kuveit|lipp
+🇰🇾	lipp: kaimanisaared|lipp
+🇰🇿	lipp: kasahstan|lipp
+🇱🇦	lipp: laos|lipp
+🇱🇧	lipp: liibanon|lipp
+🇱🇨	lipp: saint lucia|lipp
+🇱🇮	lipp: liechtenstein|lipp
+🇱🇰	lipp: sri lanka|lipp
+🇱🇷	lipp: libeeria|lipp
+🇱🇸	lipp: lesotho|lipp
+🇱🇹	lipp: leedu|lipp
+🇱🇺	lipp: luksemburg|lipp
+🇱🇻	lipp: läti|lipp
+🇱🇾	lipp: liibüa|lipp
+🇲🇦	lipp: maroko|lipp
+🇲🇨	lipp: monaco|lipp
+🇲🇩	lipp: moldova|lipp
+🇲🇪	lipp: montenegro|lipp
+🇲🇫	lipp: saint-martin|lipp
+🇲🇬	lipp: madagaskar|lipp
+🇲🇭	lipp: marshalli saared|lipp
+🇲🇰	lipp: põhja-makedoonia|lipp
+🇲🇱	lipp: mali|lipp
+🇲🇲	lipp: myanmar (birma)|lipp
+🇲🇳	lipp: mongoolia|lipp
+🇲🇴	lipp: macau erihalduspiirkond|lipp
+🇲🇵	lipp: põhja-mariaanid|lipp
+🇲🇶	lipp: martinique|lipp
+🇲🇷	lipp: mauritaania|lipp
+🇲🇸	lipp: montserrat|lipp
+🇲🇹	lipp: malta|lipp
+🇲🇺	lipp: mauritius|lipp
+🇲🇻	lipp: maldiivid|lipp
+🇲🇼	lipp: malawi|lipp
+🇲🇽	lipp: mehhiko|lipp
+🇲🇾	lipp: malaisia|lipp
+🇲🇿	lipp: mosambiik|lipp
+🇳🇦	lipp: namiibia|lipp
+🇳🇨	lipp: uus-kaledoonia|lipp
+🇳🇪	lipp: niger|lipp
+🇳🇫	lipp: norfolk|lipp
+🇳🇬	lipp: nigeeria|lipp
+🇳🇮	lipp: nicaragua|lipp
+🇳🇱	lipp: holland|lipp
+🇳🇴	lipp: norra|lipp
+🇳🇵	lipp: nepal|lipp
+🇳🇷	lipp: nauru|lipp
+🇳🇺	lipp: niue|lipp
+🇳🇿	lipp: uus-meremaa|lipp
+🇴🇲	lipp: omaan|lipp
+🇵🇦	lipp: panama|lipp
+🇵🇪	lipp: peruu|lipp
+🇵🇫	lipp: prantsuse polüneesia|lipp
+🇵🇬	lipp: paapua uus-guinea|lipp
+🇵🇭	lipp: filipiinid|lipp
+🇵🇰	lipp: pakistan|lipp
+🇵🇱	lipp: poola|lipp
+🇵🇲	lipp: saint-pierre ja miquelon|lipp
+🇵🇳	lipp: pitcairni saared|lipp
+🇵🇷	lipp: puerto rico|lipp
+🇵🇸	lipp: palestiina alad|lipp
+🇵🇹	lipp: portugal|lipp
+🇵🇼	lipp: belau|lipp
+🇵🇾	lipp: paraguay|lipp
+🇶🇦	lipp: katar|lipp
+🇷🇪	lipp: réunion|lipp
+🇷🇴	lipp: rumeenia|lipp
+🇷🇸	lipp: serbia|lipp
+🇷🇺	lipp: venemaa|lipp
+🇷🇼	lipp: rwanda|lipp
+🇸🇦	lipp: saudi araabia|lipp
+🇸🇧	lipp: saalomoni saared|lipp
+🇸🇨	lipp: seišellid|lipp
+🇸🇩	lipp: sudaan|lipp
+🇸🇪	lipp: rootsi|lipp
+🇸🇬	lipp: singapur|lipp
+🇸🇭	lipp: saint helena|lipp
+🇸🇮	lipp: sloveenia|lipp
+🇸🇯	lipp: svalbard ja jan mayen|lipp
+🇸🇰	lipp: slovakkia|lipp
+🇸🇱	lipp: sierra leone|lipp
+🇸🇲	lipp: san marino|lipp
+🇸🇳	lipp: senegal|lipp
+🇸🇴	lipp: somaalia|lipp
+🇸🇷	lipp: suriname|lipp
+🇸🇸	lipp: lõuna-sudaan|lipp
+🇸🇹	lipp: são tomé ja príncipe|lipp
+🇸🇻	lipp: el salvador|lipp
+🇸🇽	lipp: sint maarten|lipp
+🇸🇾	lipp: süüria|lipp
+🇸🇿	lipp: svaasimaa|lipp
+🇹🇦	lipp: tristan da cunha|lipp
+🇹🇨	lipp: turks ja caicos|lipp
+🇹🇩	lipp: tšaad|lipp
+🇹🇫	lipp: prantsuse lõunaalad|lipp
+🇹🇬	lipp: togo|lipp
+🇹🇭	lipp: tai|lipp
+🇹🇯	lipp: tadžikistan|lipp
+🇹🇰	lipp: tokelau|lipp
+🇹🇱	lipp: ida-timor|lipp
+🇹🇲	lipp: türkmenistan|lipp
+🇹🇳	lipp: tuneesia|lipp
+🇹🇴	lipp: tonga|lipp
+🇹🇷	lipp: türgi|lipp
+🇹🇹	lipp: trinidad ja tobago|lipp
+🇹🇻	lipp: tuvalu|lipp
+🇹🇼	lipp: taiwan|lipp
+🇹🇿	lipp: tansaania|lipp
+🇺🇦	lipp: ukraina|lipp
+🇺🇬	lipp: uganda|lipp
+🇺🇲	lipp: ühendriikide hajasaared|lipp
+🇺🇳	lipp: ühinenud rahvaste organisatsioon|lipp
+🇺🇸	lipp: ameerika ühendriigid|lipp
+🇺🇾	lipp: uruguay|lipp
+🇺🇿	lipp: usbekistan|lipp
+🇻🇦	lipp: vatikan|lipp
+🇻🇨	lipp: saint vincent ja grenadiinid|lipp
+🇻🇪	lipp: venezuela|lipp
+🇻🇬	lipp: briti neitsisaared|lipp
+🇻🇮	lipp: usa neitsisaared|lipp
+🇻🇳	lipp: vietnam|lipp
+🇻🇺	lipp: vanuatu|lipp
+🇼🇫	lipp: wallis ja futuna|lipp
+🇼🇸	lipp: samoa|lipp
+🇽🇰	lipp: kosovo|lipp
+🇾🇪	lipp: jeemen|lipp
+🇾🇹	lipp: mayotte|lipp
+🇿🇦	lipp: lõuna-aafrika vabariik|lipp
+🇿🇲	lipp: sambia|lipp
+🇿🇼	lipp: zimbabwe|lipp
+🏴󠁧󠁢󠁥󠁮󠁧󠁿	lipp: inglismaa|lipp
+🏴󠁧󠁢󠁳󠁣󠁴󠁿	lipp: šotimaa|lipp
+🏴󠁧󠁢󠁷󠁬󠁳󠁿	lipp: wales|lipp

@@ -51,9 +51,34 @@ class Dictionary private constructor(val language: String, private val b: ByteBu
     fun complete(prefix: String, limit: Int): List<Word> {
         val start = find(fold(prefix))
         if (start < 0) return emptyList()
+        return best(listOf(start), limit)
+    }
+
+    /**
+     * T9: the words whose letters are, one by one, among [groups] (each the folded letters
+     * of a key: "abc", "def"), most frequent first; words of just that length, or when there
+     * are none the most frequent longer ones starting that way.
+     */
+    fun keyed(groups: List<String>, limit: Int): List<Word> {
+        var level = listOf(root to 255)
+        for (g in groups) {
+            val next = ArrayList<Pair<Int, Int>>()
+            for ((node, _) in level) children(node) { ch, best, child -> if (ch in g) next += child to best }
+            // The branches with the most frequent words below them are enough.
+            level = if (next.size > MAX_KEYED) next.sortedByDescending { it.second }.take(MAX_KEYED) else next
+            if (level.isEmpty()) return emptyList()
+        }
+        val exact = ArrayList<Word>()
+        for ((node, _) in level) words(node) { w, q -> exact += Word(w, q) }
+        if (exact.isNotEmpty()) return exact.sortedByDescending { it.frequency }.take(limit)
+        return best(level.map { it.first }, limit)
+    }
+
+    /** The [limit] most frequent words at or below the nodes [starts]. */
+    private fun best(starts: List<Int>, limit: Int): List<Word> {
         // Best first: each branch knows the highest frequency below it.
         val queue = PriorityQueue<Long>(64, reverseOrder())
-        queue.add(entry(255, start, isNode = true))
+        for (start in starts) queue.add(entry(255, start, isNode = true))
         val out = ArrayList<Word>(limit)
         while (queue.isNotEmpty() && out.size < limit) {
             val e = queue.poll()!!
@@ -148,11 +173,32 @@ class Dictionary private constructor(val language: String, private val b: ByteBu
          * Asia (U+0900 to U+109F): there they are vowels ("मैं" keeps ै and ं), and each has its key.
          * Must match fold() in tools/dict/build.py.
          */
+        /**
+         * The Hangul compatibility letters ㄱ…ㅣ (U+3131…U+3163) as the jamo NFD gives
+         * syllables: consonants as initials, vowels as vowels; the double finals (ㄳ) as is.
+         */
+        private val JAMO: CharArray = run {
+            val initials = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
+            CharArray(0x3163 - 0x3131 + 1) { i ->
+                val c = (0x3131 + i).toChar()
+                when {
+                    c >= 'ㅏ' -> (0x1161 + (c - 'ㅏ')).toChar()
+                    initials.indexOf(c) >= 0 -> (0x1100 + initials.indexOf(c)).toChar()
+                    else -> c
+                }
+            }
+        }
+
+        /** Branches followed at once by [keyed]. */
+        private const val MAX_KEYED = 3000
+
         fun fold(word: String): String {
             val d = Normalizer.normalize(word, Normalizer.Form.NFD)
             val out = StringBuilder(d.length)
             for (c in d) {
                 if (c == '\'' || c == '’') continue
+                // A Korean letter typed alone (ㄱ, ㅏ) reads as the start of a syllable (ᄀ, ᅡ).
+                if (c in '\u3131'..'\u3163') { out.append(JAMO[c - '\u3131']); continue }
                 if (Character.getType(c) == Character.NON_SPACING_MARK.toInt() && c !in '\u0900'..'\u109F') continue
                 out.append(c)
             }

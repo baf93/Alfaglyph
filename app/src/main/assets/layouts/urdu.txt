@@ -1,0 +1,78 @@
+# Urdu: the phonetic layout of xkeyboard-config (MIT licence; tools/layouts/xkb.py
+# symbols/pk urd-phonetic): letters on the Latin keys that sound like them. Right to
+# left, no capitals; Shift gives the aspirate and retroflex letters and the vowel marks.
+name = اردو
+languages = ur
+direction = rtl
+case = none
+base = common
+
+[letters]
+ق و ع ر ت ے ء ی ہ پ
+ا س د ف گ ح ج ک ل
+!shift*1.5 ز ش چ ط ب ن م !delete*1.5
+!symbols*1.5 !emoji ، ۔ !space*4 !enter*1.5
+
+[shift]
+ق = ْ
+و = ؤ
+ع = ٰ
+ر = ڑ
+ت = ٹ
+ے = َ
+ء = ئ
+ی = ِ
+ہ = ۃ
+پ = ُ
+ا = آ
+س = ص
+د = ڈ
+ف = ّ
+گ = غ
+ح = ھ
+ج = ض
+ک = خ
+ل = ٔ
+ز = ذ
+ش = ژ
+چ = ث
+ط = ظ
+ن = ں
+م = ٘
+
+[symbols]
+۱ ۲ ۳ ۴ ۵ ۶ ۷ ۸ ۹ ۰
+@ \# Rs _ & - + ( ) /
+!symbols2*1.5 * " ' : ؛ \! ؟ !delete*1.5
+!letters*1.5 ، ۔ !space*5 !enter*1.5
+
+[long]
+ق = ۱ 1
+و = ۲ 2 ؤ
+ع = ۳ 3
+ر = ۴ 4 ڑ
+ت = ۵ 5 ٹ
+ے = ۶ 6 ۓ
+ء = ۷ 7 ئ
+ی = ۸ 8 ئ ي
+ہ = ۹ 9 ۃ ھ
+پ = ۰ 0
+ا = آ أ
+د = ڈ
+ن = ں
+ح = ھ
+ک = خ
+س = ص ث
+ز = ذ ض ظ
+۱ = 1
+۲ = 2
+۳ = 3
+۴ = 4
+۵ = 5
+۶ = 6
+۷ = 7
+۸ = 8
+۹ = 9
+۰ = 0
+۔ = … ، ؟ \! ؛ : ' " « » - @ / ( )
+، = ؛ ؟ ,

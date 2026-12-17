@@ -28,7 +28,10 @@ EXTRA = 4.0
 EXTRA_DOUBLE = 2.0
 SWAP = 3.0
 ERRORS = 0.0
-MAX_EDITS = 1
+HARD = False
+LAST_SLIPS = 0
+AGAIN = 0.5
+EDITS_AT = (5, 8)  # taps from which 2 and 3 slips are allowed (Decoder.maxEdits)
 MAX_TAP = 6.0
 MAX_COST = 16.0
 FAR = 8.0
@@ -98,13 +101,19 @@ def spatial(tap, ch):
     return 0.5 * (dx * dx + dy * dy)
 
 
+def max_edits(n):
+    """Slips allowed in a word of n taps: one in a short word, more in a long one."""
+    return 1 if n < EDITS_AT[0] else 2 if n < EDITS_AT[1] else 3
+
+
 def decode(d, taps, limit=3):
-    """Same search as Decoder.kt: taps against the trie, with at most one slip."""
+    """Same search as Decoder.kt: taps against the trie, with max_edits(n) slips at most."""
     n = len(taps)
     found = {}
     frontier = [(d.root, 0, 0.0, 0, "")]
     seen = {}
-    for _ in range(n + MAX_EDITS + 1):
+    most = max_edits(n)
+    for _ in range(n + most + 1):
         if not frontier:
             break
         nxt = []
@@ -132,7 +141,7 @@ def decode(d, taps, limit=3):
                     c = spatial(tap, ch)
                     if c < MAX_TAP:
                         push((child, t + 1, cost + c, edits, ch))
-                if edits < MAX_EDITS:
+                if edits < most:
                     # A letter left out: cheaper when it doubles the one before ("helo").
                     push((child, t, cost + (OMIT_DOUBLE if ch == last else OMIT), edits + 1, ch))
                     # Two letters swapped ("teh"): this letter on the next tap, the next on this one.
@@ -143,7 +152,7 @@ def decode(d, taps, limit=3):
                                 c2 = spatial(tap, ch2)
                                 if c2 < MAX_TAP:
                                     push((child2, t + 2, cost + c1 + c2 + SWAP, edits + 1, ch2))
-            if tap is not None and edits < MAX_EDITS:
+            if tap is not None and edits < most:
                 # A tap too many: cheaper when it repeats the letter before ("helllo").
                 extra = EXTRA_DOUBLE if last and spatial(tap, last) < 1.0 else EXTRA
                 push((node, t + 1, cost + extra, edits + 1, last))
@@ -157,18 +166,40 @@ def taps_for(f, rnd, noise, errors):
     """
     Taps for the folded word f: Gaussian noise around each key, and with probability
     errors one slip: a letter left out, a letter doubled, or two letters swapped.
+    With HARD (--hard), a slip can also be a tap on a key next to the right one, and
+    after each slip another one comes with probability AGAIN, at most one in three
+    letters: the "several letters wrong" a hurried thumb makes.
     """
     letters = list(f)
-    if errors and rnd.random() < errors and len(letters) >= 3:
-        kind = rnd.choice(["omit", "omit", "double", "swap"])
+    near = []  # positions tapped on a neighbouring key
+    slips = 0
+    while errors and len(letters) >= 3 and rnd.random() < (errors if slips == 0 else AGAIN):
+        if slips and slips >= len(f) // 3:
+            break  # at most one slip in three letters
+        kinds = ["omit", "omit", "double", "swap"] + (["near", "near"] if HARD else [])
+        kind = rnd.choice(kinds)
         i = rnd.randrange(len(letters) - 1)
         if kind == "omit":
             del letters[i + 1]
         elif kind == "double":
             letters.insert(i, letters[i])
-        else:
+        elif kind == "swap":
             letters[i], letters[i + 1] = letters[i + 1], letters[i]
+        else:
+            letters[i] = neighbour(letters[i], rnd)
+        slips += 1
+        if not HARD:
+            break
+    global LAST_SLIPS
+    LAST_SLIPS = slips
     return [(rnd.gauss(KEYS[ch][0], noise * KW), rnd.gauss(KEYS[ch][1], noise * KH)) for ch in letters]
+
+
+def neighbour(ch, rnd):
+    """A key next to ch's (the ones whose centres are within 1.2 key widths)."""
+    x, y = KEYS[ch]
+    near = [k for k, (a, b) in KEYS.items() if k != ch and math.hypot(a - x, (b - y) / KH) < 1.2]
+    return rnd.choice(near) if near else ch
 
 
 def decode_scored(d, taps, limit=3):
@@ -219,20 +250,22 @@ def autocorrect_report(d, rnd, sample, noise, oov):
                 continue  # only unknown words typed right
             got = decode_scored(d, taps)
             if not got:
-                out.append((99, 0, False)); continue
+                out.append((99, 0, False, len(f))); continue
             gap = got[1][1] - got[0][1] if len(got) > 1 else 99
-            out.append((got[0][1] - literal_cost(taps, typed), gap, fold(got[0][0]) == f))
+            out.append((got[0][1] - literal_cost(taps, typed), gap, fold(got[0][0]) == f, len(typed)))
         return out
     typo = cases(sample, True)
     kept = cases(oov, False)
     print(f"typos {len(typo)}, unknown words typed on purpose {len(kept)}")
-    print("    D     M   fixed  wrong  unknown spoilt")
-    for t in (-0.5, 0, 0.5, 1):
-        for m in (0.5, 0.7, 1):
-            fixed = sum(1 for b, g, r in typo if b <= t and g >= m and r)
-            wrong = sum(1 for b, g, r in typo if b <= t and g >= m and not r)
-            spoilt = sum(1 for b, g, r in kept if b <= t and g >= m)
-            print(f"{t:5} {m:5} {100 * fixed / len(typo):6.1f}% {100 * wrong / len(typo):5.1f}% {100 * spoilt / max(1, len(kept)):6.1f}%")
+    print("    D     M  long   fixed  wrong  unknown spoilt")
+    for t in (-0.5, 0, 0.5):
+        for m in (0.2, 0.7):
+            for lg in (0, 0.5, 1, 1.5, 2):
+                ok = lambda b, n: b - lg * max(0, n - 4) <= t
+                fixed = sum(1 for b, g, r, n in typo if ok(b, n) and g >= m and r)
+                wrong = sum(1 for b, g, r, n in typo if ok(b, n) and g >= m and not r)
+                spoilt = sum(1 for b, g, r, n in kept if ok(b, n) and g >= m)
+                print(f"{t:5} {m:5} {lg:5} {100 * fixed / len(typo):6.1f}% {100 * wrong / len(typo):5.1f}% {100 * spoilt / max(1, len(kept)):6.1f}%")
 
 
 def main():
@@ -243,12 +276,17 @@ def main():
     ap.add_argument("--text", help="file of sentences to take words from")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--errors", type=float, default=0.0, help="share of words with a slip: letter left out, doubled or swapped")
+    ap.add_argument("--hard", action="store_true", help="slips can be a neighbouring key, and come several to a word (AGAIN)")
+    ap.add_argument("--edits-at", default="5,8", help="taps from which 2 and 3 slips are allowed")
     ap.add_argument("--uniform", type=int, help="draw evenly from the N most frequent words instead")
     ap.add_argument("--autocorrect", metavar="WORDS_TSV", help="report autocorrect thresholds; rare words of this words.tsv are the unknown words typed on purpose")
     args = ap.parse_args()
     rnd = random.Random(args.seed)
-    global ERRORS
+    global ERRORS, HARD
     ERRORS = args.errors
+    HARD = args.hard
+    global EDITS_AT
+    EDITS_AT = tuple(int(x) for x in args.edits_at.split(','))
     d = Dict(args.dict)
 
     if args.text:

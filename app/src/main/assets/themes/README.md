@@ -15,7 +15,7 @@ action = #7FB2FF        # the enter key
 key.radius = 8dp
 ```
 
-Colours: `#RRGGBB`, `#AARRGGBB` (with transparency), or a colour from the wallpaper on Android 12+
+Colours: `#RRGGBB`, `#AARRGGBB` (with transparency), the short `#RGB` and `#ARGB`, or a colour from the wallpaper on Android 12+
 such as `@system:accent1_600`, with a fallback for older phones: `@system:accent1_600 | #1A73E8`
 (families `accent1`, `accent2`, `accent3`, `neutral1`, `neutral2`; shades `0`, `10`, `50`, `100` … `1000`).
 
@@ -23,6 +23,7 @@ such as `@system:accent1_600`, with a fallback for older phones: `@system:accent
 |---|---|---|
 | `background` | behind the keys | light grey |
 | `strip`, `strip.text` | the bar above the keys | as `background`, `key.text` |
+| `strip.selected`, `strip.selected.text` | the suggestion the space bar will write, in a pill | `action`, `action.text` |
 | `key`, `key.text` | letter keys | white, near black |
 | `key.hint` | the small hint in the corner of a key | `key.text` at 45% |
 | `key.pressed` | a key while touched | `special` |
@@ -31,6 +32,7 @@ such as `@system:accent1_600`, with a fallback for older phones: `@system:accent
 | `preview`, `preview.text` | the bubble above the finger | `key`, `key.text` |
 | `popup`, `popup.text` | long-press alternatives | `key`, `key.text` |
 | `popup.selected`, `popup.selected.text` | the alternative under the finger | `action`, white |
+| `handle`, `handle.mark` | the bar that moves the floating keyboard, and the marks on it | `background`, `special.text` at 60% |
 | `shadow` | a thin shadow under each key | none |
 | `border` | an outline around each key | none |
 | `border.width` | thickness of the outline, in dp (0.5–8) | 1 |

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.PointF
 import android.graphics.RectF
 import android.media.AudioManager
 import android.os.Build
@@ -82,6 +83,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         fun onClipboardOpen()
         /** One-handed mode changed from the keyboard: -1 left, 1 right, 0 off, 2 on the side used last. */
         fun onOneHand(side: Int)
+        /** The keys float over the app, or go back to the bottom. */
+        fun onFloating(on: Boolean)
         /**
          * A word swiped over the letters: the finger's path in key coordinates; [caps] 0 as it
          * is, 1 first letter capital (shift once), 2 all capitals (shift locked).
@@ -100,10 +103,19 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val hints: Boolean = true,
         /** Keys narrowed to one side for one hand: -1 left, 1 right, 0 off. Portrait only. */
         val oneHand: Int = 0,
+        /** The keys float over the app (see FloatingFrame): no one-hand mode, no room for the navigation bar. */
+        val floating: Boolean = false,
         /** Words written by sliding over the letters. */
         val swipe: Boolean = true,
         /** A row of digits above the letters. */
         val numberRow: Boolean = false,
+        /** Gestures each user can turn off (see the Gestures page of the settings). */
+        val cursorSlide: Boolean = true,
+        val deleteSlide: Boolean = true,
+        val symbolSlide: Boolean = true,
+        val capsLock: Boolean = true,
+        val selectSlide: Boolean = true,
+        val layoutsPopup: Boolean = true,
     )
 
     private class Box(val key: Key, val rect: RectF) {
@@ -188,7 +200,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         override fun run() {
             if (deleteTouch == null) return
             deleteRepeated = true
-            listener.onDelete()
+            deleteKey()
             deleteDelay = max(30L, deleteDelay - 6)
             handler.postDelayed(this, deleteDelay)
         }
@@ -205,20 +217,24 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         isHapticFeedbackEnabled = true
         contentDescription = context.getString(app.alfaglyph.R.string.a11y_keyboard)
         setOnApplyWindowInsetsListener { _, insets ->
-            val bottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                // With gesture navigation the keyboard window also holds the system's
-                // "hide keyboard" and "switch keyboard" buttons: keep the keys clear of them.
-                max(
-                    insets.getInsets(WindowInsets.Type.navigationBars()).bottom,
-                    insets.getInsets(WindowInsets.Type.tappableElement()).bottom,
-                )
-            } else {
-                @Suppress("DEPRECATION") insets.systemWindowInsetBottom
-            }
-            if (bottom != navInset) { navInset = bottom; requestLayout() }
+            val bottom = bottomOf(insets)
+            // Posted: a layout asked for while the window is being laid out can be lost.
+            if (bottom != navInset) { navInset = bottom; post { requestLayout() } }
             insets
         }
     }
+
+    private fun bottomOf(insets: WindowInsets): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // With gesture navigation the keyboard window also holds the system's
+            // "hide keyboard" and "switch keyboard" buttons: keep the keys clear of them.
+            max(
+                insets.getInsets(WindowInsets.Type.navigationBars()).bottom,
+                insets.getInsets(WindowInsets.Type.tappableElement()).bottom,
+            )
+        } else {
+            @Suppress("DEPRECATION") insets.systemWindowInsetBottom
+        }
 
     /**
      * The languages being written, apart from the keys: the space bar names them and
@@ -236,8 +252,16 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     var lastTapY = 0f
         private set
 
-    /** Where the letter keys are, for the decoder; null before the first layout. */
-    val keyMap: Decoder.Keys get() = keyMapCache ?: buildKeyMap().also { keyMapCache = it }
+    /**
+     * Where the letter keys are, for the decoder. On another page (symbols) it stays the
+     * letters' map: a word ended with a mark from there ("vii?") is corrected like one ended
+     * with a space.
+     */
+    val keyMap: Decoder.Keys get() = keyMapCache ?: (
+        if (pageName == Layout.LETTERS) buildKeyMap().also { lettersKeyMap = it } else lettersKeyMap ?: buildKeyMap()
+    ).also { keyMapCache = it }
+    /** The letters page's map, kept while another page shows; dropped with a new layout. */
+    private var lettersKeyMap: Decoder.Keys? = null
     /** Built again only when the keys move (a new layout, page, size): it is read at every key. */
     private var keyMapCache: Decoder.Keys? = null
 
@@ -275,10 +299,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     fun configure(layout: Layout, theme: Theme, options: Options) {
         this.layout = layout
+        // No capitals in this script: a Shift left on from the last keyboard would show other letters.
+        if (!layout.cased && shift == ShiftState.ONCE) shift = ShiftState.OFF
         this.theme = theme
         textPaint.typeface = theme.typeface
         this.options = options
         locale = layout.languages.firstOrNull()?.let { Locale.forLanguageTag(it) } ?: Locale.getDefault()
+        lettersKeyMap = null
         spaceLabel = layout.shortName()
         writing?.let { (label, l) -> spaceLabel = label; locale = l }
         setPage(pageName)
@@ -355,6 +382,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                         { c, pt, x, y, sz, col -> Icons.keyboard(c, pt, x, y, sz, col, if (side == 0) 1 else 0) }) {
                         feedback(KeyType.SHIFT); showMenu(false); listener.onOneHand(if (side == 0) 2 else 0)
                     },
+                    MenuPanel.Item(ctx.getString(if (options.floating) app.alfaglyph.R.string.menu_docked else app.alfaglyph.R.string.menu_floating),
+                        { c, pt, x, y, sz, col -> Icons.keyboard(c, pt, x, y, sz, col, 0) }) {
+                        feedback(KeyType.SHIFT); showMenu(false); listener.onFloating(!options.floating)
+                    },
                     MenuPanel.Item(ctx.getString(app.alfaglyph.R.string.menu_undo), { c, pt, x, y, sz, col -> Icons.undo(c, pt, x, y, sz, col, redo = false) }) {
                         feedback(KeyType.SHIFT); listener.onUndo()
                     },
@@ -401,6 +432,118 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         relayout()
     }
 
+    /**
+     * Emoji search: the letters typed go to this word, not to the app, and the strip shows the
+     * emoji found for it; a tap writes one. Null when not searching.
+     */
+    var emojiQuery: String? = null
+        private set
+    private var emojiResults: List<String> = emptyList()
+    private var emojiSearch: EmojiSearch? = null
+    /** The languages to look for emoji names in: the IME sets the writing languages. */
+    var emojiLanguages: List<String> = listOf("en")
+    private val searchBox = RectF()
+    // Where each emoji found is drawn on the strip, and which: reused at every frame.
+    private val searchRects = Array(SEARCH_CELLS) { RectF() }
+    private val searchFound = arrayOfNulls<String>(SEARCH_CELLS)
+    private var searchShown = 0
+    private fun searchAt(x: Float, y: Float): String? =
+        (0 until searchShown).firstOrNull { searchRects[it].contains(x, y) }?.let { searchFound[it] }
+
+    private fun startEmojiSearch() {
+        emojiQuery = ""
+        emojiResults = emptyList()
+        showEmoji(false)
+        setPage(Layout.LETTERS)
+        invalidate()
+    }
+
+    /** Ends the search; back to the emoji page, or (a new field) just to the letters. */
+    fun endEmojiSearch(toPanel: Boolean) {
+        if (emojiQuery == null) return
+        emojiQuery = null
+        emojiResults = emptyList()
+        if (toPanel) showEmoji(true) else invalidate()
+    }
+
+    private fun searchType(text: String) {
+        val q = emojiQuery ?: return
+        emojiQuery = (q + text.lowercase()).take(40)
+        findEmoji()
+    }
+
+    private fun findEmoji() {
+        val q = emojiQuery ?: return
+        val search = emojiSearch ?: EmojiSearch(context.assets).also { emojiSearch = it }
+        val found = search.search(q, (emojiLanguages + "en").distinct())
+        // With the skin tone of the last toned emoji chosen in the panel.
+        val panel = emojiPanel
+        val tone = if (panel == null) 0 else recentEmoji.firstNotNullOfOrNull { e -> panel.toneOf(e).takeIf { it > 0 } } ?: 0
+        emojiResults = if (tone == 0 || panel == null) found else found.map { panel.withTone(it, tone) }
+        invalidate()
+    }
+
+    /** Delete: a letter of the search, out of an empty search, or the text before the cursor. */
+    private fun deleteKey() {
+        val q = emojiQuery ?: return listener.onDelete()
+        if (q.isEmpty()) endEmojiSearch(toPanel = true) else { emojiQuery = q.dropLast(1); findEmoji() }
+    }
+
+    /** The strip as usual: ⋯, paste, undo and redo, the words. */
+    private fun drawStripTools(canvas: Canvas, t: Theme) {
+        // Small and a little faded: tools, not words.
+        val iconColor = (t.stripText and 0x00FFFFFF) or (((t.stripText ushr 24) * 0.7f).toInt() shl 24)
+        // In private mode the ⋯ takes the accent colour: a reminder that nothing is learned.
+        Icons.dots(canvas, paint, menuRect.centerX(), menuRect.centerY(), stripHeight * 0.42f,
+            if (privateMode) t.action else if (menuShown) t.stripText else iconColor)
+        Icons.clipboard(canvas, paint, clipRect.centerX(), clipRect.centerY(), stripHeight * 0.42f, if (clipShown) t.stripText else iconColor)
+        if (editArrows) {
+            Icons.undo(canvas, paint, undoRect.centerX(), undoRect.centerY(), stripHeight * 0.42f, iconColor, redo = false)
+            Icons.undo(canvas, paint, redoRect.centerX(), redoRect.centerY(), stripHeight * 0.42f, iconColor, redo = true)
+        }
+        strip.draw(canvas, t, stripHeight, fontScale)
+    }
+
+    /** The strip while searching: the word in a box with a magnifier, then the emoji found. */
+    private fun drawEmojiSearch(canvas: Canvas, t: Theme) {
+        val q = emojiQuery ?: return
+        val s = stripHeight
+        val padX = stripPadX
+        searchBox.set(padX + s * 0.1f, s * 0.14f, padX + (width - 2 * padX) * 0.36f, s * 0.86f)
+        paint.style = Paint.Style.FILL
+        paint.color = (t.stripText and 0x00FFFFFF) or 0x1F000000
+        canvas.drawRoundRect(searchBox, searchBox.height() / 2, searchBox.height() / 2, paint)
+        val iconX = searchBox.left + searchBox.height() * 0.55f
+        Icons.search(canvas, paint, iconX, searchBox.centerY(), searchBox.height() * 0.62f, t.stripText)
+        paint.style = Paint.Style.FILL
+        textPaint.typeface = t.typeface
+        textPaint.color = t.stripText
+        textPaint.textSize = s * 0.4f * t.textScale
+        textPaint.textAlign = Paint.Align.LEFT
+        val tx = iconX + searchBox.height() * 0.45f
+        val room = searchBox.right - tx - searchBox.height() * 0.3f
+        var shown = q
+        while (shown.isNotEmpty() && textPaint.measureText(shown) > room) shown = shown.drop(1)
+        canvas.drawText(shown, tx, searchBox.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
+        val cx = tx + textPaint.measureText(shown) + dp
+        paint.color = t.action
+        canvas.drawRect(cx, searchBox.top + searchBox.height() * 0.22f, cx + 1.5f * dp, searchBox.bottom - searchBox.height() * 0.22f, paint)
+        textPaint.textAlign = Paint.Align.CENTER
+        // The emoji found, as many as fit.
+        searchShown = 0
+        val cell = s * 1.1f
+        var x = searchBox.right + s * 0.15f
+        textPaint.textSize = s * 0.56f
+        textPaint.color = 0xFF000000.toInt() // emoji draw in their own colours
+        for (e in emojiResults) {
+            if (x + cell > width - padX || searchShown == SEARCH_CELLS) break
+            val r = searchRects[searchShown].apply { set(x, 0f, x + cell, s) }
+            searchFound[searchShown++] = e
+            canvas.drawText(e, r.centerX(), r.centerY() - (textPaint.ascent() + textPaint.descent()) / 2, textPaint)
+            x += cell
+        }
+    }
+
     fun showEmoji(on: Boolean) {
         if (on == emojiShown) return
         if (on) { showClipboard(false); showMenu(false) }
@@ -411,6 +554,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 override fun onEmoji(emoji: String) { feedback(KeyType.CHAR); listener.onEmoji(emoji) }
                 override fun onEmojiDelete() { feedback(KeyType.DELETE); listener.onDelete() }
                 override fun onEmojiClose() { feedback(KeyType.LETTERS); showEmoji(false) }
+                override fun onEmojiSearch() { feedback(KeyType.SHIFT); startEmojiSearch() }
                 override val recentEmoji get() = this@KeyboardView.recentEmoji
             }
         }
@@ -421,9 +565,22 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     /** Called after every change of the text: capital letter at the start of a sentence. */
     fun setAutoShift(on: Boolean) {
         if (shift == ShiftState.LOCKED || shiftHeld != null) return
-        val next = if (on) ShiftState.ONCE else ShiftState.OFF
+        // A script without capitals (Korean, Tamil, Hindi…): Shift there gives other letters, not
+        // a capital, so a new sentence must not turn it on.
+        val next = if (on && layout?.cased != false) ShiftState.ONCE else ShiftState.OFF
         if (next != shift) { shift = next; invalidate() }
     }
+
+    /** Floating keys made bigger or smaller with the grips: the rows follow the width. */
+    var floatScale = 1f
+        set(v) { if (field != v) { field = v; requestLayout() } }
+
+    /** The system bars' room at the bottom of the window: floating keys stay above it. */
+    val bottomInset: Int get() = navInset
+
+    /** The floating keys' handle: the keyboard's background, and a mark on it. */
+    fun handleColor(): Int = theme.handle
+    fun handleMarkColor(): Int = theme.handleMark
 
     // ------------------------------------------------------------------ size
 
@@ -431,7 +588,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val w = dm.widthPixels.toFloat(); val h = dm.heightPixels.toFloat()
         val base = if (h >= w) (h * 0.072f).coerceIn(8f * mm, 12f * mm)
         else (h * 0.105f).coerceIn(5.5f * mm, 8f * mm)
-        return base * options.heightPercent / 100f
+        return base * options.heightPercent / 100f * if (options.floating) floatScale else 1f
     }
 
     /**
@@ -448,13 +605,15 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
+        // A new view (after a fold or unfold) is measured before its insets arrive.
+        rootWindowInsets?.let { navInset = bottomOf(it) }
         rowHeight = computeRowHeight()
         stripHeight = (rowHeight * 0.8f).coerceIn(5.5f * mm, 9f * mm)
         val rows = page?.let { rowFactors(it).sum() } ?: 4f
         // A clear band above the keyboard, so the bubble over the top row has room
         // like the others. It is not part of the keyboard: see the IME's onComputeInsets.
         overlay = (rowHeight * 0.6f).toInt().toFloat()
-        val height = overlay + stripHeight + rows * rowHeight + 1.2f * mm + navInset
+        val height = overlay + stripHeight + rows * rowHeight + 1.2f * mm + if (options.floating) 0 else navInset
         setMeasuredDimension(width, height.toInt())
     }
 
@@ -466,7 +625,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val p = page ?: return
         if (width == 0) { requestLayout(); return }
         val landscape = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-        side = if (landscape) 0 else options.oneHand
+        side = if (landscape || options.floating) 0 else options.oneHand
         // One hand: the keys take 80% of the width, on the chosen side; the rest holds two buttons.
         val column = if (side != 0) width * 0.2f else 0f
         val padX = 0.8f * mm
@@ -530,17 +689,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         }
         paint.style = Paint.Style.FILL
         if (t.strip != t.background) { paint.color = t.strip; canvas.drawRect(0f, 0f, width.toFloat(), stripHeight, paint) }
-        // Small and a little faded: tools, not words.
-        val iconColor = (t.stripText and 0x00FFFFFF) or (((t.stripText ushr 24) * 0.7f).toInt() shl 24)
-        // In private mode the ⋯ takes the accent colour: a reminder that nothing is learned.
-        Icons.dots(canvas, paint, menuRect.centerX(), menuRect.centerY(), stripHeight * 0.42f,
-            if (privateMode) t.action else if (menuShown) t.stripText else iconColor)
-        Icons.clipboard(canvas, paint, clipRect.centerX(), clipRect.centerY(), stripHeight * 0.42f, if (clipShown) t.stripText else iconColor)
-        if (editArrows) {
-            Icons.undo(canvas, paint, undoRect.centerX(), undoRect.centerY(), stripHeight * 0.42f, iconColor, redo = false)
-            Icons.undo(canvas, paint, redoRect.centerX(), redoRect.centerY(), stripHeight * 0.42f, iconColor, redo = true)
-        }
-        strip.draw(canvas, t, stripHeight, fontScale)
+        if (emojiQuery != null) drawEmojiSearch(canvas, t) else drawStripTools(canvas, t)
 
         val gap = t.gapDp * dp
         val radius = t.radiusDp * dp
@@ -579,7 +728,112 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         preview?.let { drawPreview(canvas, it, radius) }
         if (popupTouch != null) drawPopup(canvas, radius)
         swipeTouch?.let { drawTrail(canvas, it.path) }
+        drawDemo(canvas)
         canvas.restore()
+    }
+
+    // ------------------------------------------------------------ gesture demo
+
+    /**
+     * A gesture shown by a finger drawn on the keys, again and again until the keys are touched:
+     * the settings ask for it on their practice fields (cursor, delete, accent, symbol, caps, swipe).
+     */
+    var demo: String? = null
+        set(v) {
+            field = v
+            demoStart = android.os.SystemClock.uptimeMillis()
+            invalidate()
+        }
+    private var demoStart = 0L
+    private val demoPath = ArrayList<PointF>()
+
+    private fun box(type: KeyType) = boxes.firstOrNull { it.key.type == type }
+    private fun letterBox(c: Char) = boxes.firstOrNull { it.letter == c }
+
+    /** Where the finger goes, in key coordinates, how long it holds before moving and how many times it taps. */
+    private fun demoMoves(name: String): Triple<List<PointF>, Long, Int>? {
+        val row = rowHeight
+        fun at(b: Box?, dx: Float = 0f, dy: Float = 0f) = b?.let { PointF(it.rect.centerX() + dx, it.rect.centerY() + dy) }
+        return when (name) {
+            "CURSOR" -> box(KeyType.SPACE)?.let { b ->
+                Triple(listOf(PointF(b.rect.right - b.rect.width() * 0.15f, b.rect.centerY()), PointF(b.rect.left + b.rect.width() * 0.1f, b.rect.centerY())), 0L, 0)
+            }
+            "DELETE_WORDS" -> box(KeyType.DELETE)?.let { b -> Triple(listOfNotNull(at(b), at(b, dx = -keyMap.keyWidth * 2.6f)), 0L, 0) }
+            "ACCENTS" -> (letterBox('e') ?: boxes.firstOrNull { it.key.longPress.isNotEmpty() })?.let { b ->
+                Triple(listOfNotNull(at(b), at(b, dx = keyMap.keyWidth * 0.4f, dy = -row * 1.05f)), 700L, 0)
+            }
+            "QUICK_SYMBOL" -> box(KeyType.SYMBOLS)?.let { b -> Triple(listOfNotNull(at(b), at(b, dx = keyMap.keyWidth * 2.2f, dy = -row * 2.1f)), 0L, 0) }
+            "CAPS_LOCK" -> box(KeyType.SHIFT)?.let { b -> Triple(listOfNotNull(at(b)), 0L, 2) }
+            "SWIPE" -> {
+                val word = listOf("the", "ciao", "hola", "word").firstOrNull { w -> w.all { letterBox(it) != null } }
+                val points = word?.map { at(letterBox(it))!! } ?: boxes.filter { it.letter != null }.take(3).map { at(it)!! }
+                if (points.size < 2) null else Triple(points, 0L, 0)
+            }
+            else -> null
+        }
+    }
+
+    private fun drawDemo(canvas: Canvas) {
+        val name = demo ?: return
+        if (pageName != Layout.LETTERS || boxes.isEmpty()) return
+        val (points, hold, taps) = demoMoves(name) ?: return
+        val cycle = 2600L
+        val t = (android.os.SystemClock.uptimeMillis() - demoStart) % cycle
+        val r = rowHeight * 0.32f
+        val accent = theme.action
+        var alpha = 1f
+        val finger: PointF
+        demoPath.clear()
+        if (taps > 0) {
+            // Taps: the finger comes down [taps] times, quickly.
+            val p = points[0]
+            val k = (t / 260L).toInt()
+            val down = k in 1..(taps * 2) && k % 2 == 1
+            finger = p
+            alpha = if (k > taps * 2 + 2) 0f else if (down) 1f else 0.45f
+        } else {
+            // A press, a hold, a slide along the points, a pause with the finger up.
+            val moveTime = cycle - 900L - hold
+            val m = ((t - 250L - hold).coerceAtLeast(0L).toFloat() / moveTime).coerceIn(0f, 1f)
+            if (t < 250L) alpha = t / 250f
+            if (t > cycle - 650L) alpha = ((cycle - 400L - t) / 250f).coerceIn(0f, 1f)
+            // Along the polyline, by length.
+            var total = 0f
+            for (i in 1 until points.size) total += hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)
+            var left = total * m
+            demoPath += points[0]
+            var cur = points[0]
+            for (i in 1 until points.size) {
+                val seg = hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)
+                if (left >= seg) { left -= seg; cur = points[i]; demoPath += cur; continue }
+                val f = if (seg > 0f) left / seg else 0f
+                cur = PointF(points[i - 1].x + (points[i].x - points[i - 1].x) * f, points[i - 1].y + (points[i].y - points[i - 1].y) * f)
+                demoPath += cur
+                break
+            }
+            finger = cur
+        }
+        if (alpha > 0f) {
+            // The trail, then the fingertip: a soft disc with a ring in the accent colour.
+            paint.style = Paint.Style.STROKE
+            paint.strokeCap = Paint.Cap.ROUND
+            paint.strokeJoin = Paint.Join.ROUND
+            paint.strokeWidth = r * 0.55f
+            paint.color = (accent and 0x00FFFFFF) or ((170 * alpha).toInt() shl 24)
+            for (i in 1 until demoPath.size) canvas.drawLine(demoPath[i - 1].x, demoPath[i - 1].y, demoPath[i].x, demoPath[i].y, paint)
+            paint.style = Paint.Style.FILL
+            // A halo first, so the finger shows on light and dark keys alike.
+            paint.color = (accent and 0x00FFFFFF) or ((70 * alpha).toInt() shl 24)
+            canvas.drawCircle(finger.x, finger.y, r * 1.6f, paint)
+            paint.color = (accent and 0x00FFFFFF) or ((200 * alpha).toInt() shl 24)
+            canvas.drawCircle(finger.x, finger.y, r, paint)
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = r * 0.18f
+            paint.color = 0x00FFFFFF or ((230 * alpha).toInt() shl 24)
+            canvas.drawCircle(finger.x, finger.y, r, paint)
+            paint.style = Paint.Style.FILL
+        }
+        postInvalidateOnAnimation()
     }
 
     private val trail = android.graphics.Path()
@@ -754,6 +1008,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 val top = showHint && t.hintPosition == "top"
                 textPaint.color = ink
                 textPaint.textSize = unit * (if (label.length > 1) 0.32f else 0.42f) * t.textScale * fontScale
+                // A long label (a name like "NNBSP", a keypad's "wxyz") shrinks to fit its key.
+                val room = tmp.width() * 0.84f
+                val wide = textPaint.measureText(label)
+                if (wide > room) textPaint.textSize *= room / wide
                 val labelY = if (top) cy + unit * 0.07f else cy
                 canvas.drawText(label, cx, baseline(label, labelY), textPaint)
                 if (key.slides.isNotEmpty()) {
@@ -845,7 +1103,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         if (t.length == 1) when (Character.getType(t[0]).toByte()) {
             Character.NON_SPACING_MARK, Character.COMBINING_SPACING_MARK, Character.ENCLOSING_MARK -> return "\u25CC$t"
         }
-        return t
+        return INVISIBLE[t] ?: t
     }
 
     private fun label(text: String): String =
@@ -1008,6 +1266,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         if (y < 0) return null
         val r = context.resources
         if (y < stripHeight) {
+            if (emojiQuery != null) return searchAt(x, y) ?: r.getString(app.alfaglyph.R.string.a11y_emoji_search)
             if (menuRect.contains(x, y)) return r.getString(app.alfaglyph.R.string.a11y_more)
             if (clipRect.contains(x, y)) return r.getString(app.alfaglyph.R.string.a11y_paste)
             if (editArrows && undoRect.contains(x, y)) return r.getString(app.alfaglyph.R.string.menu_undo)
@@ -1131,7 +1390,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
 
     private fun down(id: Int, x: Float, y: Float) {
         if (y < 0) return // the clear band above the keyboard
+        if (demo != null) demo = null // the user tries it: the drawn finger goes
         if (y < stripHeight) {
+            if (emojiQuery != null) {
+                if (searchBox.contains(x, y)) { feedback(KeyType.SHIFT); endEmojiSearch(toPanel = true); return }
+                searchAt(x, y)?.let { feedback(KeyType.CHAR); listener.onEmoji(it) }
+                return
+            }
             if (menuRect.contains(x, y)) { feedback(KeyType.SHIFT); showMenu(!menuShown); return }
             if (clipRect.contains(x, y)) { feedback(KeyType.SHIFT); showClipboard(!clipShown); return }
             if (editArrows && undoRect.contains(x, y)) { feedback(KeyType.SHIFT); listener.onUndo(); return }
@@ -1153,7 +1418,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val t = Touch().apply { this.id = id; this.box = box; downX = x; downY = y; lastCursorX = x; lastCursorY = y; lastMoveX = x }
         // ?123 from the letters shows the symbols at once: slide to one and let go to write it
         // and come back to the letters; a plain tap stays on the symbols as before.
-        if (box.key.type == KeyType.SYMBOLS && pageName == Layout.LETTERS && touches.isEmpty()) {
+        if (box.key.type == KeyType.SYMBOLS && options.symbolSlide && pageName == Layout.LETTERS && touches.isEmpty()) {
             feedback(box.key.type)
             setPage(Layout.SYMBOLS) // clears the touches
             t.mode = Mode.SYMBOL
@@ -1183,7 +1448,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 val now = System.currentTimeMillis()
                 shift = when {
                     shift == ShiftState.LOCKED -> ShiftState.OFF
-                    shift == ShiftState.ONCE && now - lastShiftTap < DOUBLE_TAP_MS -> ShiftState.LOCKED
+                    shift == ShiftState.ONCE && options.capsLock && now - lastShiftTap < DOUBLE_TAP_MS -> ShiftState.LOCKED
                     shift == ShiftState.ONCE -> ShiftState.OFF
                     else -> ShiftState.ONCE
                 }
@@ -1220,7 +1485,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 if (longPressTouch === t) longPressTouch = null
                 t.popupIndex = -2
                 slideTo(t, x, y)
-            } else if (box.key.type == KeyType.CHAR && canSwipe(t) &&
+            } else if (box.key.type == KeyType.CHAR && emojiQuery == null && canSwipe(t) &&
                 hypot(x - t.downX, y - t.downY) > keyMap.keyWidth * SWIPE_START) {
                 // Sliding away from a letter: a word is being swiped.
                 t.mode = Mode.SWIPE
@@ -1232,11 +1497,11 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 t.path += app.alfaglyph.dict.SwipeDecoder.Point(x, y)
                 swipeTouch = t
                 invalidate()
-            } else if (box.key.type == KeyType.SPACE && (abs(x - t.downX) > 4f * mm || abs(y - t.downY) > rowHeight * 0.35f)) {
+            } else if (box.key.type == KeyType.SPACE && options.cursorSlide && emojiQuery == null && (abs(x - t.downX) > 4f * mm || abs(y - t.downY) > rowHeight * 0.35f)) {
                 t.mode = Mode.CURSOR
                 handler.removeCallbacks(longPress)
                 t.lastCursorX = x; t.lastCursorY = y; t.lastMoveX = x
-            } else if (box.key.type == KeyType.DELETE && t.downX - x > keyMap.keyWidth * 0.6f) {
+            } else if (box.key.type == KeyType.DELETE && options.deleteSlide && emojiQuery == null && t.downX - x > keyMap.keyWidth * 0.6f) {
                 // Sliding left from delete: select words to delete when the finger lifts.
                 t.mode = Mode.DELETE_SELECT
                 handler.removeCallbacks(deleteRepeat); deleteTouch = null
@@ -1249,7 +1514,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                 t.lastMoveX = x
                 val step = if (fast) 1.25f * mm else 2.5f * mm
                 val steps = ((x - t.lastCursorX) / step).toInt()
-                val select = shiftHeld != null
+                val select = shiftHeld != null && options.selectSlide
                 if (steps != 0) {
                     listener.onCursor(steps, select)
                     t.lastCursorX += steps * step
@@ -1314,7 +1579,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     }
 
     /** A swipe starts only on the letters, with one finger, when swipe is on. */
-    private fun canSwipe(t: Touch) = options.swipe && pageName == Layout.LETTERS && page?.slides != true && touches.size == 1 && touches[0] === t
+    private fun canSwipe(t: Touch) = options.swipe && pageName == Layout.LETTERS && page?.slides != true && layout?.composer.let { it != "multitap" && it != "t9" } && touches.size == 1 && touches[0] === t
 
     /** The touch drawing a swipe trail, if any. */
     private var swipeTouch: Touch? = null
@@ -1340,7 +1605,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                     if (shiftUsedWhileHeld) shift = ShiftState.OFF
                     shiftHeld = null
                 }
-                KeyType.DELETE -> if (!deleteRepeated) listener.onDelete()
+                KeyType.DELETE -> if (!deleteRepeated) deleteKey()
                 else -> { lastTapX = if (page?.slides == true) Float.NaN else t.downX; lastTapY = t.downY; fire(box.key) }
             }
             Mode.SWIPE -> {
@@ -1381,7 +1646,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val box = t.box ?: return
         if (t.mode != Mode.NORMAL) return
         when (box.key.type) {
-            KeyType.SPACE -> if (layoutNames.size > 1) {
+            KeyType.SPACE -> if (!options.layoutsPopup) Unit else if (layoutNames.size > 1) {
                 // Pick a language on the space bar; the keyboard symbol opens the system's list.
                 // A list above the space bar, one keyboard per row, in columns when it is long;
                 // slide up to one and let go. Letting go on the space bar changes nothing.
@@ -1434,19 +1699,19 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     private fun fire(key: Key) {
         when (key.type) {
             KeyType.CHAR -> commitText(key.text)
-            KeyType.SPACE -> listener.onSpace()
-            KeyType.ENTER -> listener.onEnter()
+            KeyType.SPACE -> if (emojiQuery != null) searchType(" ") else listener.onSpace()
+            KeyType.ENTER -> if (emojiQuery != null) endEmojiSearch(toPanel = true) else listener.onEnter()
             KeyType.GLOBE -> listener.onNextKeyboard()
             KeyType.SYMBOLS -> setPage(Layout.SYMBOLS)
             KeyType.SYMBOLS2 -> setPage(Layout.SYMBOLS2)
             KeyType.LETTERS -> setPage(Layout.LETTERS)
-            KeyType.EMOJI -> showEmoji(true)
+            KeyType.EMOJI -> if (emojiQuery != null) endEmojiSearch(toPanel = true) else showEmoji(true)
             KeyType.SHIFT, KeyType.DELETE -> {}
         }
     }
 
     private fun commitText(text: String) {
-        listener.onText(label(text))
+        if (emojiQuery != null) searchType(label(text)) else listener.onText(label(text))
         if (shiftHeld != null) shiftUsedWhileHeld = true
         else if (shift == ShiftState.ONCE) { shift = ShiftState.OFF; invalidate() }
     }
@@ -1519,6 +1784,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     }
 
     companion object {
+        /** Characters with no shape of their own get a name on their key. */
+        private val INVISIBLE = mapOf(
+            "\u200C" to "ZWNJ", "\u200D" to "ZWJ", "\u202F" to "NNBSP",
+            "\u180B" to "FVS1", "\u180C" to "FVS2", "\u180D" to "FVS3", "\u180F" to "FVS4", "\u180E" to "MVS",
+        )
+        /** The most emoji found that the strip shows at once. */
+        private const val SEARCH_CELLS = 16
         /** Stands for the globe cell in the language choices. */
         private const val KEYBOARDS = "\u0000keyboards"
         /** How far the finger must slide from a letter, in key widths, before it is a swipe. */

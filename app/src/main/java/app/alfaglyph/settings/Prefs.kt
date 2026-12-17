@@ -143,6 +143,30 @@ class Prefs(context: Context) {
         get() = raw.getBoolean(LAYOUT_PER_APP, true)
         set(v) = raw.edit().putBoolean(LAYOUT_PER_APP, v).apply()
 
+    /** A backup came back (from Android's backup or a file): the welcome says so, once. */
+    var restored: Boolean
+        get() = raw.getBoolean(RESTORED, false)
+        set(v) = raw.edit().putBoolean(RESTORED, v).apply()
+
+    /** The welcome was seen (or skipped): it shows on the first start only. */
+    var welcomed: Boolean
+        get() = raw.getBoolean(WELCOMED, false)
+        set(v) = raw.edit().putBoolean(WELCOMED, v).apply()
+
+    /** Gestures turned off on the Gestures page, by name ([G_CURSOR] and the others). */
+    fun gestureOn(name: String) = name !in raw.getStringSet(GESTURES_OFF, emptySet())!!
+
+    fun setGesture(name: String, on: Boolean) {
+        val off = raw.getStringSet(GESTURES_OFF, emptySet())!!.toMutableSet()
+        if (on) off -= name else off += name
+        raw.edit().putStringSet(GESTURES_OFF, off).apply()
+    }
+
+    /** 0–9 in place of the digits of the keyboard's script (Arabic, Persian, Indian scripts…). */
+    var westernDigits: Boolean
+        get() = raw.getBoolean(WESTERN_DIGITS, false)
+        set(v) = raw.edit().putBoolean(WESTERN_DIGITS, v).apply()
+
     /** A row of digits above the letters. */
     var numberRow: Boolean
         get() = raw.getBoolean(NUMBER_ROW, false)
@@ -172,6 +196,23 @@ class Prefs(context: Context) {
         get() = raw.getString(RECENT_EMOJI, null)?.split(' ')?.filter { it.isNotEmpty() } ?: emptyList()
         set(v) = raw.edit().putString(RECENT_EMOJI, v.joinToString(" ")).apply()
 
+    /** The keys float over the app instead of sitting at the bottom. */
+    var floating: Boolean
+        get() = raw.getBoolean(FLOATING, false)
+        set(v) = raw.edit().putBoolean(FLOATING, v).apply()
+
+    /** Where the floating keys are: 0 to 1 of the free room, from the left and from the bottom. */
+    var floatX: Float
+        get() = raw.getFloat(FLOAT_X, 0.5f)
+        set(v) = raw.edit().putFloat(FLOAT_X, v).apply()
+    var floatY: Float
+        get() = raw.getFloat(FLOAT_Y, 0f)
+        set(v) = raw.edit().putFloat(FLOAT_Y, v).apply()
+    /** Size of the floating keys: 1 the usual, smaller or bigger with the grips. */
+    var floatScale: Float
+        get() = raw.getFloat(FLOAT_SCALE, 1f)
+        set(v) = raw.edit().putFloat(FLOAT_SCALE, v).apply()
+
     /** Keys on one side for one hand: -1 left, 1 right, 0 off. */
     var oneHand: Int
         get() = raw.getInt(ONE_HAND, 0).coerceIn(-1, 1)
@@ -195,6 +236,10 @@ class Prefs(context: Context) {
         const val VIBRATION_STRENGTH = "vibration_strength"
         const val ONE_HAND = "one_hand"
         const val ONE_HAND_SIDE = "one_hand_side"
+        const val FLOATING = "floating"
+        const val FLOAT_X = "float_x"
+        const val FLOAT_Y = "float_y"
+        const val FLOAT_SCALE = "float_scale"
         const val THEME = "theme"
         const val ACCENT = "accent"
         const val HEIGHT = "height"
@@ -205,6 +250,17 @@ class Prefs(context: Context) {
         const val AUTO_CAPS = "auto_caps"
         const val HINTS = "hints"
         const val NUMBER_ROW = "number_row"
+        const val WESTERN_DIGITS = "western_digits"
+        const val WELCOMED = "welcomed"
+        const val RESTORED = "restored"
+        const val GESTURES_OFF = "gestures_off"
+        const val G_CURSOR = "cursor"
+        const val G_DELETE = "delete"
+        const val G_SYMBOL = "symbol"
+        const val G_CAPS = "caps"
+        const val G_SELECT = "select"
+        const val G_LAYOUTS = "layouts"
+        const val G_UNDO = "undo"
         const val SWIPE = "swipe"
         const val LAYOUTS = "layouts"
         const val LANGUAGES = "languages"
