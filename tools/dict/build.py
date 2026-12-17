@@ -44,17 +44,33 @@ ELISIONS = {
 
 
 def fold(word):
-    """Must match Dictionary.fold in the app."""
+    """Must match Dictionary.fold in the app: marks are accents except in the scripts of
+    India and South-East Asia (U+0900 to U+109F), where they are vowels with keys of their own."""
     s = unicodedata.normalize("NFD", word)
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn" and c not in "'’")
+    s = "".join(c for c in s if c not in "'’"
+                and not (unicodedata.category(c) == "Mn" and not "\u0900" <= c <= "\u109f"))
     return s.lower()
 
 
-def latin(word):
+# The script of each language not written in Latin letters (the prefix of the Unicode
+# character names). A word with a letter of another script is not a word of the language.
+SCRIPT = {
+    "ru": "CYRILLIC", "uk": "CYRILLIC", "bg": "CYRILLIC", "mk": "CYRILLIC", "sr": "CYRILLIC",
+    "el": "GREEK", "ka": "GEORGIAN", "hy": "ARMENIAN", "he": "HEBREW", "ar": "ARABIC", "fa": "ARABIC",
+    "ko": "HANGUL", "hi": "DEVANAGARI", "mr": "DEVANAGARI", "ne": "DEVANAGARI", "bn": "BENGALI",
+    "as": "BENGALI", "pa": "GURMUKHI", "gu": "GUJARATI", "or": "ORIYA", "ta": "TAMIL", "te": "TELUGU",
+    "kn": "KANNADA", "ml": "MALAYALAM",
+}
+
+
+def in_script(word, script):
     for c in word:
-        if c == "'":
+        # Apostrophes belong to Latin and Cyrillic words ("l'amico", Ukrainian "м'ясо");
+        # elsewhere they are noise.
+        if c == "'" and script in ("LATIN", "CYRILLIC"):
             continue
-        if not c.isalpha() or "LATIN" not in unicodedata.name(c, ""):
+        if not (c.isalpha() or unicodedata.category(c) in ("Mn", "Mc")) \
+                or not unicodedata.name(c, "").startswith(script):
             return False
     return True
 
@@ -72,6 +88,7 @@ def main():
     ap.add_argument("--unlisted", type=float, default=UNLISTED, help="with --spell: count factor of words the list lacks")
     args = ap.parse_args()
     lang = args.lang
+    script = SCRIPT.get(lang, "LATIN")
 
     # How often each word opens a sentence: there it has a capital it may not really have.
     initial = defaultdict(int)
@@ -91,7 +108,7 @@ def main():
             c = int(c)
             if c < args.min_count:
                 break
-            if len(w) > 24 or not latin(w):
+            if len(w) > 24 or not in_script(w, script):
                 continue
             if w.endswith("'") and lang not in ("it", "fr", "ca"):
                 continue
@@ -99,6 +116,11 @@ def main():
                 continue
             groups[w.lower()][w] = c
 
+    # Languages without a SINGLE list keep the one-letter words written in lower case that
+    # are as common as a frequent word (a fiftieth of the most frequent): "i", "u", "v", "в".
+    most = max((sum(forms.values()) for forms in groups.values()), default=1)
+    single = SINGLE.get(lang) or {low for low, forms in groups.items()
+                                  if len(low) == 1 and forms.get(low, 0) >= most / 50}
     entries = []
     for low, forms in groups.items():
         total = sum(forms.values())
@@ -111,7 +133,7 @@ def main():
         if low.endswith("'") and low[:-1] not in ELISIONS.get(lang, set()):
             continue
         # Single letters are mostly noise, except real words and elided articles (l', d', s').
-        if len(low.replace("'", "")) == 1 and not low.endswith("'") and form not in SINGLE.get(lang, set()) and low not in SINGLE.get(lang, set()):
+        if len(low.replace("'", "")) == 1 and not low.endswith("'") and form not in single and low not in single:
             continue
         if len(form) > 1 and form.isupper() and total < 200:
             continue  # rare acronyms

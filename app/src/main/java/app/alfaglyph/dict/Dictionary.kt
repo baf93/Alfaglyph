@@ -142,11 +142,22 @@ class Dictionary private constructor(val language: String, private val b: ByteBu
     companion object {
         private const val MAGIC = 0x41474431 // "AGD1"
         private const val NODE_BIT = 1L shl 32
-        private val MARKS = Regex("[\\p{Mn}'’]")
-
-        /** Must match fold() in tools/dict/build.py. */
-        fun fold(word: String): String =
-            MARKS.replace(Normalizer.normalize(word, Normalizer.Form.NFD), "").lowercase(java.util.Locale.ROOT)
+        /**
+         * The word without capitals, apostrophes and accents, as the dictionary is keyed:
+         * "Perché" → "perche". Marks are accents only outside the scripts of India and South-East
+         * Asia (U+0900 to U+109F): there they are vowels ("मैं" keeps ै and ं), and each has its key.
+         * Must match fold() in tools/dict/build.py.
+         */
+        fun fold(word: String): String {
+            val d = Normalizer.normalize(word, Normalizer.Form.NFD)
+            val out = StringBuilder(d.length)
+            for (c in d) {
+                if (c == '\'' || c == '’') continue
+                if (Character.getType(c) == Character.NON_SPACING_MARK.toInt() && c !in '\u0900'..'\u109F') continue
+                out.append(c)
+            }
+            return out.toString().lowercase(java.util.Locale.ROOT)
+        }
 
         /** A dictionary from its bytes (a file of tools/dict/build.py); the tests read them this way. */
         internal fun of(language: String, bytes: ByteBuffer) = Dictionary(language, bytes)

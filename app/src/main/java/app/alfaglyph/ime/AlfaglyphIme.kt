@@ -209,7 +209,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
                 vibration = prefs.vibration,
                 vibrationStrength = prefs.vibrationStrength,
                 sound = prefs.sound,
-                hints = prefs.hints,
+                // With the number row the digits are there already: no small ones on the letters.
+                hints = prefs.hints && !prefs.numberRow,
+                numberRow = prefs.numberRow,
                 oneHand = prefs.oneHand,
                 // Not in password and number fields: there are no words to find there.
                 swipe = prefs.swipe && suggest,
@@ -1378,6 +1380,27 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onKeyboardPicker() {
         getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
+    }
+
+    /**
+     * A voice keyboard turned on in the phone's settings (Google's, Samsung's...): the one of
+     * its kind Android calls "voice". Alfaglyph has no network, so it cannot listen itself.
+     */
+    private fun voiceInput(): Pair<String, android.view.inputmethod.InputMethodSubtype>? {
+        val imm = getSystemService(InputMethodManager::class.java) ?: return null
+        for (info in imm.enabledInputMethodList) {
+            if (info.packageName == packageName) continue
+            val sub = imm.getEnabledInputMethodSubtypeList(info, true).firstOrNull { it.mode == "voice" } ?: continue
+            return info.id to sub
+        }
+        return null
+    }
+
+    override fun hasVoice() = voiceInput() != null
+
+    override fun onVoice() {
+        val (id, sub) = voiceInput() ?: return
+        switchInputMethod(id, sub)
     }
 
     override fun onSettings() {

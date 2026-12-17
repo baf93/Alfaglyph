@@ -50,9 +50,13 @@ KEYS = centers()
 KW, KH = 1.0, 1.4
 
 
-def fold(w):
-    s = unicodedata.normalize("NFD", w)
-    return "".join(ch for ch in s if unicodedata.category(ch) != "Mn" and ch not in "'’").lower()
+def fold(word):
+    """Must match Dictionary.fold in the app: marks are accents except in the scripts of
+    India and South-East Asia (U+0900 to U+109F), where they are vowels with keys of their own."""
+    s = unicodedata.normalize("NFD", word)
+    s = "".join(c for c in s if c not in "'’"
+                and not (unicodedata.category(c) == "Mn" and not "\u0900" <= c <= "\u109f"))
+    return s.lower()
 
 
 class Dict:

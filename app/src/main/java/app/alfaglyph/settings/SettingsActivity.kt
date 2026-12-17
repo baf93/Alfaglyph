@@ -28,6 +28,7 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import app.alfaglyph.R
+import app.alfaglyph.keyboard.Icons
 import app.alfaglyph.layout.Layout
 import app.alfaglyph.theme.Accent
 import app.alfaglyph.theme.Theme
@@ -79,13 +80,23 @@ class SettingsActivity : Activity() {
         scroll = object : ScrollView(this) {
             override fun computeScrollDeltaToGetChildRectOnScreen(rect: android.graphics.Rect) = 0
         }.apply { isFillViewport = true }
-        setContentView(scroll)
+        // The page scrolls under a band of the background colour, not under the clock.
+        val scrim = View(this).apply { setBackgroundColor(pal.background) }
+        setContentView(FrameLayout(this).apply {
+            addView(scroll, MATCH_PARENT, MATCH_PARENT)
+            addView(scrim, FrameLayout.LayoutParams(MATCH_PARENT, 0, Gravity.TOP))
+        })
         // The system bars: remembered, because Android sends them once, not at every page.
         scroll.setOnApplyWindowInsetsListener { _, insets ->
             @Suppress("DEPRECATION")
             barTop = insets.systemWindowInsetTop
             @Suppress("DEPRECATION")
             barBottom = insets.systemWindowInsetBottom
+            @Suppress("DEPRECATION")
+            barLeft = insets.systemWindowInsetLeft
+            @Suppress("DEPRECATION")
+            barRight = insets.systemWindowInsetRight
+            scrim.layoutParams = scrim.layoutParams.apply { height = barTop }
             padColumn()
             insets
         }
@@ -94,12 +105,15 @@ class SettingsActivity : Activity() {
 
     private var barTop = 0
     private var barBottom = 0
+    /** In landscape the navigation bar is on a side. */
+    private var barLeft = 0
+    private var barRight = 0
 
     /** Room around the page, below the status bar and above the navigation bar. */
     private fun padColumn() {
         val column = scroll.getChildAt(0) ?: return
         val pad = px(16f)
-        column.setPadding(pad, pad + barTop, pad, pad + barBottom)
+        column.setPadding(pad + barLeft, pad + barTop, pad + barRight, pad + barBottom)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -125,14 +139,17 @@ class SettingsActivity : Activity() {
         } else if (which == LEARNED) {
             column.addView(pageHeader(R.string.learned_title))
             column.addView(learnedCard())
+        } else if (which == LICENCES) {
+            column.addView(pageHeader(R.string.licences))
+            column.addView(licencesCard())
         } else {
             column.addView(pageHeader(SECTIONS.first { it.id == which }.title))
             when (which) {
                 LANGUAGES -> { column.addView(languagesCard()); column.addView(layoutsCard()) }
                 APPEARANCE -> { column.addView(tryCard()); column.addView(heightCard()); column.addView(themeCard()) }
-                CORRECTION -> { column.addView(correctionCard()); column.addView(shortcutsCard()) }
+                CORRECTION -> { column.addView(correctionCard()); column.addView(learningCard()); column.addView(shortcutsCard()) }
                 KEYS -> { column.addView(feedbackCard()); column.addView(keysCard()) }
-                ABOUT -> { column.addView(privacyCard()); column.addView(backupCard()); column.addView(licencesCard()); column.addView(footer()) }
+                ABOUT -> { column.addView(privacyCard()); column.addView(backupCard()); column.addView(projectCard()); column.addView(footer()) }
             }
         }
         scroll.removeAllViews()
@@ -223,22 +240,7 @@ class SettingsActivity : Activity() {
                 prefs.languages.joinToString(", ") { languageName(it) } + " · " +
                     prefs.layouts.joinToString(", ") { id -> Layout.available(assets).firstOrNull { it.id == id }?.name ?: id }
             } else getString(sec.summary)
-            addView(LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(px(12f), px(14f), px(8f), px(14f))
-                addView(LinearLayout(context).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(label(getString(sec.title), 16f, pal.text, bold = true))
-                    addView(label(summary, 13f, pal.secondary).apply {
-                        maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(0, px(2f), 0, 0)
-                    })
-                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-                addView(label("›", 26f, pal.secondary).apply { setPadding(px(12f), 0, 0, px(4f)) })
-                background = android.graphics.drawable.RippleDrawable(
-                    ColorStateList.valueOf(pal.accentSoft), null, rounded(Color.WHITE, px(16f).toFloat()))
-                setOnClickListener { show(sec.id) }
-            })
+            addView(navRow(sec.icon, getString(sec.title), summary, external = false) { show(sec.id) })
         }
     }
 
@@ -252,7 +254,8 @@ class SettingsActivity : Activity() {
             contentDescription = getString(R.string.back)
             setOnClickListener { show(parentOf(page)) }
         }, LinearLayout.LayoutParams(px(48f), px(48f)))
-        addView(label(getString(title), 24f, pal.text, bold = true).apply { setPadding(px(4f), 0, 0, 0) })
+        addView(label(getString(title), 22f, pal.text, bold = true).apply { setPadding(px(4f), 0, 0, 0) },
+            LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
     }
 
     private fun themeCard() = card().apply {
@@ -261,14 +264,8 @@ class SettingsActivity : Activity() {
         addView(grid)
         fillGrid()
         addView(accentRow())
-        addView(label(getString(R.string.import_theme), 15f, pal.accent, bold = true).apply {
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                cornerRadius = px(20f).toFloat(); setStroke(px(1f), pal.divider)
-            }
-            setPadding(px(16f), px(12f), px(16f), px(12f))
-            setOnClickListener { pickTheme() }
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(6f); bottomMargin = px(4f) })
+        addView(button(R.string.import_theme) { pickTheme() },
+            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(6f); bottomMargin = px(4f) })
         addView(label(getString(R.string.import_theme_sub), 12f, pal.secondary).apply {
             gravity = Gravity.CENTER
             setPadding(0, px(2f), 0, px(8f))
@@ -279,7 +276,7 @@ class SettingsActivity : Activity() {
     private fun heightCard() = card().apply {
         addView(sectionTitle(R.string.height))
         addView(slider(R.string.lower, R.string.higher, MIN_HEIGHT, MAX_HEIGHT, prefs.heightPercent) { prefs.heightPercent = it })
-        addView(sectionTitle(R.string.text_size))
+        addView(sectionTitle(R.string.text_size).apply { setPadding(0, px(14f), 0, px(8f)) })
         addView(slider(R.string.smaller, R.string.bigger, MIN_TEXT, MAX_TEXT, prefs.textPercent) { prefs.textPercent = it })
     }
 
@@ -401,7 +398,7 @@ class SettingsActivity : Activity() {
             addView(swatch, MATCH_PARENT, WRAP_CONTENT)
             addView(label(name, 12f, pal.text).apply {
                 gravity = Gravity.CENTER
-                maxLines = 1
+                maxLines = 2
                 ellipsize = TextUtils.TruncateAt.END
                 setPadding(0, px(6f), 0, 0)
             }, MATCH_PARENT, WRAP_CONTENT)
@@ -445,10 +442,14 @@ class SettingsActivity : Activity() {
     private fun languagesCard() = card().apply {
         addView(sectionTitle(R.string.languages))
         addView(label(getString(R.string.languages_sub), 13f, pal.secondary).apply { setPadding(0, 0, 0, px(4f)) })
-        val codes = Layout.languages(assets).sortedBy { languageName(it) }
+        // Only the languages with a dictionary (more come as dictionaries are made): the
+        // chosen first, the others by name.
+        val chosen = prefs.languages
+        val codes = prefs.choosableLanguages
+            .sortedWith(compareBy<String> { it !in chosen }.thenBy { languageName(it) })
         for ((i, code) in codes.withIndex()) {
             if (i > 0) addView(divider())
-            addView(toggle(languageName(code), null, code in prefs.languages) { on ->
+            addView(toggle(languageName(code), null, code in chosen) { on ->
                 switchIn(prefs.languages, code, on) { prefs.languages = it }
             })
         }
@@ -458,7 +459,8 @@ class SettingsActivity : Activity() {
     private fun layoutsCard() = card().apply {
         addView(sectionTitle(R.string.layouts))
         addView(label(getString(R.string.layouts_sub), 13f, pal.secondary).apply { setPadding(0, 0, 0, px(4f)) })
-        for ((i, info) in Layout.available(assets).withIndex()) {
+        val chosenLayouts = prefs.layouts
+        for ((i, info) in Layout.available(assets).sortedBy { it.id !in chosenLayouts }.withIndex()) {
             if (i > 0) addView(divider())
             val suits = getString(R.string.layout_suits, info.languages.take(4).joinToString(", ") { languageName(it) } +
                 if (info.languages.size > 4) ", …" else "")
@@ -499,6 +501,8 @@ class SettingsActivity : Activity() {
     /** The keys themselves: the digits on the top row, one-handed mode. */
     private fun keysCard() = card().apply {
         addView(sectionTitle(R.string.keys))
+        addView(toggle(R.string.number_row, R.string.number_row_sub, prefs.numberRow) { prefs.numberRow = it })
+        addView(divider())
         addView(toggle(R.string.hints, R.string.hints_sub, prefs.hints) { prefs.hints = it })
         addView(divider())
         addView(toggle(R.string.layout_per_app, R.string.layout_per_app_sub, prefs.layoutPerApp) {
@@ -513,6 +517,7 @@ class SettingsActivity : Activity() {
 
     /** What the keyboard changes in what you write. */
     private fun correctionCard() = card().apply {
+        addView(sectionTitle(R.string.writing))
         addView(toggle(R.string.swipe, R.string.swipe_sub, prefs.swipe) { prefs.swipe = it })
         addView(divider())
         addView(choice(R.string.autocorrect, R.string.autocorrect_sub,
@@ -521,27 +526,25 @@ class SettingsActivity : Activity() {
         addView(toggle(R.string.auto_caps, R.string.auto_caps_sub, prefs.autoCaps) { prefs.autoCaps = it })
         addView(divider())
         addView(toggle(R.string.double_space, R.string.double_space_sub, prefs.doubleSpacePeriod) { prefs.doubleSpacePeriod = it })
-        addView(divider())
-        addView(toggle(R.string.learn, R.string.learn_sub, prefs.learn) { prefs.learn = it })
-        addView(label(getString(R.string.forget), 15f, pal.accent, bold = true).apply {
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                cornerRadius = px(20f).toFloat(); setStroke(px(1f), pal.divider)
-            }
-            setPadding(px(16f), px(12f), px(16f), px(12f))
-            setOnClickListener { confirmForget() }
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(6f); bottomMargin = px(8f) })
-        addView(label(getString(R.string.learned_open), 15f, pal.accent, bold = true).apply {
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply {
-                cornerRadius = px(20f).toFloat(); setStroke(px(1f), pal.divider)
-            }
-            setPadding(px(16f), px(12f), px(16f), px(12f))
-            setOnClickListener { show(LEARNED) }
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(8f) })
     }
 
-    private fun parentOf(which: Int) = if (which == LEARNED) CORRECTION else MAIN
+    /** Learning from what you write: on or off, see it, forget it. */
+    private fun learningCard() = card().apply {
+        addView(sectionTitle(R.string.learning))
+        addView(toggle(R.string.learn, R.string.learn_sub, prefs.learn) { prefs.learn = it })
+        addView(LinearLayout(context).apply {
+            addView(button(R.string.learned_open, filled = true) { show(LEARNED) },
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = px(4f) })
+            addView(button(R.string.forget_short) { confirmForget() },
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = px(4f) })
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(6f); bottomMargin = px(8f) })
+    }
+
+    private fun parentOf(which: Int) = when (which) {
+        LEARNED -> CORRECTION
+        LICENCES -> ABOUT
+        else -> MAIN
+    }
 
     // ------------------------------------------------------------ what was learned
 
@@ -692,12 +695,8 @@ class SettingsActivity : Activity() {
         shortcutsBox = box
         addView(box)
         fillShortcuts()
-        addView(label(getString(R.string.shortcut_add), 15f, pal.accent, bold = true).apply {
-            gravity = Gravity.CENTER
-            background = GradientDrawable().apply { cornerRadius = px(20f).toFloat(); setStroke(px(1f), pal.divider) }
-            setPadding(px(16f), px(12f), px(16f), px(12f))
-            setOnClickListener { editShortcut(null) }
-        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(6f); bottomMargin = px(8f) })
+        addView(button(R.string.shortcut_add) { editShortcut(null) },
+            LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = px(6f); bottomMargin = px(8f) })
     }
 
     private fun fillShortcuts() {
@@ -781,30 +780,59 @@ class SettingsActivity : Activity() {
             setLineSpacing(0f, 1.15f); setPadding(0, px(10f), 0, px(8f))
         })
         addView(LinearLayout(context).apply {
-            for ((text, action) in listOf(R.string.export_learned to ::exportLearned, R.string.import_learned to ::importLearned)) {
-                addView(label(getString(text), 15f, pal.accent, bold = true).apply {
-                    gravity = Gravity.CENTER
-                    background = GradientDrawable().apply { cornerRadius = px(20f).toFloat(); setStroke(px(1f), pal.divider) }
-                    setPadding(px(8f), px(12f), px(8f), px(12f))
-                    setOnClickListener { action() }
-                }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = px(2f); marginEnd = px(2f) })
-            }
+            addView(button(R.string.export_learned, filled = true) { exportLearned() },
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = px(4f) })
+            addView(button(R.string.import_learned) { importLearned() },
+                LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = px(4f) })
         }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(8f) })
     }
 
 
+    /** What the keyboard promises, point by point, and the full privacy policy. */
     private fun privacyCard() = card().apply {
         addView(sectionTitle(R.string.privacy))
-        addView(label(getString(R.string.privacy_text), 14f, pal.secondary).apply { setLineSpacing(0f, 1.2f) })
+        for ((title, text) in listOf(
+            R.string.privacy_net to R.string.privacy_net_sub,
+            R.string.privacy_local to R.string.privacy_local_sub,
+            R.string.privacy_nothing to R.string.privacy_nothing_sub,
+        )) addView(LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, px(6f), 0, px(8f))
+            addView(IconView(Icons::shield, small = true), LinearLayout.LayoutParams(px(28f), px(28f)).apply { marginEnd = px(14f); topMargin = px(2f) })
+            addView(LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(label(getString(title), 15f, pal.text, bold = true))
+                addView(label(getString(text), 13f, pal.secondary).apply { setLineSpacing(0f, 1.15f); setPadding(0, px(2f), 0, 0) })
+            }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        })
+        addView(divider())
+        addView(navRow(null, getString(R.string.privacy_policy), getString(R.string.privacy_policy_sub), external = true, inset = false) { open(PRIVACY_URL) })
     }
 
-    /** Where the words come from: the licences ask to say so. */
+    /** The project: its code, where to report a problem, and the licences. */
+    private fun projectCard() = card().apply {
+        setPadding(px(8f), px(10f), px(8f), px(6f))
+        addView(sectionTitle(R.string.project).apply { setPadding(px(12f), px(8f), 0, px(4f)) })
+        addView(navRow(null, getString(R.string.source_code), SOURCE_URL.removePrefix("https://"), external = true) { open(SOURCE_URL) })
+        addView(divider())
+        addView(navRow(null, getString(R.string.report_problem), getString(R.string.report_problem_sub), external = true) { open("$SOURCE_URL/issues") })
+        addView(divider())
+        addView(navRow(null, getString(R.string.licences), getString(R.string.licences_sum), external = false) { show(LICENCES) })
+    }
+
+    /** Where the words come from: the licences ask to say so. Web addresses open in the browser. */
     private fun licencesCard() = card().apply {
-        addView(sectionTitle(R.string.licences))
         addView(label(getString(R.string.licences_text), 14f, pal.secondary).apply {
-            setLineSpacing(0f, 1.2f)
+            setLineSpacing(0f, 1.25f)
             setTextIsSelectable(true)
+            android.text.util.Linkify.addLinks(this, android.text.util.Linkify.WEB_URLS)
+            setLinkTextColor(pal.accent)
         })
+    }
+
+    /** Opens a web page in the browser: the keyboard itself never goes online. */
+    private fun open(url: String) {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))) }
     }
 
     private fun footer() = label(getString(R.string.footer, versionName()), 12f, pal.secondary).apply {
@@ -833,6 +861,62 @@ class SettingsActivity : Activity() {
         background = rounded(pal.card, px(24f).toFloat())
         setPadding(px(20f), px(18f), px(20f), px(18f))
         layoutParams = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(14f) }
+    }
+
+    /** A rounded button: filled with the accent for the main action, outlined for the others. */
+    private fun button(text: Int, filled: Boolean = false, onClick: () -> Unit) =
+        label(getString(text), 15f, if (filled) pal.onAccent else pal.accent, bold = true).apply {
+            gravity = Gravity.CENTER
+            val r = px(22f).toFloat()
+            val shape = if (filled) rounded(pal.accent, r) else GradientDrawable().apply { cornerRadius = r; setStroke(px(1f), pal.divider) }
+            background = android.graphics.drawable.RippleDrawable(ColorStateList.valueOf(pal.accentSoft), shape, rounded(Color.WHITE, r))
+            setPadding(px(12f), px(13f), px(12f), px(13f))
+            setOnClickListener { onClick() }
+        }
+
+    /**
+     * A row that leads somewhere: an icon (or none), a title and a line under it, and an arrow:
+     * › for a page of the settings, ↗ for a web page.
+     */
+    private fun navRow(
+        icon: ((android.graphics.Canvas, android.graphics.Paint, Float, Float, Float, Int) -> Unit)?,
+        title: String, summary: String, external: Boolean, inset: Boolean = true, onClick: () -> Unit,
+    ) = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        // Rows that fill a card on their own (the sections) keep room on the left; a row
+        // under other content starts where that content starts.
+        setPadding(if (inset) px(12f) else 0, px(14f), if (inset) px(8f) else 0, px(14f))
+        if (icon != null) addView(IconView(icon), LinearLayout.LayoutParams(px(40f), px(40f)).apply { marginEnd = px(14f) })
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(label(title, 16f, pal.text, bold = true))
+            addView(label(summary, 13f, pal.secondary).apply {
+                maxLines = 2; ellipsize = TextUtils.TruncateAt.END; setPadding(0, px(2f), 0, 0)
+            })
+        }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+        addView(label(if (external) "↗" else "›", if (external) 18f else 26f, pal.secondary).apply { setPadding(px(12f), 0, 0, px(if (external) 0f else 4f)) })
+        background = android.graphics.drawable.RippleDrawable(
+            ColorStateList.valueOf(pal.accentSoft), null, rounded(Color.WHITE, px(16f).toFloat()))
+        if (external) contentDescription = "$title, ${getString(R.string.opens_browser)}"
+        setOnClickListener { onClick() }
+    }
+
+    /** An icon of the keyboard's own set, in the accent colour on a soft round background. */
+    @SuppressLint("ViewConstructor")
+    private inner class IconView(
+        private val icon: (android.graphics.Canvas, android.graphics.Paint, Float, Float, Float, Int) -> Unit,
+        private val small: Boolean = false,
+    ) : View(this@SettingsActivity) {
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+
+        init {
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(pal.accentSoft) }
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+        override fun onDraw(canvas: android.graphics.Canvas) =
+            icon(canvas, paint, width / 2f, height / 2f, width * (if (small) 0.6f else 0.55f), pal.accent)
     }
 
     private fun sectionTitle(res: Int) = label(getString(res), 18f, pal.text, bold = true).apply {
@@ -872,7 +956,7 @@ class SettingsActivity : Activity() {
             isChecked = value
             thumbTintList = ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
-                intArrayOf(pal.accent, pal.card),
+                intArrayOf(pal.accent, pal.secondary),
             )
             trackTintList = ColorStateList(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
@@ -886,7 +970,8 @@ class SettingsActivity : Activity() {
             setPadding(0, px(12f), 0, px(12f))
             addView(LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                addView(label(title, 16f, pal.text))
+                // Names in right-to-left scripts (עברית) start on the left like the others.
+                addView(label(title, 16f, pal.text).apply { textAlignment = View.TEXT_ALIGNMENT_VIEW_START })
                 if (subtitle != null) addView(label(subtitle, 13f, pal.secondary).apply { setPadding(0, px(2f), px(8f), 0) })
             }, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
             addView(switch)
@@ -1067,9 +1152,11 @@ class SettingsActivity : Activity() {
             (getSystemService(VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager)?.defaultVibrator
         else @Suppress("DEPRECATION") getSystemService(VIBRATOR_SERVICE) as? android.os.Vibrator
         if (v == null || !v.hasVibrator() || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
+        // The same pulse as the keys (KeyboardView.vibrateNow).
         val s = strength / 100f
-        val amp = if (v.hasAmplitudeControl()) (20 + 235 * s).toInt().coerceIn(1, 255) else android.os.VibrationEffect.DEFAULT_AMPLITUDE
-        v.vibrate(android.os.VibrationEffect.createOneShot((6 + 24 * s).toLong(), amp))
+        val amplitude = v.hasAmplitudeControl()
+        val amp = if (amplitude) (40 + 215 * s).toInt().coerceIn(1, 255) else android.os.VibrationEffect.DEFAULT_AMPLITUDE
+        v.vibrate(android.os.VibrationEffect.createOneShot(if (amplitude) (8 + 22 * s).toLong() else (20 + 40 * s).toLong(), amp))
     }
 
     private fun step(number: Int, text: Int, button: Int, action: () -> Unit) =
@@ -1155,14 +1242,21 @@ class SettingsActivity : Activity() {
         const val LEARNED = 6
         const val LEARNED_SHOWN = 200
 
-        class Section(val id: Int, val title: Int, val summary: Int)
+        const val LICENCES = 7
+        const val SOURCE_URL = "https://github.com/baf93/Alfaglyph"
+        const val PRIVACY_URL = "$SOURCE_URL/blob/main/PRIVACY.md"
+
+        class Section(
+            val id: Int, val title: Int, val summary: Int,
+            val icon: (android.graphics.Canvas, android.graphics.Paint, Float, Float, Float, Int) -> Unit,
+        )
 
         val SECTIONS = listOf(
-            Section(LANGUAGES, R.string.section_languages, 0),
-            Section(APPEARANCE, R.string.appearance, R.string.appearance_sum),
-            Section(CORRECTION, R.string.section_correction, R.string.correction_sum),
-            Section(KEYS, R.string.section_keys, R.string.keys_sum),
-            Section(ABOUT, R.string.section_about, R.string.about_sum),
+            Section(LANGUAGES, R.string.section_languages, 0, Icons::globe),
+            Section(APPEARANCE, R.string.appearance, R.string.appearance_sum, Icons::palette),
+            Section(CORRECTION, R.string.section_correction, R.string.correction_sum, Icons::pencil),
+            Section(KEYS, R.string.section_keys, R.string.keys_sum) { c, p, x, y, sz, col -> Icons.keyboard(c, p, x, y, sz, col, 0) },
+            Section(ABOUT, R.string.section_about, R.string.about_sum, Icons::shield),
         )
         const val PICK_THEME = 1
         const val EXPORT_LEARNED = 2

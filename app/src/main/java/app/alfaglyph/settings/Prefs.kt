@@ -88,7 +88,14 @@ class Prefs(context: Context) {
     /** Layouts that exist in this version of the app (a saved one may have been renamed). */
     private val known: Set<String> by lazy { Layout.available(assets).map { it.id }.toSet() }
 
-    private val knownLanguages: Set<String> by lazy { Layout.languages(assets).toSet() }
+    /**
+     * The languages that can be chosen: those with a dictionary in the app (more come as
+     * dictionaries are made). The others are written with their layouts, without suggestions.
+     */
+    private val knownLanguages: Set<String> by lazy {
+        val dictionaries = assets.list("dict").orEmpty().filter { it.endsWith(".dict") }.map { it.removeSuffix(".dict") }.toSet()
+        Layout.languages(assets).filter { it.substringBefore('-') in dictionaries }.toSet()
+    }
     private var languagesMemo: Triple<String?, String, List<String>>? = null
     private var layoutsMemo: Triple<String?, List<String>, List<String>>? = null
 
@@ -97,6 +104,8 @@ class Prefs(context: Context) {
      * and corrections later). Not tied to a layout. Never empty: by default the phone's
      * language plus English.
      */
+    val choosableLanguages: List<String> get() = knownLanguages.toList()
+
     var languages: List<String>
         get() {
             // Read at every key, several times: worked out again only when the setting changes.
@@ -116,7 +125,9 @@ class Prefs(context: Context) {
             val stored = raw.getString(LAYOUTS, null)
             val langs = languages
             layoutsMemo?.let { (s, l, list) -> if (s == stored && l === langs) return list }
-            val list = stored?.split(',')?.filter { it in known }?.ifEmpty { null } ?: Layout.suited(assets, langs)
+            // By default the layouts of the chosen languages and of the phone's, even without a dictionary.
+            val list = stored?.split(',')?.filter { it in known }?.ifEmpty { null }
+                ?: Layout.suited(assets, (langs + java.util.Locale.getDefault().language).distinct())
             layoutsMemo = Triple(stored, langs, list)
             return list
         }
@@ -131,6 +142,11 @@ class Prefs(context: Context) {
     var layoutPerApp: Boolean
         get() = raw.getBoolean(LAYOUT_PER_APP, true)
         set(v) = raw.edit().putBoolean(LAYOUT_PER_APP, v).apply()
+
+    /** A row of digits above the letters. */
+    var numberRow: Boolean
+        get() = raw.getBoolean(NUMBER_ROW, false)
+        set(v) = raw.edit().putBoolean(NUMBER_ROW, v).apply()
 
     var hints: Boolean
         get() = raw.getBoolean(HINTS, true)
@@ -148,7 +164,7 @@ class Prefs(context: Context) {
 
     /** How strong the key vibration is, 1 to 100. */
     var vibrationStrength: Int
-        get() = raw.getInt(VIBRATION_STRENGTH, 60).coerceIn(1, 100)
+        get() = raw.getInt(VIBRATION_STRENGTH, 70).coerceIn(1, 100)
         set(v) = raw.edit().putInt(VIBRATION_STRENGTH, v).apply()
 
     /** Emoji used lately, most recent first. */
@@ -188,6 +204,7 @@ class Prefs(context: Context) {
         const val DOUBLE_SPACE = "double_space"
         const val AUTO_CAPS = "auto_caps"
         const val HINTS = "hints"
+        const val NUMBER_ROW = "number_row"
         const val SWIPE = "swipe"
         const val LAYOUTS = "layouts"
         const val LANGUAGES = "languages"

@@ -20,6 +20,11 @@ The keyboard's word lists are built here, on a computer, never on the phone.
 3. **Measure** the decoders with simulated input: `evaluate.py` for taps and autocorrect,
    `swipe.py` for swipe typing (same rules as the app's `Decoder.kt` and `SwipeDecoder.kt`).
 
+Every script works: `build.py` keeps the words written in the language's own script (`SCRIPT`,
+Latin by default). The counts drop links to files, categories and other languages in any
+language ("[[Category:…]]", "[[பகுப்பு:…]]"); counts made before 17/12/2026 kept the category
+names of languages other than English and Italian and are being made again.
+
 The format of `.dict` files is described at the top of `build.py`; the app reads them in
 `app/src/main/java/app/alfaglyph/dict/Dictionary.kt`.
 

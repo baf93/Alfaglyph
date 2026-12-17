@@ -33,7 +33,10 @@ REF = re.compile(r"<ref[^>/]*/>|<ref[^>]*>[\s\S]*?</ref>", re.I)
 COMMENT = re.compile(r"<!--[\s\S]*?-->")
 DROP_TAGS = re.compile(r"<(math|code|pre|syntaxhighlight|source|gallery|timeline|score|chem|hiero|imagemap)\b[^>]*>[\s\S]*?</\1>", re.I)
 TAG = re.compile(r"<[^>]+>")
-FILE_LINK = re.compile(r"\[\[(?:file|image|immagine|categoria|category|media|file):[^\[\]]*(?:\[\[[^\[\]]*\]\][^\[\]]*)*\]\]", re.I)
+# Links to a namespace (files, categories, other languages) in any language: "[[File:…]]",
+# "[[பகுப்பு:…]]", "[[en:…]]". The prefix is one word (two for Vietnamese); a title with a
+# colon after a space ("[[Star Wars: Episode IV]]") is an article and stays.
+FILE_LINK = re.compile(r"\[\[(?:[^\[\]|:\s]+|th\u1ec3 lo\u1ea1i|t\u1eadp tin):[^\[\]]*(?:\[\[[^\[\]]*\]\][^\[\]]*)*\]\]", re.I)
 LINK = re.compile(r"\[\[(?:[^\[\]|]*\|)?([^\[\]]*)\]\]")
 EXTERNAL = re.compile(r"\[(?:https?|ftp)://[^\s\]]+\s*([^\]]*)\]")
 URL = re.compile(r"https?://\S+")

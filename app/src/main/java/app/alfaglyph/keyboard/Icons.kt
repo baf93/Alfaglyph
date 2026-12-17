@@ -233,4 +233,69 @@ object Icons {
         c.drawCircle(x, y, s * 0.12f, p)
         c.drawLine(x - s * 0.36f, y + s * 0.36f, x + s * 0.36f, y - s * 0.36f, p)
     }
+
+    /** A microphone: a rounded capsule in a cup, on a stand. */
+    fun mic(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.075f
+        val w = s * 0.13f
+        c.drawRoundRect(x - w, y - s * 0.42f, x + w, y + s * 0.08f, w, w, p)
+        c.drawArc(x - s * 0.26f, y - s * 0.22f, x + s * 0.26f, y + s * 0.26f, 0f, 180f, false, p)
+        c.drawLine(x, y + s * 0.26f, x, y + s * 0.42f, p)
+        c.drawLine(x - s * 0.14f, y + s * 0.42f, x + s * 0.14f, y + s * 0.42f, p)
+    }
+
+    /** A painter's palette: a round board with a thumb hole and three dots of colour. */
+    fun palette(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.075f
+        val r = s * 0.42f
+        c.drawArc(x - r, y - r, x + r, y + r, 60f, 300f, false, p)
+        val path = Path()
+        path.moveTo(x + r * 0.5f, y + r * 0.866f)
+        path.quadTo(x + r * 0.1f, y + r * 0.35f, x + r * 0.55f, y + r * 0.2f)
+        path.quadTo(x + r, y + r * 0.1f, x + r * 0.866f, y + r * 0.5f)
+        c.drawPath(path, p)
+        p.style = Paint.Style.FILL
+        c.drawCircle(x - r * 0.45f, y + r * 0.05f, s * 0.06f, p)
+        c.drawCircle(x - r * 0.15f, y - r * 0.45f, s * 0.06f, p)
+        c.drawCircle(x + r * 0.38f, y - r * 0.35f, s * 0.06f, p)
+    }
+
+    /** A pencil, slanted: writing and correcting. */
+    fun pencil(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.075f
+        c.save()
+        c.rotate(45f, x, y)
+        val w = s * 0.13f
+        val path = Path()
+        path.moveTo(x - w, y - s * 0.42f)
+        path.lineTo(x + w, y - s * 0.42f)
+        path.lineTo(x + w, y + s * 0.2f)
+        path.lineTo(x, y + s * 0.44f)
+        path.lineTo(x - w, y + s * 0.2f)
+        path.close()
+        c.drawPath(path, p)
+        c.drawLine(x - w, y - s * 0.26f, x + w, y - s * 0.26f, p)
+        c.restore()
+    }
+
+    /** A shield with a tick: privacy. */
+    fun shield(c: Canvas, p: Paint, x: Float, y: Float, s: Float, color: Int) {
+        stroke(p, color, s)
+        p.strokeWidth = s * 0.075f
+        val path = Path()
+        path.moveTo(x, y - s * 0.44f)
+        path.lineTo(x + s * 0.36f, y - s * 0.3f)
+        path.quadTo(x + s * 0.36f, y + s * 0.25f, x, y + s * 0.46f)
+        path.quadTo(x - s * 0.36f, y + s * 0.25f, x - s * 0.36f, y - s * 0.3f)
+        path.close()
+        c.drawPath(path, p)
+        path.reset()
+        path.moveTo(x - s * 0.15f, y + s * 0.01f)
+        path.lineTo(x - s * 0.03f, y + s * 0.13f)
+        path.lineTo(x + s * 0.17f, y - s * 0.1f)
+        c.drawPath(path, p)
+    }
 }

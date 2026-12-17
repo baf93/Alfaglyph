@@ -1,6 +1,6 @@
 # Alfaglyph
 
-A keyboard for Android, for every alphabet, written from scratch.
+A private keyboard for Android, written from scratch. Your words stay yours.
 
 - **No internet.** The app has no network permission at all: Android itself prevents it from sending anything.
 - **Nothing leaves the phone.** Learning (when it comes) stays on the device and never happens in password or incognito fields.

@@ -55,6 +55,9 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         fun onDeleteSelectEnd()
         fun onNextKeyboard()
         fun onKeyboardPicker()
+        /** Whether the phone has a voice keyboard to pass to; [onVoice] switches to it. */
+        fun hasVoice(): Boolean
+        fun onVoice()
         /**
          * For keys that grow where a letter is likely: ln P of each next letter after what
          * is being typed, and the keys as this user taps them; null when no word is under way.
@@ -92,13 +95,15 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val textPercent: Int = 100,
         val vibration: Boolean = true,
         /** 1 to 100. */
-        val vibrationStrength: Int = 60,
+        val vibrationStrength: Int = 70,
         val sound: Boolean = false,
         val hints: Boolean = true,
         /** Keys narrowed to one side for one hand: -1 left, 1 right, 0 off. Portrait only. */
         val oneHand: Int = 0,
         /** Words written by sliding over the letters. */
         val swipe: Boolean = true,
+        /** A row of digits above the letters. */
+        val numberRow: Boolean = false,
     )
 
     private class Box(val key: Key, val rect: RectF) {
@@ -285,7 +290,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val l = layout ?: return
         pageName = if (name in l.pages) name else Layout.LETTERS
         val rowsBefore = page?.rows?.size
-        page = l.page(pageName)
+        lettersPage = l.page(Layout.LETTERS).let { if (options.numberRow) withNumbers(l, it) else it }
+        page = if (pageName == Layout.LETTERS) lettersPage else l.page(pageName)
         cancelTouches()
         // A page with another number of rows needs another height.
         if (page?.rows?.size != rowsBefore) requestLayout()
@@ -293,6 +299,25 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
     }
 
     val currentPage: String get() = pageName
+
+    /** The letters as shown, with the number row when it is on: every page is as tall. */
+    private var lettersPage: Page? = null
+
+    /**
+     * The letters with a row of digits on top, a little lower than the others. The digits are
+     * the first row of the layout's symbols when it is one (Arabic ١ ٢ ٣ with 1 2 3 on a long
+     * press), else 1 to 0.
+     */
+    private fun withNumbers(l: Layout, letters: Page): Page {
+        val first = letters.rows.firstOrNull().orEmpty()
+        if (first.isNotEmpty() && first.all { it.text.singleOrNull()?.isDigit() == true }) return letters
+        val own = l.page(Layout.SYMBOLS).rows.firstOrNull()
+            ?.takeIf { row -> row.size == 10 && row.all { it.type == KeyType.CHAR && it.text.singleOrNull()?.isDigit() == true } }
+        val width = letters.maxUnits / 10f
+        val digits = own?.map { Key(KeyType.CHAR, it.text, width, it.longPress) }
+            ?: "1234567890".map { Key(KeyType.CHAR, it.toString(), width) }
+        return Page(listOf(digits) + letters.rows, listOf(NUMBER_ROW_HEIGHT) + letters.rows.indices.map { letters.height(it) })
+    }
 
     /** Recently used emoji, most recent first: the IME keeps them. */
     var recentEmoji: List<String> = emptyList()
@@ -338,6 +363,10 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
                     },
                     MenuPanel.Item(ctx.getString(app.alfaglyph.R.string.menu_keyboards), { c, pt, x, y, sz, col -> Icons.globe(c, pt, x, y, sz, col) }) {
                         feedback(KeyType.SHIFT); showMenu(false); listener.onKeyboardPicker()
+                    },
+                ) + if (!listener.hasVoice()) emptyList() else listOf(
+                    MenuPanel.Item(ctx.getString(app.alfaglyph.R.string.menu_voice), { c, pt, x, y, sz, col -> Icons.mic(c, pt, x, y, sz, col) }) {
+                        feedback(KeyType.SHIFT); showMenu(false); listener.onVoice()
                     },
                 )
             }
@@ -410,7 +439,7 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
      * page does not move the keyboard: pages without heights of their own share it evenly.
      */
     private fun rowFactors(p: Page): List<Float> {
-        val letters = layout?.page(Layout.LETTERS)
+        val letters = lettersPage
         val total = max(letters?.totalHeight ?: 0f, p.rows.size.toFloat())
         if (p.heights.isNotEmpty() && p === letters) return p.rows.indices.map { p.height(it) }
         val own = p.totalHeight
@@ -1452,9 +1481,13 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         val v = vibrator ?: return
         if (!v.hasVibrator()) return
         val s = strength.coerceIn(1f, 100f) / 100f
-        val ms = (6 + 24 * s).toLong()
+        // A motor that cannot change its strength (many mid-range phones) only feels longer
+        // pulses: there the strength is the length, 20 to 60 ms. One that can, gets short,
+        // crisp pulses whose strength grows.
+        val amplitude = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && v.hasAmplitudeControl()
+        val ms = if (amplitude) (8 + 22 * s).toLong() else (20 + 40 * s).toLong()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val amp = if (v.hasAmplitudeControl()) (20 + 235 * s).toInt().coerceIn(1, 255) else android.os.VibrationEffect.DEFAULT_AMPLITUDE
+            val amp = if (amplitude) (40 + 215 * s).toInt().coerceIn(1, 255) else android.os.VibrationEffect.DEFAULT_AMPLITUDE
             v.vibrate(android.os.VibrationEffect.createOneShot(ms, amp))
         } else @Suppress("DEPRECATION") v.vibrate(ms)
     }
@@ -1500,6 +1533,8 @@ class KeyboardView(context: Context, private val listener: Listener) : View(cont
         /** A slide on a key with slides starts this far from the touch, in key sizes. */
         private const val SLIDE_START = 0.22f
         private const val DELETE_REPEAT_MS = 550L
+        /** The number row is a little lower than the letters, in normal rows. */
+        private const val NUMBER_ROW_HEIGHT = 0.8f
         private const val LONG_PRESS_MS = 300L
         private const val DOUBLE_TAP_MS = 350L
     }

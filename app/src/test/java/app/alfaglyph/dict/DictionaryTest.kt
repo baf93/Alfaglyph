@@ -41,6 +41,12 @@ class DictionaryTest {
     @Test fun fold() {
         assertEquals("perche", Dictionary.fold("Perché"))
         assertEquals("lamico", Dictionary.fold("l'amico"))
+        // Greek and Cyrillic accents go like Latin ones.
+        assertEquals("αλλα", Dictionary.fold("Αλλά"))
+        assertEquals("еще", Dictionary.fold("ещё"))
+        // In the scripts of India the marks are vowels, typed with keys of their own: they stay.
+        assertEquals("मैं", Dictionary.fold("मैं"))
+        assertEquals("ক্ষমা", Dictionary.fold("ক্ষমা"))
     }
 
     @Test fun exactTapsGiveTheWord() {
