@@ -15,7 +15,7 @@ Versione 0.3 (`versionCode` 3), su `main` e su GitHub; dizionari nella release `
   - coreano e vietnamita, compreso Telex;
   - amarico, tibetano/dzongkha, mongolo tradizionale;
   - griglia 3×3, tastierino a pressioni ripetute e T9.
-- **Previsioni e correzione** per 24 lingue: italiano, inglese, spagnolo e le 21 della tabella sotto. I dizionari sono allegati di una release di GitHub, scaricati dalla build (`app/dictionaries.txt`).
+- **Previsioni e correzione** per 25 lingue: italiano, inglese, spagnolo e le 22 della tabella sotto. I dizionari sono allegati di una release di GitHub, scaricati dalla build (`app/dictionaries.txt`).
 - **Funzioni:**
   - correzione automatica;
   - scrittura a gesti;
@@ -34,19 +34,17 @@ Le parole si contano da Wikipedia sul Mac, in `~/Projects/alfaglyph-data/<lingua
 
 | Stato (17/12/2026, sera) | Lingue |
 |---|---|
-| Nella versione 0.3 e nella release `dict-2026-12-17` | it en es, lv lt et sk gu or ne sw as pa mr kn bs ml bg bn hy el ro tr nb |
-| In conteggio, lasciato finire la sera del 17/12 | he: poi dizionario e una release nuova |
+| Nella versione 0.3 e nella release `dict-2026-12-17` | it en es, lv lt et sk gu or ne sw as pa mr kn bs ml bg bn hy el ro tr nb he |
 | Da contare | vi sr hu id cs ko fa sv ar nl uk pl pt ru de fi hi ka te ta mk hr sl ms da fr es |
 
-I conteggi sono fermi per scelta dell'utente: si riprendono con due serie in parallelo. `count-all.sh` salta le lingue già contate, cioè quelle con `info.txt` nella cartella.
+I conteggi sono fermi per scelta dell'utente. Si riprendono con una serie sola; `count-all.sh` salta le lingue già contate, cioè quelle con `info.txt` nella cartella.
 
 ```
 D=~/Projects/alfaglyph-data
-caffeinate -i tools/dict/count-all.sh $D vi sr hu id cs ko fa sv ar nl uk pl pt ru de >> $D/count-all.log 2>&1
-caffeinate -i tools/dict/count-all.sh $D fi hi ka te ta mk hr sl ms da fr es >> $D/recount.log 2>&1
+caffeinate -i tools/dict/count-all.sh $D vi sr hu id cs ko fa sv ar nl uk pl pt ru de fi hi ka te ta mk hr sl ms da fr es >> $D/count-all.log 2>&1
 ```
 
-Le lingue grandi sono lente: il turco ha richiesto 5 ore; tedesco, russo, portoghese e polacco ne richiederanno di più. In `~/Projects/alfaglyph-data/dict` ci sono dizionari costruiti dai vecchi conteggi: **non vanno pubblicati**, si ricostruiscono. I dizionari nuovi del 17/12 sono anche in `~/Projects/alfaglyph-data/dict-2026-12-17`.
+Dal 17/12 sera `count.py` legge il testo solo quando i processi che contano sono pronti: prima teneva in memoria tutto il testo in attesa (35 GB per l'ebraico, con il Mac in swap). L'ebraico ora richiede 18 minuti, mentre il turco aveva richiesto 5 ore. Meglio una serie alla volta, non due in parallelo. In `~/Projects/alfaglyph-data/dict` ci sono dizionari costruiti dai vecchi conteggi: **non vanno pubblicati**, si ricostruiscono. I dizionari nuovi del 17/12 sono anche in `~/Projects/alfaglyph-data/dict-2026-12-17`.
 
 Per ogni lingua contata, i passi successivi:
 

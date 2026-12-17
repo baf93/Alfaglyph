@@ -18,6 +18,7 @@ Runs on the Mac only, with Python 3 and nothing else.
 import argparse
 import html
 import multiprocessing as mp
+import threading
 import os
 import re
 import unicodedata
@@ -222,8 +223,19 @@ def main():
     dropped_words = dropped_pairs = dropped_triples = 0
     start = time.time()
     n = 0
+    # The pool would read the whole dump into memory if counting is slower than reading
+    # (it was: 35 GB for Hebrew). A few batches per worker at a time keep it small, and the
+    # download waits.
+    room = threading.Semaphore(args.workers * 3)
+
+    def paced(gen):
+        for batch in gen:
+            room.acquire()
+            yield batch
+
     with mp.Pool(args.workers) as pool:
-        for w, p, t3 in pool.imap_unordered(count_batch, batches(stream, args.lang, args.batch_chars), chunksize=1):
+        for w, p, t3 in pool.imap_unordered(count_batch, paced(batches(stream, args.lang, args.batch_chars)), chunksize=1):
+            room.release()
             words.update(w)
             pairs.update(p)
             triples.update(t3)
@@ -241,6 +253,7 @@ def main():
             if n % 500 == 0:  # partial results, in case the stream breaks
                 write(os.path.join(args.out, "words.tsv"), words, 2)
             if n % 10 == 0 and sum(words.values()) >= args.max_tokens:
+                room.release(args.workers * 3)  # let the feeding thread end
                 pool.terminate()
                 break
     write(os.path.join(args.out, "words.tsv"), words, 2)

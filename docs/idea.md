@@ -2,7 +2,7 @@
 
 Progetto nato il 15/12/2026. Nome scelto il 15/12/2026.
 
-Stato: vedi [stato.md](stato.md) (17/12/2026): tastiere per quasi tutte le scritture, previsioni e correzione per 24 lingue, dizionari delle altre in costruzione, poi cinese e giapponese.
+Stato: vedi [stato.md](stato.md) (17/12/2026): tastiere per quasi tutte le scritture, previsioni e correzione per 25 lingue, dizionari delle altre in costruzione, poi cinese e giapponese.
 
 ## Perché
 

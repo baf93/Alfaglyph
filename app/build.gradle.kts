@@ -122,7 +122,9 @@ abstract class DictionaryResources : DefaultTask() {
             val lang = f.nameWithoutExtension
             require(Regex("[a-z]{2,3}").matches(lang)) { "${f.name}: not a language code" }
             // English, a default language for everyone, stays in the base: every phone gets it.
-            f.copyTo(if (lang == "en") File(out, "raw/en_$name") else File(out, "raw-b+$lang/$name"))
+            // Android still matches Hebrew, Indonesian and Yiddish resources by their old codes.
+            val folder = mapOf("he" to "iw", "id" to "in", "yi" to "ji")[lang] ?: lang
+            f.copyTo(if (lang == "en") File(out, "raw/en_$name") else File(out, "raw-b+$folder/$name"))
         }
     }
 }
