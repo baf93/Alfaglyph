@@ -6,4 +6,4 @@ local.properties
 *.iml
 .DS_Store
 # Dictionaries: assets of a GitHub release, fetched by the build (app/dictionaries.txt)
-app/src/main/assets/dict/
+app/dictionaries/

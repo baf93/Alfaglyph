@@ -84,6 +84,7 @@ class Prefs(context: Context) {
         set(v) = raw.edit().putBoolean(AUTO_CAPS, v).apply()
 
     private val assets = context.assets
+    private val appContext: Context = context.applicationContext ?: context
 
     /** Layouts that exist in this version of the app (a saved one may have been renamed). */
     private val known: Set<String> by lazy { Layout.available(assets).map { it.id }.toSet() }
@@ -92,11 +93,14 @@ class Prefs(context: Context) {
      * The languages that can be chosen: those with a dictionary in the app (more come as
      * dictionaries are made). The others are written with their layouts, without suggestions.
      */
-    private val knownLanguages: Set<String> by lazy {
-        val dictionaries = assets.list("dict").orEmpty().filter { it.endsWith(".dict") }.map { it.removeSuffix(".dict") }.toSet()
-        Layout.languages(assets).filter { it.substringBefore('-') in dictionaries }.toSet()
-    }
+    private val layoutLanguages: List<String> by lazy { Layout.languages(assets) }
+    private val knownLanguages: Set<String>
+        get() {
+            val dictionaries = app.alfaglyph.dict.Dictionaries.available(appContext, layoutLanguages.map { it.substringBefore('-') })
+            return layoutLanguages.filter { it.substringBefore('-') in dictionaries }.toSet()
+        }
     private var languagesMemo: Triple<String?, String, List<String>>? = null
+    private var memoGeneration = -1
     private var layoutsMemo: Triple<String?, List<String>, List<String>>? = null
 
     /**
@@ -111,6 +115,8 @@ class Prefs(context: Context) {
             // Read at every key, several times: worked out again only when the setting changes.
             val stored = raw.getString(LANGUAGES, null)
             val phone = java.util.Locale.getDefault().language
+            val gen = app.alfaglyph.dict.Dictionaries.generation
+            if (gen != memoGeneration) { languagesMemo = null; memoGeneration = gen }
             languagesMemo?.let { (s, ph, list) -> if (s == stored && ph == phone) return list }
             val list = stored?.split(',')?.filter { it in knownLanguages }?.ifEmpty { null }
                 ?: listOf(phone, "en").filter { it in knownLanguages }.distinct().ifEmpty { listOf("en") }

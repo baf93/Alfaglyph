@@ -1,15 +1,12 @@
 package app.alfaglyph.dict
 
-import android.content.res.AssetManager
-import java.io.FileInputStream
 import java.nio.ByteBuffer
-import java.nio.channels.FileChannel
 import java.text.Normalizer
 import java.util.PriorityQueue
 
 /**
- * A language's words with their frequency, read straight from the APK
- * (assets/dict/<language>.dict, built by tools/dict/build.py, format there).
+ * A language's words with their frequency (a `.dict` file built by tools/dict/build.py,
+ * format there), found by [Dictionaries].
  * Nothing is loaded up front: the file is memory-mapped.
  */
 class Dictionary private constructor(val language: String, private val b: ByteBuffer) {
@@ -207,14 +204,5 @@ class Dictionary private constructor(val language: String, private val b: ByteBu
 
         /** A dictionary from its bytes (a file of tools/dict/build.py); the tests read them this way. */
         internal fun of(language: String, bytes: ByteBuffer) = Dictionary(language, bytes)
-
-        /** The dictionary of [language] in the APK, or null if there is none yet. */
-        fun open(assets: AssetManager, language: String): Dictionary? = runCatching {
-            assets.openFd("dict/$language.dict").use { fd ->
-                FileInputStream(fd.fileDescriptor).channel.use { ch ->
-                    of(language, ch.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length))
-                }
-            }
-        }.getOrNull()
     }
 }

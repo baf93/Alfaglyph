@@ -14,7 +14,7 @@ The keyboard's word lists are built here, on a computer, never on the phone.
 2. **Build** the dictionary file that goes in the app:
 
    ```
-   python3 tools/dict/build.py --lang it --counts ~/alfaglyph-data/it --out app/src/main/assets/dict/it.dict
+   python3 tools/dict/build.py --lang it --counts ~/alfaglyph-data/it --out app/dictionaries/it.dict
    ```
 
 3. **Measure** the decoders with simulated input: `evaluate.py` for taps and autocorrect,
@@ -24,6 +24,10 @@ Every script works: `build.py` keeps the words written in the language's own scr
 Latin by default). The counts drop links to files, categories and other languages in any
 language ("[[Category:…]]", "[[பகுப்பு:…]]"); counts made before 17/12/2026 kept the category
 names of languages other than English and Italian and are being made again.
+
+Files in `app/dictionaries` become resources of their language at build time (see
+`dictionaryResources` in `app/build.gradle.kts`), so Play installs only the phone's languages.
+`release.sh` publishes them as a GitHub release, which the build fetches and users can import.
 
 The format of `.dict` files is described at the top of `build.py`; the app reads them in
 `app/src/main/java/app/alfaglyph/dict/Dictionary.kt`.

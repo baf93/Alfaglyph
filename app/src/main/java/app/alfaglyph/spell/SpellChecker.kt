@@ -4,6 +4,7 @@ import android.service.textservice.SpellCheckerService
 import android.view.textservice.SuggestionsInfo
 import android.view.textservice.TextInfo
 import app.alfaglyph.dict.Decoder
+import app.alfaglyph.dict.Dictionaries
 import app.alfaglyph.dict.Dictionary
 import app.alfaglyph.dict.UserModel
 import app.alfaglyph.layout.Layout
@@ -29,7 +30,7 @@ class SpellChecker : SpellCheckerService() {
 
         override fun onCreate() {
             val prefs = Prefs(this@SpellChecker)
-            dicts = prefs.languages.mapNotNull { Dictionary.open(assets, it) }
+            dicts = prefs.languages.mapNotNull { Dictionaries.dictionary(this@SpellChecker, it) }
             scripts = HashSet<Character.UnicodeScript>().also { set ->
                 for (d in dicts) d.children(d.rootNode) { ch, _, _ -> if (ch.isLetter()) set += Character.UnicodeScript.of(ch.code) }
             }

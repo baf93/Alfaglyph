@@ -5,7 +5,7 @@ QWERTY keyboard (Gaussian noise around each key's centre), decodes them with the
 rules as app/.../dict/Decoder.kt, and reports how often the right word comes first
 and in the top three.
 
-    python3 tools/dict/evaluate.py app/src/main/assets/dict/en.dict --words 2000 --noise 0.35
+    python3 tools/dict/evaluate.py app/dictionaries/en.dict --words 2000 --noise 0.35
 
 Words are drawn from the dictionary by frequency (like real typing), or read from
 --text (one sentence per line, e.g. Tatoeba). Change the constants here and in

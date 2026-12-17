@@ -9,7 +9,7 @@ swiped.
 Sentences come from Tatoeba (tatoeba.org, CC BY 2.0 FR), only to measure: they do not
 go in the app. One sentence per line in "id<TAB>lang<TAB>text" (Tatoeba's export).
 
-    python3 tools/dict/sentences.py --dict app/src/main/assets/dict/it.dict \\
+    python3 tools/dict/sentences.py --dict app/dictionaries/it.dict \\
         --sentences ~/alfaglyph-data/tatoeba/ita_sentences.tsv.bz2 --count 500
 
 Constants mirror the app's: change both together.

@@ -13,11 +13,11 @@ import java.nio.channels.FileChannel
 
 /**
  * The real Italian dictionary and next-word table (downloaded by the build into
- * src/main/assets/dict), read as the app reads them.
+ * dictionaries), read as the app reads them.
  */
 class DictionaryTest {
 
-    private fun map(name: String): ByteBuffer = RandomAccessFile(File("src/main/assets/dict/$name"), "r").use {
+    private fun map(name: String): ByteBuffer = RandomAccessFile(File("dictionaries/$name"), "r").use {
         it.channel.map(FileChannel.MapMode.READ_ONLY, 0, it.length())
     }
 

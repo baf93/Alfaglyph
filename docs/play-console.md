@@ -7,7 +7,8 @@ Tutto quello che serve per mettere Alfaglyph in **test chiuso** sul Play Store. 
 - **Build firmata:** `signing/release.sh` chiede la password e ricava la chiave di caricamento, come negli altri progetti: su disco non resta niente. Produce `app/build/outputs/bundle/release/app-release.aab` (da caricare) e un APK. Alla prima esecuzione chiede la password due volte e salva l'impronta in `signing/upload-cert.sha256`: quel file va nel repository, non è segreto. Per le build successive basta alzare `versionCode` in `app/build.gradle.kts`.
 - **R8** (codice ridotto e ottimizzato) è acceso nella release. La build `fast` è identica ma firmata con la chiave di debug, e si installa accanto alle altre: `./gradlew assembleFast`.
 - **Le build di prova ora si chiamano `app.alfaglyph.debug`**, e quindi stanno accanto a quella di Play.
-- **I dizionari restano non compressi anche nel bundle** (`BundleConfig` ha `**dict` e `**next`): l'app li legge direttamente dall'APK installato da Play, come oggi.
+- **I dizionari restano non compressi anche nel bundle** (`BundleConfig` ha `**dict` e `**next`): l'app li legge direttamente dall'APK installato da Play.
+- **Dizionari per lingua (17/12/2026):** ogni dizionario è una risorsa della sua lingua (`res/raw-b+<lingua>/`), quindi il bundle ha uno split per lingua e Play installa solo quelli delle lingue del telefono; l'inglese sta nella parte base. Da verificare con il primo test chiuso: che un telefono riceva solo le sue lingue, e dopo quanto arriva il dizionario di una lingua aggiunta nelle impostazioni di Android.
 - **Testi e grafica della scheda** sono in `fastlane/metadata/android/{it-IT,en-US}`:
   - titolo, descrizione breve e descrizione completa;
   - icona 512×512;

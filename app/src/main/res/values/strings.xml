@@ -41,6 +41,16 @@
     <string name="delete">Remove</string>
     <string name="languages">Languages</string>
     <string name="languages_sub">The languages you write in, for suggestions and corrections. They don\'t depend on the keys.</string>
+    <string name="more_languages_sub">More languages: add them to the phone\'s languages and the Play Store brings their dictionary, or import a dictionary downloaded from github.com/baf93/Alfaglyph/releases (a .dict and a .next file for each language).</string>
+    <string name="phone_languages">Phone languages</string>
+    <string name="import_dictionary">Import a dictionary</string>
+    <string name="imported_dictionaries">Imported: %1$s</string>
+    <string name="remove_imported">Remove imported dictionaries</string>
+    <string name="dict_too_big">too big</string>
+    <string name="dict_not_ours">not a dictionary of this keyboard</string>
+    <string name="dict_no_language">no language in the file or its name</string>
+    <string name="dict_damaged">damaged file</string>
+    <string name="dict_unreadable">cannot read it</string>
     <string name="layouts">Keyboards</string>
     <string name="layouts_sub">Layouts of keys: with more than one, long press the space bar to switch. The arrow moves one up the list.</string>
     <string name="layout_suits">For %1$s</string>

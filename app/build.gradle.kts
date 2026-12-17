@@ -13,8 +13,8 @@ android {
         applicationId = "app.alfaglyph"
         minSdk = 29
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2"
+        versionCode = 3
+        versionName = "0.3"
     }
 
     // The Play upload key is never on disk: signing/release.sh derives it from a password and passes it here.
@@ -50,6 +50,7 @@ android {
     }
 
     // Dictionaries are read straight from the APK (memory-mapped): they must not be compressed.
+    // Also in the bundle: Play keeps uncompressed what noCompress names.
     androidResources {
         noCompress += listOf("dict", "next")
     }
@@ -65,14 +66,18 @@ android {
     }
 }
 
-// The dictionaries (assets/dict) are too big for git: they are assets of a GitHub release,
-// listed with their SHA-256 in dictionaries.txt. This downloads those missing or different
-// before a build; the app itself never goes online (no INTERNET permission).
+// The dictionaries are too big for git: they are assets of a GitHub release, listed with
+// their SHA-256 in dictionaries.txt. This downloads into app/dictionaries those missing or
+// different before a build; the app itself never goes online (no INTERNET permission).
+// Files in app/dictionaries that the list does not name (new ones, not yet released) are used as they are.
+val dictionaryDir = file("dictionaries")
 val fetchDictionaries by tasks.registering {
     val list = file("dictionaries.txt")
-    val dir = file("src/main/assets/dict")
+    val dir = dictionaryDir
     inputs.file(list)
     outputs.dir(dir)
+    // Always look: a file removed or changed by hand must come back.
+    outputs.upToDateWhen { false }
     doLast {
         fun sha256(f: File): String {
             val md = MessageDigest.getInstance("SHA-256")
@@ -95,7 +100,41 @@ val fetchDictionaries by tasks.registering {
         }
     }
 }
-tasks.named("preBuild") { dependsOn(fetchDictionaries) }
+
+// Each language's dictionary becomes a raw resource of that language (res/raw-b+<lang>/words.dict
+// and next_words.next). In the app bundle, Play splits resources by language and installs only
+// those of the phone's languages, adding the others when the user adds a language to the phone:
+// no Play library needed. English goes in the base instead (raw/en_words.dict), for every phone. app/.../dict/Dictionaries.kt reads them.
+abstract class DictionaryResources : DefaultTask() {
+    @get:InputDirectory abstract val source: DirectoryProperty
+    @get:OutputDirectory abstract val output: DirectoryProperty
+
+    @TaskAction
+    fun run() {
+        val out = output.get().asFile
+        out.deleteRecursively()
+        // aapt2 drops a resource with no version outside a language: the default is a
+        // 4-byte "NONE", which the app reads as "no dictionary for this language".
+        for (name in listOf("words.dict", "next_words.next")) File(out, "raw/$name").apply { parentFile.mkdirs(); writeText("NONE") }
+        val names = mapOf("dict" to "words.dict", "next" to "next_words.next")
+        for (f in source.get().asFile.listFiles().orEmpty().sortedBy { it.name }) {
+            val name = names[f.extension] ?: continue
+            val lang = f.nameWithoutExtension
+            require(Regex("[a-z]{2,3}").matches(lang)) { "${f.name}: not a language code" }
+            // English, a default language for everyone, stays in the base: every phone gets it.
+            f.copyTo(if (lang == "en") File(out, "raw/en_$name") else File(out, "raw-b+$lang/$name"))
+        }
+    }
+}
+val dictionaryResources = tasks.register<DictionaryResources>("dictionaryResources") {
+    dependsOn(fetchDictionaries)
+    source.set(dictionaryDir)
+}
+androidComponents {
+    onVariants { variant ->
+        variant.sources.res?.addGeneratedSourceDirectory(dictionaryResources, DictionaryResources::output)
+    }
+}
 
 // For the tests on the computer only: nothing of it goes into the app.
 dependencies {

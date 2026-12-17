@@ -456,6 +456,12 @@ class SettingsActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION")
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == PICK_DICTIONARIES && resultCode == RESULT_OK && data != null) {
+            val clip = data.clipData
+            val uris = if (clip != null) (0 until clip.itemCount).map { clip.getItemAt(it).uri } else listOfNotNull(data.data)
+            if (uris.isNotEmpty()) importDictionaries(uris)
+            return
+        }
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) return
         if (requestCode == EXPORT_LEARNED) {
@@ -582,7 +588,50 @@ class SettingsActivity : Activity() {
                 switchIn(prefs.languages, code, on) { prefs.languages = it }
             })
         }
+        // Play installs only the dictionaries of the phone's languages; the others come by
+        // adding the language to the phone, or as files from the GitHub releases.
+        addView(divider())
+        addView(label(getString(R.string.more_languages_sub), 13f, pal.secondary).apply { setPadding(0, px(10f), 0, px(10f)) })
+        addView(button(R.string.phone_languages) {
+            runCatching { startActivity(Intent(android.provider.Settings.ACTION_LOCALE_SETTINGS)) }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { bottomMargin = px(8f) })
+        addView(button(R.string.import_dictionary) { pickDictionaries() }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        val imported = app.alfaglyph.dict.Dictionaries.imported(this@SettingsActivity)
+        if (imported.isNotEmpty()) {
+            addView(label(getString(R.string.imported_dictionaries, imported.joinToString(", ") { languageName(it) }), 13f, pal.secondary)
+                .apply { setPadding(0, px(10f), 0, px(6f)) })
+            addView(button(R.string.remove_imported) {
+                app.alfaglyph.dict.Dictionaries.removeImported(this@SettingsActivity)
+                recreate()
+            }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        }
     }
+
+    private fun pickDictionaries() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+        }
+        @Suppress("DEPRECATION")
+        runCatching { startActivityForResult(intent, PICK_DICTIONARIES) }
+    }
+
+    /** Imports the chosen files off the main thread, then says what came in. */
+    private fun importDictionaries(uris: List<android.net.Uri>) = Thread {
+        val results = app.alfaglyph.dict.Dictionaries.import(this, uris)
+        runOnUiThread {
+            val lines = results.joinToString("\n") { r ->
+                if (r.problem == null) "✓ ${r.name}: ${languageName(r.language!!)}" else "✗ ${r.name}: ${r.problem}"
+            }
+            AlertDialog.Builder(this)
+                .setTitle(R.string.import_dictionary)
+                .setMessage(lines)
+                .setPositiveButton(android.R.string.ok) { _, _ -> recreate() }
+                .setOnCancelListener { recreate() }
+                .show()
+        }
+    }.start()
 
     /** The layouts of keys to switch between with a long press on the space bar. */
     private fun layoutsCard() = card().apply {
@@ -1809,6 +1858,7 @@ class SettingsActivity : Activity() {
         const val PICK_THEME = 1
         const val EXPORT_LEARNED = 2
         const val IMPORT_LEARNED = 3
+        const val PICK_DICTIONARIES = 4
         const val MIN_HEIGHT = 70
         const val MIN_TEXT = 70
         const val MAX_TEXT = 130

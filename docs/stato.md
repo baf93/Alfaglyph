@@ -1,8 +1,8 @@
-# Stato del lavoro e ripresa (17/12/2026, sera)
+# Stato del lavoro e ripresa (17/12/2026, sera, versione 0.3)
 
 Questo documento serve a riprendere il lavoro da una sessione nuova. Le decisioni sono in [idea.md](idea.md), le lingue passo per passo in [lingue.md](lingue.md), le fonti in [fonti.md](fonti.md).
 
-Ultimo commit: `9dfeb71` su `main`, pubblicato su GitHub. Build e test passano.
+Versione 0.3 (`versionCode` 3), su `main` e su GitHub; dizionari nella release `dict-2026-12-17`. Build e test passano. Non ancora caricata su Play.
 
 ## Cosa c'è
 
@@ -15,7 +15,7 @@ Ultimo commit: `9dfeb71` su `main`, pubblicato su GitHub. Build e test passano.
   - coreano e vietnamita, compreso Telex;
   - amarico, tibetano/dzongkha, mongolo tradizionale;
   - griglia 3×3, tastierino a pressioni ripetute e T9.
-- **Previsioni e correzione** solo per **italiano, inglese e spagnolo**: i loro dizionari sono nella release `dict-2026-12-16`, scaricata dalla build (`app/dictionaries.txt`).
+- **Previsioni e correzione** per 24 lingue: italiano, inglese, spagnolo e le 21 della tabella sotto. I dizionari sono allegati di una release di GitHub, scaricati dalla build (`app/dictionaries.txt`).
 - **Funzioni:**
   - correzione automatica;
   - scrittura a gesti;
@@ -30,38 +30,38 @@ Ultimo commit: `9dfeb71` su `main`, pubblicato su GitHub. Build e test passano.
 
 ## In corso: i dizionari delle altre lingue
 
-Le parole si contano da Wikipedia sul Mac, in `~/Projects/alfaglyph-data/<lingua>` (fuori dal repository). I conteggi fatti prima del 17/12/2026 contenevano i nomi delle categorie di Wikipedia e vengono rifatti. Lo stato alle 17:15 del 17/12:
+Le parole si contano da Wikipedia sul Mac, in `~/Projects/alfaglyph-data/<lingua>` (fuori dal repository). I conteggi fatti prima del 17/12/2026 contenevano i nomi delle categorie di Wikipedia e vengono rifatti.
 
-| Stato | Lingue |
+| Stato (17/12/2026, sera) | Lingue |
 |---|---|
-| Nell'app | it en es |
-| Contate di nuovo, dizionario da costruire | lv lt et sk gu or ne sw as pa mr kn bs ml bg bn hy el ro tr |
-| In conteggio | he (dalle 13:59), nb (dalle 17:12) |
-| In coda, prima serie | vi sr hu id cs ko fa sv ar nl uk pl pt ru de |
-| In coda, seconda serie | fi hi ka te ta mk hr sl ms da fr es |
+| Nella versione 0.3 e nella release `dict-2026-12-17` | it en es, lv lt et sk gu or ne sw as pa mr kn bs ml bg bn hy el ro tr nb |
+| In conteggio, lasciato finire la sera del 17/12 | he: poi dizionario e una release nuova |
+| Da contare | vi sr hu id cs ko fa sv ar nl uk pl pt ru de fi hi ka te ta mk hr sl ms da fr es |
 
-Le due serie girano in parallelo, lanciate dalla sessione del 17/12. Se si sono fermate (Mac spento, sessione chiusa), si riprendono con gli stessi comandi: `count-all.sh` salta le lingue già contate, cioè quelle con `info.txt` nella cartella. I log sono in `count-all.log` e `recount.log`.
+I conteggi sono fermi per scelta dell'utente: si riprendono con due serie in parallelo. `count-all.sh` salta le lingue già contate, cioè quelle con `info.txt` nella cartella.
 
 ```
 D=~/Projects/alfaglyph-data
-caffeinate -i tools/dict/count-all.sh $D he vi sr hu id cs ko fa sv ar nl uk pl pt ru de >> $D/count-all.log 2>&1
-caffeinate -i tools/dict/count-all.sh $D nb fi hi ka te ta mk hr sl ms da fr es >> $D/recount.log 2>&1
+caffeinate -i tools/dict/count-all.sh $D vi sr hu id cs ko fa sv ar nl uk pl pt ru de >> $D/count-all.log 2>&1
+caffeinate -i tools/dict/count-all.sh $D fi hi ka te ta mk hr sl ms da fr es >> $D/recount.log 2>&1
 ```
 
-Le lingue grandi sono lente: il turco ha richiesto 5 ore; tedesco, russo, portoghese e polacco ne richiederanno di più. In `~/Projects/alfaglyph-data/dict` ci sono dizionari costruiti dai vecchi conteggi: **non vanno pubblicati**, si ricostruiscono.
+Le lingue grandi sono lente: il turco ha richiesto 5 ore; tedesco, russo, portoghese e polacco ne richiederanno di più. In `~/Projects/alfaglyph-data/dict` ci sono dizionari costruiti dai vecchi conteggi: **non vanno pubblicati**, si ricostruiscono. I dizionari nuovi del 17/12 sono anche in `~/Projects/alfaglyph-data/dict-2026-12-17`.
 
 Per ogni lingua contata, i passi successivi:
 
 1. Costruire il dizionario:
    ```
-   python3 tools/dict/build.py --lang <l> --counts ~/Projects/alfaglyph-data/<l> --out app/src/main/assets/dict/<l>.dict
+   python3 tools/dict/build.py --lang <l> --counts ~/Projects/alfaglyph-data/<l> --out app/dictionaries/<l>.dict
    ```
-   Lo stesso comando scrive accanto anche il file `.next` delle parole successive; le opzioni sono in cima a `build.py`.
-2. Guardare le parole più frequenti e quelle strane, poi misurarle con `tools/dict/evaluate.py`.
-3. Pubblicare tutti i dizionari in una release nuova con `tools/dict/release.sh dict-AAAA-MM-GG`, che aggiorna `app/dictionaries.txt`. Va fatto solo su richiesta dell'utente, perché pubblica su GitHub.
-4. Quando i dizionari sono nell'app, la lingua compare nell'elenco delle lingue: si mostrano solo quelle con un dizionario.
+   Lo stesso comando scrive accanto anche il file `.next` delle parole successive; le opzioni sono in cima a `build.py`. Italiano, inglese e spagnolo hanno una ricetta diversa: conteggi mescolati con Tatoeba e lista ortografica, `--counts ~/Projects/alfaglyph-data/<l>-mix20 --spell ~/Projects/alfaglyph-data/spell/<it_IT|en_US|es_ES>.dic`; il loro `.next` attuale viene da opzioni non registrate e si tiene com'è.
+2. Guardare le parole più frequenti e quelle strane, poi misurarle con `tools/dict/evaluate.py` e `tools/dict/sentences.py`.
+3. `tools/dict/release.sh dict-AAAA-MM-GG --list-only` riscrive `app/dictionaries.txt` senza pubblicare (per costruire l'app in locale); senza `--list-only` crea anche la release su GitHub. Pubblicare solo su richiesta dell'utente.
+4. La lingua compare da sola nell'elenco delle lingue: si mostrano quelle con un dizionario.
 
-Già deciso, da fare: distribuire i dizionari come risorse per lingua su Play, e come pacchetti da importare dalle release di GitHub ([decisioni.md](decisioni.md)).
+Come arrivano i dizionari agli utenti (fatto il 17/12/2026, dettagli in [architettura.md](architettura.md)):
+- **Play:** ogni dizionario è una risorsa della sua lingua, quindi Play installa solo quelli delle lingue del telefono; l'inglese sta nella parte base. Da verificare con il primo test chiuso.
+- **F-Droid e lingue che non sono fra quelle del telefono:** si scaricano i file `.dict` e `.next` dalle release di GitHub con il browser e si importano in Lingue → Importa un dizionario. L'app resta senza permessi di rete.
 
 ## Prossimi passi, in ordine
 

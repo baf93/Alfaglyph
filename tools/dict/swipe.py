@@ -13,7 +13,7 @@ Here gestures are simulated: the finger aims near each key (Gaussian noise), the
 between aims is smoothed like a real finger cutting corners, and points are sampled
 along it.
 
-    python3 tools/dict/swipe.py app/src/main/assets/dict/it.dict --words 400
+    python3 tools/dict/swipe.py app/dictionaries/it.dict --words 400
 
 Units are key widths across and key heights down (keys are 1 wide and 1.4 tall here).
 """

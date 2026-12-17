@@ -3,7 +3,7 @@
 Builds the keyboard's dictionary for one language from the counts made by count.py:
 
     python3 tools/dict/build.py --lang it --counts ~/alfaglyph-data/it \
-        --out app/src/main/assets/dict/it.dict
+        --out app/dictionaries/it.dict
 
 The file is a trie (a tree of prefixes) read by app/.../dict/Dictionary.kt. It is
 keyed by the "folded" word: lower case, without accents and apostrophes, so that
@@ -54,6 +54,13 @@ def fold(word):
 
 # The script of each language not written in Latin letters (the prefix of the Unicode
 # character names). A word with a letter of another script is not a word of the language.
+# Names of HTML entities and table attributes that Wikipedia text leaves behind ("&nbsp;",
+# "colspan=2"): not words in any language. Real words that are also markup ("small",
+# "style") stay.
+MARKUP = {"nbsp", "ndash", "mdash", "thinsp", "emsp", "ensp", "hellip", "zwj", "zwnj", "shy",
+          "lrm", "rlm", "amp", "quot", "px", "colspan", "rowspan", "cellpadding", "cellspacing",
+          "bgcolor", "valign", "nowrap", "wikitable", "br"}
+
 SCRIPT = {
     "ru": "CYRILLIC", "uk": "CYRILLIC", "bg": "CYRILLIC", "mk": "CYRILLIC", "sr": "CYRILLIC",
     "el": "GREEK", "ka": "GEORGIAN", "hy": "ARMENIAN", "he": "HEBREW", "ar": "ARABIC", "fa": "ARABIC",
@@ -108,7 +115,7 @@ def main():
             c = int(c)
             if c < args.min_count:
                 break
-            if len(w) > 24 or not in_script(w, script):
+            if len(w) > 24 or not in_script(w, script) or w in MARKUP:
                 continue
             if w.endswith("'") and lang not in ("it", "fr", "ca"):
                 continue

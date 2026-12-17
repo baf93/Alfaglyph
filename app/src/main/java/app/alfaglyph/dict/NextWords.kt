@@ -1,12 +1,9 @@
 package app.alfaglyph.dict
 
-import android.content.res.AssetManager
-import java.io.FileInputStream
 import java.nio.ByteBuffer
-import java.nio.channels.FileChannel
 
 /**
- * The words that most often follow a word, from `dict/<lang>.next` (made by
+ * The words that most often follow a word, from a `.next` file found by [Dictionaries] (made by
  * tools/dict/build.py, format described there). "<s>" is the start of a sentence.
  * The file is memory-mapped: nothing is read until asked.
  */
@@ -80,17 +77,6 @@ class NextWords private constructor(private val b: ByteBuffer) {
         internal fun of(buf: ByteBuffer): NextWords? {
             val magic = ByteArray(4).also { buf.get(it) }
             return if (String(magic, Charsets.US_ASCII) != "AGN1") null else NextWords(buf)
-        }
-
-        /** The table for [lang], or null if there is none. */
-        fun open(assets: AssetManager, lang: String): NextWords? = try {
-            assets.openFd("dict/$lang.next").use { fd ->
-                FileInputStream(fd.fileDescriptor).channel.use { ch ->
-                    of(ch.map(FileChannel.MapMode.READ_ONLY, fd.startOffset, fd.length))
-                }
-            }
-        } catch (e: java.io.IOException) {
-            null
         }
     }
 }

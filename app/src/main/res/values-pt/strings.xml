@@ -38,6 +38,16 @@
     <string name="delete">Remover</string>
     <string name="languages">Idiomas</string>
     <string name="languages_sub">Os idiomas em que você escreve, para sugestões e correções. Não dependem das teclas.</string>
+    <string name="more_languages_sub">Mais idiomas: adicione-os aos idiomas do telefone e a Play Store traz o dicionário deles, ou importe um dicionário baixado de github.com/baf93/Alfaglyph/releases (um arquivo .dict e um .next por idioma).</string>
+    <string name="phone_languages">Idiomas do telefone</string>
+    <string name="import_dictionary">Importar um dicionário</string>
+    <string name="imported_dictionaries">Importados: %1$s</string>
+    <string name="remove_imported">Remover os dicionários importados</string>
+    <string name="dict_too_big">grande demais</string>
+    <string name="dict_not_ours">não é um dicionário deste teclado</string>
+    <string name="dict_no_language">falta o idioma no arquivo e no nome</string>
+    <string name="dict_damaged">arquivo danificado</string>
+    <string name="dict_unreadable">não é possível ler</string>
     <string name="layouts">Teclados</string>
     <string name="layouts_sub">Disposições de teclas: com mais de uma, mantenha a barra de espaço pressionada para trocar. A seta sobe uma na lista.</string>
     <string name="layout_suits">Para %1$s</string>

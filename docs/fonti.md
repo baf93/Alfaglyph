@@ -38,7 +38,7 @@ Non servono: modelli neurali (per ora), dataset di gesti per lo swipe (l'algorit
 ## Come le usiamo (16/12/2026)
 
 - **Wikipedia letta al volo**: lo strumento `tools/dict/count-wikipedia.sh` legge il dump mentre arriva e conta parole e coppie di parole senza salvarlo (sul Mac restano solo i conteggi, qualche centinaio di MB, fuori dal repository). Italiano: tutto il dump (4,3 GB compressi). Inglese: i primi sei pezzi (circa 2,5 GB compressi su 26). Si rifà uguale per ogni lingua, quando serve.
-- Dai conteggi `tools/dict/build.py` fa il dizionario dell'app (`assets/dict/<lingua>.dict`): le parole più frequenti con la frequenza, sotto **CC BY-SA 4.0** come Wikipedia. Da aggiungere: schermata "Licenze e fonti" con l'attribuzione.
+- Dai conteggi `tools/dict/build.py` fa il dizionario dell'app (`app/dictionaries/<lingua>.dict`, poi risorsa della sua lingua): le parole più frequenti con la frequenza, sotto **CC BY-SA 4.0** come Wikipedia. Da aggiungere: schermata "Licenze e fonti" con l'attribuzione.
 - **Tatoeba** (italiano e inglese scaricati il 16/12/2026, spagnolo anche, CC BY 2.0 FR, attribuzione nella schermata delle licenze): `tools/dict/count-tatoeba.py` conta parole, coppie e terne delle frasi per la lingua parlata, che Wikipedia non ha ("come stai"); `merge-counts.py` le somma ai conteggi di Wikipedia con un peso. Fuori dai conteggi le frasi con l'id che finisce per 0, che servono solo a misurare (`sentences.py`), e quelle con i personaggi fissi di Tatoeba (Tom, Mary...), che altrimenti diventerebbero fra le parole più comuni.
 - Da fare: controllo delle parole con il dizionario LibreOffice (italiano) e SCOWL (inglese).
 

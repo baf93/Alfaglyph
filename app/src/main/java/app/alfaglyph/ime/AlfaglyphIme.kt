@@ -16,6 +16,7 @@ import app.alfaglyph.dict.Decoder
 import app.alfaglyph.dict.SwipeDecoder
 import app.alfaglyph.dict.TouchModel
 import app.alfaglyph.dict.UserModel
+import app.alfaglyph.dict.Dictionaries
 import app.alfaglyph.dict.Dictionary
 import app.alfaglyph.dict.NextWords
 import app.alfaglyph.layout.Layout
@@ -480,10 +481,26 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         return true
     }
 
-    private fun dictionary(language: String) = dictionaries.getOrPut(language) { Dictionary.open(assets, language) }
+    private fun dictionary(language: String): Dictionary? {
+        fresh()
+        return dictionaries.getOrPut(language) { Dictionaries.dictionary(this, language) }
+    }
 
     private val nextWords = HashMap<String, NextWords?>()
-    private fun nextWords(language: String) = nextWords.getOrPut(language) { NextWords.open(assets, language) }
+    private fun nextWords(language: String): NextWords? {
+        fresh()
+        return nextWords.getOrPut(language) { Dictionaries.nextWords(this, language) }
+    }
+
+    /** After a dictionary is imported or removed in the settings, open them again. */
+    private var dictionaryGeneration = 0
+    private fun fresh() {
+        val g = Dictionaries.generation
+        if (g == dictionaryGeneration) return
+        dictionaryGeneration = g
+        dictionaries.clear()
+        nextWords.clear()
+    }
 
     /**
      * The word before the one being typed (lower case), [NextWords.START] at the start of a
