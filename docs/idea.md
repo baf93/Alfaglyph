@@ -2,7 +2,7 @@
 
 Progetto nato il 15/12/2026. Nome scelto il 15/12/2026.
 
-Stato: **passo B1** della tastiera base (16/12/2026). B0 funziona su un telefono Android 16+ (lettere, accenti, maiuscole, simboli, doppio spazio, temi, altezza). B1: lingue attive scelte nelle impostazioni e cambio con la pressione lunga sulla barra spaziatrice; disposizioni latine principali (vedi [lingue.md](lingue.md)). Non ancora provati: orizzontale, tablet/schermo diviso.
+Stato: vedi [stato.md](stato.md) (17/12/2026): tastiere per quasi tutte le scritture, previsioni e correzione per italiano, inglese e spagnolo, dizionari delle altre lingue in costruzione, poi cinese e giapponese.
 
 ## Perché
 
