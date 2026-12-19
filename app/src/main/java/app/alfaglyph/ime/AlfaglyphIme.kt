@@ -13,6 +13,7 @@ import android.view.inputmethod.InputMethodManager
 import app.alfaglyph.keyboard.Icons.Enter
 import app.alfaglyph.keyboard.KeyboardView
 import app.alfaglyph.dict.Decoder
+import app.alfaglyph.dict.LanguageModel
 import app.alfaglyph.dict.SwipeDecoder
 import app.alfaglyph.dict.TouchModel
 import app.alfaglyph.dict.UserModel
@@ -155,6 +156,31 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
      * (swipe-log.txt), never from fields that ask not to learn. Read with adb run-as.
      */
     private val logSwipes by lazy { applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 }
+
+    /** Test builds only: what happens to each word typed ([TypingLog]), where the keyboard may learn. */
+    private val typingLog by lazy { if (logSwipes) TypingLog(this) else null }
+    private fun logging(): TypingLog? = typingLog?.takeIf { mayLearn(currentInputEditorInfo) }
+
+    /** The word before the cursor as it ends with [end], before any correction; written by [logWordDone]. */
+    private fun logWordStart(end: String): org.json.JSONObject? {
+        val log = logging() ?: return null
+        val v = view ?: return null
+        val word = currentWord()
+        if (word.isEmpty()) return null
+        log.keys(v.keyMap, touchMode())
+        val (before2, previous) = previousTwo(word)
+        return log.event("w").put("end", end).put("typed", word).put("taps", log.taps(taps.toList()))
+            .put("prev", org.json.JSONArray(listOfNotNull(before2, previous)))
+            .put("strip", org.json.JSONArray(v.suggestions)).put("auto", v.autoPick)
+            .put("swiped", word == swiped).put("pkg", currentInputEditorInfo?.packageName ?: "")
+    }
+
+    /** Writes [r] with what was written in the end: [out], or the correction just made. */
+    private fun logWordDone(r: org.json.JSONObject?, out: String? = null) {
+        r ?: return
+        r.put("out", out ?: corrected?.second ?: r.getString("typed"))
+        typingLog?.write(r)
+    }
     private var swipeRecord: org.json.JSONObject? = null
 
     private fun endSwipeRecord(outcome: String, word: String?) {
@@ -204,10 +230,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val l = layout?.takeIf { it.id == layoutId && layoutWestern == western }
             ?: Layout.load(assets, layoutId).let { if (western && it.hasOwnDigits) it.westernDigits() else it }.also { layout = it; layoutWestern = western }
         if (l.composer != composerName) { finishComposing(); composer = Composer.of(l.composer, ::keyedWords); composerName = l.composer }
-        val themeId = prefs.theme.let { if (it == Theme.AUTO) Theme.autoId(this) else it }
-        val accent = prefs.accent
-        val t = theme?.takeIf { it.id == themeId && themeAccent == accent }
-            ?: Theme.load(this, themeId, accent).also { theme = it; themeAccent = accent }
+        val t = currentTheme()
         v.configure(
             l, t,
             KeyboardView.Options(
@@ -246,7 +269,8 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onCreateInputView(): View {
         val v = KeyboardView(this, this).also { view = it }
-        val bar = AutofillBar(this).also { autofill = it }
+        // The chips were maybe asked for already, at a height they must be drawn at.
+        val bar = AutofillBar(this).also { it.asked = autofill?.asked ?: 0; autofill = it }
         return FloatingFrame(this, v, bar.view).also { f ->
             frame = f
             f.placement = object : FloatingFrame.Placement {
@@ -332,7 +356,18 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     override fun onCreateInlineSuggestionsRequest(uiExtras: android.os.Bundle): android.view.inputmethod.InlineSuggestionsRequest? {
         if (android.os.Build.VERSION.SDK_INT < 30) return null
-        return autofill?.request(view ?: return null)
+        // Asked also before the keyboard is first drawn: without an answer the password
+        // manager falls back to its own menu under the field, which some apps hide.
+        val bar = autofill ?: AutofillBar(this).also { autofill = it }
+        return bar.request(view, currentTheme())
+    }
+
+    /** The theme the keyboard is drawn with, or will be. */
+    private fun currentTheme(): Theme {
+        val themeId = prefs.theme.let { if (it == Theme.AUTO) Theme.autoId(this) else it }
+        val accent = prefs.accent
+        return theme?.takeIf { it.id == themeId && themeAccent == accent }
+            ?: Theme.load(this, themeId, accent).also { theme = it; themeAccent = accent }
     }
 
     override fun onInlineSuggestionsResponse(response: android.view.inputmethod.InlineSuggestionsResponse): Boolean {
@@ -487,6 +522,59 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     }
 
     private val nextWords = HashMap<String, NextWords?>()
+
+    /**
+     * The neural models ([LanguageModel]) by language: loaded on the decode thread (a few MB
+     * to read), [NO_MODEL] for a language without one; until loaded, the table works alone.
+     */
+    private val languageModels = java.util.concurrent.ConcurrentHashMap<String, Any>()
+
+    private fun languageModel(language: String): LanguageModel? {
+        fresh()
+        when (val m = languageModels[language]) {
+            is LanguageModel -> return m
+            null -> if (languageModels.putIfAbsent(language, NO_MODEL) == null) {
+                languageModels[language] = LOADING_MODEL
+                decodeThread.execute {
+                    languageModels[language] = Dictionaries.languageModel(this, language) ?: NO_MODEL
+                    handler.post { updateSuggestions() }
+                }
+            }
+        }
+        return null
+    }
+
+    /** Works out the model's next words for [words] on the decode thread, then shows them. */
+    private fun guessLater(model: LanguageModel, words: List<String>) {
+        if (guessing == words) return
+        guessing = words
+        decodeThread.execute {
+            model.next(words)
+            guessing = null
+            handler.post { updateSuggestions() }
+        }
+    }
+    @Volatile private var guessing: List<String>? = null
+
+    /**
+     * The words of the sentence before the one being typed, from its start (or as far as
+     * read), as the neural model learned them: no marks, elisions apart ("l'", "amico").
+     */
+    private fun sentenceWords(current: String, language: String): List<String>? {
+        val before = currentInputConnection?.getTextBeforeCursor(SENTENCE_CHARS, 0)?.toString() ?: return null
+        val rest = if (before.endsWith(current)) before.dropLast(current.length) else before
+        val start = rest.indexOfLast { it in ".!?\n" } + 1
+        val out = ArrayList<String>()
+        for (m in SENTENCE_WORD.findAll(rest.substring(start))) {
+            val w = m.value.replace('’', '\'')
+            val apostrophe = w.indexOf('\'')
+            if (language in ELIDING && apostrophe in 0 until w.length - 1) {
+                out += w.substring(0, apostrophe + 1)
+                out += w.substring(apostrophe + 1)
+            } else out += w
+        }
+        return out
+    }
     private fun nextWords(language: String): NextWords? {
         fresh()
         return nextWords.getOrPut(language) { Dictionaries.nextWords(this, language) }
@@ -500,6 +588,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         dictionaryGeneration = g
         dictionaries.clear()
         nextWords.clear()
+        languageModels.clear()
     }
 
     /**
@@ -550,13 +639,33 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val out = HashMap<String, Float>()
         fun put(w: String, p: Float) { if ((out[w] ?: Float.NEGATIVE_INFINITY) < p) out[w] = p }
         val penalty = languagePenalty(current)
-        val fromPair = HashSet<String>()
         for (language in prefs.languages) {
             val next = nextWords(language) ?: continue
             val pen = penalty[language] ?: 0f
             val pair = if (before2 != null) next.after("$before2 $previous") else emptyList()
-            for ((w, p) in pair) { put(w, p - pen); fromPair += w }
-            for ((w, p) in next.after(previous)) if (w !in fromPair) put(w, p - pen)
+            // With the pair known, a word it does not list is less likely than after the
+            // last word alone: the pair's own list already holds what usually follows it.
+            val backoff = if (pair.isEmpty()) 0f else Scores.BACKOFF
+            val table = HashMap<String, Float>()
+            for ((w, p) in pair) table[w] = p
+            for ((w, p) in next.after(previous)) if (w !in table) table[w] = p - backoff
+            val model = languageModel(language)
+            val words = if (model != null) sentenceWords(current, language) else null
+            if (model == null || words == null) {
+                for ((w, p) in table) put(w, p - pen)
+                continue
+            }
+            // The neural model and the table together (LanguageModel.MIX). The model works
+            // on the decode thread; until it is done (once a word), the table alone.
+            val ready = model.ready(words)
+            if (ready == null) {
+                guessLater(model, words)
+                for ((w, p) in table) put(w, p - pen)
+                continue
+            }
+            val guessed = HashMap<String, Float>()
+            for ((w, p) in ready) guessed[w] = p
+            for (w in table.keys + guessed.keys) put(w, LanguageModel.mix(guessed[w], table[w]) - pen)
         }
         learned()?.after(previous)?.forEach { (w, p) -> put(w, p) }
         return out
@@ -722,6 +831,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
             if ((found[k]?.second ?: Float.MAX_VALUE) > s) found[k] = text to s
         }
         var known = false
+        val undecoded = ArrayList<Dictionary>()
         // The language of the sentence so far counts: its words come first.
         val penalty = languagePenalty(word)
         for (language in prefs.languages) {
@@ -737,10 +847,15 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
             if (composer is HangulComposer) HangulComposer.openEnding(word)?.let { open ->
                 for (w in dict.complete(open, 4)) offer(w.text, pen + OPEN_ENDING - w.frequency * Decoder.NATS_PER_STEP + COMPLETION)
             }
-            if (points.size == folded.length && folded.length >= 2) {
-                for (c in decoded(decoder, dict, points)) offer(c.word, c.score + pen)
+            if (points.size == folded.length) {
+                // One letter: decoded only for what the space will write, the strip keeps the completions.
+                val got = decodedNow(dict.language, points)
+                if (got == null) undecoded += dict else if (folded.length >= 2) for (c in got) offer(c.word, c.score + pen)
             }
         }
+        // The taps are read on their own thread, so the keys never wait: the strip shows the
+        // completions now and is shown again with the close words when they are ready.
+        if (undecoded.isNotEmpty()) decodeLater(keys, undecoded, points)
         // Words only the user writes: completions and close matches.
         if (user != null) {
             for ((w, _) in user.complete(folded, 4)) {
@@ -754,7 +869,8 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         // A word the dictionaries don't know stays on offer as typed, on the left.
         if (!known && word.length >= 2) { best.remove(word); best.add(minOf(1, best.size), word) }
         // What the space will write goes in the middle, in bold: the strip shows what will happen.
-        val fix = correction(word)
+        // Shown only once the taps are decoded (on the decoding thread); the space waits for it.
+        val fix = correction(word, wait = false)
         if (fix != null) {
             best.removeAll { it.equals(fix, ignoreCase = true) }
             best.add(0, fix)
@@ -807,10 +923,46 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
      * The decoder's best words for these taps in [dict]: the strip and the correction both
      * ask at every key, so the last answer per language is kept (same taps, same answer).
      */
-    private val decodedLast = HashMap<String, Pair<List<Decoder.Tap>, List<Decoder.Candidate>>>()
+    private val decodedLast = java.util.concurrent.ConcurrentHashMap<String, Pair<List<Decoder.Tap>, List<Decoder.Candidate>>>()
+
+    /** The decoder's words for these taps in this language if already found, else null. */
+    private fun decodedNow(language: String, points: List<Decoder.Tap>): List<Decoder.Candidate>? =
+        decodedLast[language]?.takeIf { it.first == points }?.second
+
+    /** The decoder's words for these taps, found now if not yet (waiting for the decoding thread if it is at it). */
     private fun decoded(decoder: Decoder, dict: Dictionary, points: List<Decoder.Tap>): List<Decoder.Candidate> {
-        decodedLast[dict.language]?.let { (p, c) -> if (p == points) return c }
-        return decoder.decode(dict, points, 6).also { decodedLast[dict.language] = points.toList() to it }
+        decodedNow(dict.language, points)?.let { return it }
+        decoding?.takeIf { it.first == points }?.let { runCatching { it.second.get() } }
+        decodedNow(dict.language, points)?.let { return it }
+        return decoder.decode(dict, points, DECODED).also { decodedLast[dict.language] = points.toList() to it }
+    }
+
+    /** Taps being decoded on [decodeThread], and the job. Main thread only. */
+    private var decoding: Pair<List<Decoder.Tap>, java.util.concurrent.Future<*>>? = null
+    /** The latest taps the strip asked for: an older job still waiting is skipped. */
+    @Volatile private var decodeLatest: List<Decoder.Tap>? = null
+    private val decodeThread = java.util.concurrent.Executors.newSingleThreadExecutor()
+
+    /** Decodes [points] in [dicts] on [decodeThread], then shows the strip again. */
+    private fun decodeLater(keys: Decoder.Keys, dicts: List<Dictionary>, points: List<Decoder.Tap>) {
+        if (decoding?.first == points) return
+        val snapshot = points.toList()
+        decodeLatest = snapshot
+        val job = decodeThread.submit {
+            if (decodeLatest != snapshot) return@submit
+            val decoder = Decoder(keys)
+            for (d in dicts) {
+                if (decodeLatest != snapshot) return@submit
+                if (decodedNow(d.language, snapshot) == null)
+                    decodedLast[d.language] = snapshot to decoder.decode(d, snapshot, DECODED)
+            }
+            handler.post {
+                if (decoding?.first == snapshot) decoding = null
+                // No newer taps asked for: the strip and what the space will write, now with the close words.
+                if (decodeLatest == snapshot) updateSuggestions()
+            }
+        }
+        decoding = snapshot to job
     }
 
     /** Where each letter of [folded] was tapped; where it is not known, the middle of its key. */
@@ -826,24 +978,32 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
      * likely than the letters as typed and clearly ahead of the second (docs/architettura.md,
      * section 8). The thresholds come from tools/dict/evaluate.py --autocorrect.
      */
-    private fun correction(word: String): String? {
+    private fun correction(word: String, wait: Boolean = true): String? {
         val level = prefs.autocorrect
         if (level == 0 || !correct || composer != null) return null
         if (word.isEmpty() || word.lowercase() in rejected) return null
         if (Spaceless.endsSpaceless(word)) return null // where a word ends is only a guess there
         if (word.lowercase() in shortcuts()) return null // a shortcut's short word is meant as typed
         val user = learned()
-        if (user != null && (user.isRejected(word) || user.isKnown(word))) return null // the user's own word
+        if (user != null && user.isRejected(word)) return null // put back by the user before
         if (word == swiped) return null // chosen by the swipe decoder already
         if (word.length > 1 && word.all { !it.isLetter() || it.isUpperCase() }) return null // acronyms
         val v = view ?: return null
         val dicts = prefs.languages.mapNotNull { dictionary(it) }
         if (dicts.isEmpty()) return null
+        // The sentence's language (the least penalized) has a neural model: trust the words before more.
+        val penalty = languagePenalty(word)
+        val modelled = prefs.languages.minByOrNull { penalty[it] ?: 0f }?.let { languageModel(it) } != null
+        val contextWeight = if (modelled) MODEL_CORRECTION_CONTEXT else CORRECTION_CONTEXT
         // Missing accents: "perche" → "perché", "questo e" → "questo è", when the accented
         // word is far more likely than what was typed, by how common it is and the words
         // before ("meta" stays: it is a word too, and "metà" not likely enough).
         val variants = dicts.flatMap { it.variants(word) }
         val asTyped = variants.filter { it.first.equals(word, ignoreCase = true) }.maxOfOrNull { it.second } ?: 0
+        // The user's own word no dictionary has (a name, slang). A dictionary word written often
+        // is not left alone for that: it scores better (below), but "son" can still become
+        // "sono" when the words before say so, or every short word would soon be out of reach.
+        if (asTyped == 0 && user != null && user.isKnown(word)) return null
         val before = context(word) // also decides between close candidates below
         fun accentScore(w: String, q: Int): Float =
             q * Decoder.NATS_PER_STEP + Scores.context(before[w] ?: before[w.lowercase()])
@@ -858,20 +1018,20 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         // the time. But a rare name loses to a common word one slip away ("cisa": cosa, not Cisa).
         val name = if (asTyped > 0 && word.none { it.isUpperCase() } && variants.none { it.first == word })
             variants.filter { it.first.equals(word, ignoreCase = true) }.maxByOrNull { it.second } else null
-        // A real but rare word may still be a slip for a far more common one ("teh": the).
-        val rareWord = name == null && asTyped in 1 until RARE_WORD
-        if (name == null && !rareWord && (asTyped > 0 || word.length < 2)) return null
-        if (word.length < 2 && name == null) return null
+        // A real word may still be a slip for one far more likely here ("teh": the, "io son": sono).
+        // Words of one letter too ("grazie r tu": e), by the same rules (tools/dict/sentences.py,
+        // 19/12/2026: half a word in 100 more right after the space, none spoilt).
+        val realWord = name == null && asTyped > 0
         if (name != null && word.length < 2) return name.first
         val keys = tapKeys(v)
         val folded = Dictionary.fold(word)
         val points = points(folded, keys)
         if (points.size != folded.length) return null
         val decoder = Decoder(keys)
-        val penalty = languagePenalty(word)
         val all = (dicts.flatMap { d ->
             val pen = penalty[d.language] ?: 0f
-            decoded(decoder, d, points).take(3).map { if (pen == 0f) it else Decoder.Candidate(it.word, it.score + pen, it.frequency) }
+            val got = if (wait) decoded(decoder, d, points) else decodedNow(d.language, points) ?: return null
+            got.map { if (pen == 0f) it else Decoder.Candidate(it.word, it.score + pen, it.frequency) }
         } +
             learnedCandidates(points, folded, decoder, decoder.cost(points, folded)))
             .map { c -> user?.bonus(c.word)?.takeIf { it != 0f }?.let { Decoder.Candidate(c.word, c.score + it, c.frequency) } ?: c }
@@ -882,17 +1042,21 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
             val nameScore = decoder.cost(points, folded) - name.second * Decoder.NATS_PER_STEP
             return if (other != null && other.score < nameScore) matchCase(other.word, word) else name.first
         }
-        if (rareWord) {
-            val other = all.firstOrNull { !it.word.equals(word, ignoreCase = true) } ?: return null
-            val own = decoder.cost(points, folded) - asTyped * Decoder.NATS_PER_STEP
-            val ahead = if (level >= 2) DECISIVE_REAL else PRUDENT_REAL
-            return if (other.score + ahead <= own) matchCase(other.word, word) else null
-        }
-        // The word before decides between close candidates ("io vengi": vengo, not venti);
-        // whether to correct at all still depends on the letters alone.
+        // The word before decides between close candidates ("io vengi": vengo, not venti), at
+        // half weight; whether to correct a word no dictionary knows still depends on the letters alone.
         fun ranked(c: Decoder.Candidate): Float {
             val p = before[c.word] ?: before[c.word.lowercase()] ?: return c.score
-            return c.score - Scores.context(p)
+            return c.score - contextWeight * Scores.context(p)
+        }
+        if (realWord) {
+            // The word as typed against the best other one, both with the words before.
+            val other = all.filter { Dictionary.fold(it.word) != folded }.minByOrNull { ranked(it) } ?: return null
+            val own = decoder.cost(points, folded) - asTyped * Decoder.NATS_PER_STEP + (user?.bonus(word) ?: 0f) -
+                contextWeight * Scores.context(before[word] ?: before[word.lowercase()])
+            val common = asTyped >= COMMON_WORD
+            val real = if (modelled) MODEL_PRUDENT_REAL else PRUDENT_REAL
+            val ahead = if (level >= 2) (if (common) DECISIVE_COMMON else minOf(DECISIVE_REAL, real)) else (if (common) PRUDENT_COMMON else real)
+            return if (ranked(other) + ahead <= own) matchCase(other.word, word) else null
         }
         val order = all.sortedBy { ranked(it) }
         val best = order.firstOrNull() ?: return null
@@ -921,8 +1085,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val tail = if (space) written.substring(word.length) else ""
         ic.beginBatchEdit(); ic.deleteSurroundingText(written.length, 0); ic.commitText(typed + tail, 1); ic.endBatchEdit()
         rejected += typed.lowercase()
+        logging()?.let { it.write(it.event("undo").put("typed", typed).put("written", written).put("by", if (space) "strip" else "delete")) }
         // Two words put back ("un altra") are no word to learn.
-        if (mayLearn(currentInputEditorInfo) && ' ' !in typed) learned()?.reject(typed)
+        if (mayLearn(currentInputEditorInfo) && ' ' !in typed) learned()?.reject(typed, sure = space)
         taps.clear()
         updateSuggestions()
         return true
@@ -964,6 +1129,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         val ic = currentInputConnection ?: return
         ic.beginBatchEdit(); ic.deleteSurroundingText(written.length + tail.length, 0); ic.commitText(word + tail, 1); ic.endBatchEdit()
         fixes.removeAll { it.written == written && it.typed == typed }
+        logging()?.let { it.write(it.event("change").put("typed", typed).put("written", written).put("word", word)) }
         revisit = null; corrected = null
         if (word == typed) {
             rejected += typed.lowercase()
@@ -1076,7 +1242,10 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         if (swiped != null && !(text.length == 1 && text[0] in ".,;:!?")) endSwipeRecord("typed after", swiped)
         swiped = null
         if (text.length == 1 && text[0] in ".,;:!?") {
-            ic.beginBatchEdit(); autocorrect(ic); learnCurrent(); ic.commitText(text, 1); ic.endBatchEdit()
+            ic.beginBatchEdit()
+            val record = logWordStart(text)
+            autocorrect(ic); logWordDone(record)
+            learnCurrent(); ic.commitText(text, 1); ic.endBatchEdit()
             corrected = corrected?.let { (typed, fix) -> typed to fix + text }
             taps.clear(); pickedSpace = false; lastSpace = 0L
             return
@@ -1290,6 +1459,14 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
             }
         }
         corrected = null
+        logging()?.let { log ->
+            val typed = currentWord()
+            val (before2, previous) = previousTwo(typed)
+            view?.let { v -> log.keys(v.keyMap, touchMode()) }
+            log.write(log.event("pick").put("typed", typed).put("word", word).put("taps", log.taps(taps.toList()))
+                .put("at", view?.suggestions?.indexOf(word) ?: -1).put("strip", org.json.JSONArray(view?.suggestions.orEmpty()))
+                .put("prev", org.json.JSONArray(listOfNotNull(before2, previous))).put("pkg", currentInputEditorInfo?.packageName ?: ""))
+        }
         if (swiped != null) endSwipeRecord(if (word == swiped) "kept" else "picked", word)
         swiped = null
         val ic = currentInputConnection ?: return
@@ -1341,7 +1518,9 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         }
         ic.beginBatchEdit()
         corrected = null
+        val record = logWordStart("space")
         autocorrect(ic)
+        logWordDone(record)
         learnCurrent()
         swiped = null
         ic.commitText(" ", 1)
@@ -1354,6 +1533,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         flushSwipe()
         val ic = currentInputConnection ?: return
         beginStep(EditHistory.Kind.DELETE)
+        logging()?.let { it.write(it.event("del").put("word", currentWord())) }
         if (taps.isNotEmpty()) taps.removeAt(taps.size - 1)
         composer?.takeIf { it.isComposing }?.delete()?.let { r ->
             // Take back one letter of the syllable: 한 → 하 → ㅎ → nothing.
@@ -1392,6 +1572,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
 
     private fun enterInner() {
         wrote()
+        logWordStart("enter")?.let { r -> logWordDone(r, r.getString("typed")) }
         learnCurrent()
         corrected = null
         swiped = null
@@ -1724,12 +1905,31 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
          */
         private const val PRUDENT_AHEAD = 0f
         /**
-         * A real word typed is changed only if rare (frequency under RARE_WORD of 255) and a
-         * word one slip away is this much more likely: 0 to 2 in 100 rare words spoilt.
+         * A real word typed is changed when another word a slip away is this many nats more
+         * likely, the words before counted at CORRECTION_CONTEXT; more for words of frequency
+         * COMMON_WORD or above. 19/12/2026, tools/dict/sentences.py on Tatoeba (it, en, es,
+         * also --hard), prudent: right after the space 89.5-90.7 → 91.3-92.6 in 100, correct
+         * words spoilt no more than before (0-1.7 in 1000). Before, only words under frequency
+         * 120 were ever changed, and the word before did not count for the word as typed.
          */
-        private const val RARE_WORD = 120
-        private const val PRUDENT_REAL = 2.3f
-        private const val DECISIVE_REAL = 2f
+        private const val COMMON_WORD = 180
+        private const val PRUDENT_REAL = 2f
+        private const val PRUDENT_COMMON = 3.5f
+        private const val DECISIVE_REAL = 1.5f
+        private const val DECISIVE_COMMON = 3f
+        /** Weight of the words before when correcting (Scores.context counts them in full in the strip). */
+        private const val CORRECTION_CONTEXT = 0.5f
+        /**
+         * The same two when the sentence's language has a neural model ([LanguageModel]): the
+         * words before are then a better guide. 19/12/2026, sentences.py --lm, Italian: right
+         * after the space 92.4 → 92.8 in 100, words with one slip 63.3 → 66.7, correct words
+         * left alone 96.1 → 96.2; --hard 92.7 → 93.7. Without the model they spoil more correct
+         * words in English (97.1 → 96.7 left alone), hence only with it.
+         */
+        private const val MODEL_CORRECTION_CONTEXT = 0.75f
+        private const val MODEL_PRUDENT_REAL = 1.5f
+        /** Candidates the tap decoder gives the strip and the correction. */
+        private const val DECODED = 10
         private const val DECISIVE_AHEAD = 0f
         /**
          * Long words (tools/dict/sentences.py --hard: up to one slip in three letters): nats of
@@ -1748,6 +1948,13 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         /** Phrases in the strip: at most this many words, together at least this likely. */
         private const val PHRASE_WORDS = 3
         private const val PHRASE_P = 0.3f
+        private val NO_MODEL = Any()
+        private val LOADING_MODEL = Any()
+        /** Text read back for the sentence the neural model reads. */
+        private const val SENTENCE_CHARS = 400
+        private val SENTENCE_WORD = Regex("[\\p{L}\\p{M}]+(?:['’][\\p{L}\\p{M}]+)*['’]?")
+        /** Languages whose elisions are words apart (tools/dict/count.py tokens). */
+        private val ELIDING = setOf("it", "fr", "ca")
         private val WORD_END = Regex("[\\p{L}\\p{M}'’]+$")
     }
 }

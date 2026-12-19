@@ -1307,6 +1307,9 @@ class SettingsActivity : Activity() {
             .setPositiveButton(R.string.delete) { _, _ ->
                 app.alfaglyph.dict.UserModel.forget(this)
                 app.alfaglyph.dict.TouchModel.forget(this)
+                // The logs of test builds go too (what was typed, gestures).
+                java.io.File(filesDir, app.alfaglyph.ime.TypingLog.FILE).delete()
+                java.io.File(filesDir, "swipe-log.txt").delete()
                 prefs.forgetLearned()
                 AppLayouts(this).clear()
                 android.widget.Toast.makeText(this, R.string.forgotten, android.widget.Toast.LENGTH_SHORT).show()

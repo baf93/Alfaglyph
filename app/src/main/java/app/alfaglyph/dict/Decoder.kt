@@ -66,8 +66,12 @@ class Decoder(private val keys: Keys) {
         for (round in 0..n + most) {
             if (frontier.isEmpty()) break
             val next = ArrayList<State>(frontier.size * 4)
+            // Far behind the best path so far: no word worth offering comes that way.
+            var cheapest = Float.MAX_VALUE
+            for (s in frontier) if (s.cost < cheapest) cheapest = s.cost
+            val limit = minOf(MAX_COST, cheapest + BEHIND)
             fun push(s: State) {
-                if (s.cost > MAX_COST) return
+                if (s.cost > limit) return
                 val k = (s.node.toLong() shl 8) or s.tap.toLong()
                 val old = seen[k]
                 if (old != null && old <= s.cost) return
@@ -96,9 +100,9 @@ class Decoder(private val keys: Keys) {
                         // Two letters swapped ("teh"): this letter on the next tap, the next one on this tap.
                         if (tap != null && nextTap != null) {
                             val c1 = spatial(nextTap, ch)
-                            if (c1 < MAX_TAP) dict.children(child) { ch2, _, child2 ->
+                            if (c1 < SWAP_TAP) dict.children(child) { ch2, _, child2 ->
                                 val c2 = spatial(tap, ch2)
-                                if (c2 < MAX_TAP) push(State(child2, s.tap + 2, s.cost + c1 + c2 + SWAP, s.edits + 1, ch2))
+                                if (c2 < SWAP_TAP) push(State(child2, s.tap + 2, s.cost + c1 + c2 + SWAP, s.edits + 1, ch2))
                             }
                         }
                     }
@@ -128,6 +132,13 @@ class Decoder(private val keys: Keys) {
         /** Slips allowed for this many taps (tools/dict/sentences.py --hard, --edits-at 5,8). */
         fun maxEdits(taps: Int) = if (taps < 5) 1 else if (taps < 8) 2 else 3
         private const val MAX_TAP = 6f
+        /**
+         * Search limits that only save time (tools/dict/evaluate.py, 19/12/2026: same words found
+         * in it, en, es, a quarter less work): swapped letters only on taps near their keys, and
+         * no path this many nats behind the best one.
+         */
+        private const val SWAP_TAP = 2f
+        private const val BEHIND = 8f
         private const val MAX_COST = 16f
         private const val FAR = 8f
         private const val BEAM = 600

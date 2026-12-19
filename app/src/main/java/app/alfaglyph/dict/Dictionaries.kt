@@ -45,6 +45,10 @@ object Dictionaries {
     fun dictionary(context: Context, language: String): Dictionary? =
         map(context, language, "dict", if (language == "en") R.raw.en_words else R.raw.words)?.let { runCatching { Dictionary.of(language, it) }.getOrNull() }
 
+    /** The neural model of the next word ([LanguageModel]), for the languages that have one. */
+    fun languageModel(context: Context, language: String): LanguageModel? =
+        map(context, language, "lm", if (language == "en") R.raw.en_language_model else R.raw.language_model)?.let { LanguageModel.of(it) }
+
     fun nextWords(context: Context, language: String): NextWords? =
         map(context, language, "next", if (language == "en") R.raw.en_next_words else R.raw.next_words)?.let { runCatching { NextWords.of(it) }.getOrNull() }
 
@@ -97,7 +101,7 @@ object Dictionaries {
     class Imported(val name: String, val language: String?, val problem: String?)
 
     /**
-     * Imports `.dict` and `.next` files. A `.dict` names its language inside; a `.next`
+     * Imports `.dict`, `.next` and `.lm` files. A `.dict` or `.lm` names its language inside; a `.next`
      * takes it from its file name ("lv.next", also "lv (1).next" as browsers save a second
      * copy). Each file is checked (kind, language, size, that the app can read it) before
      * it replaces the one of its language.
@@ -118,12 +122,16 @@ object Dictionaries {
                     val magic = if (size >= 4) String(ByteArray(4).also { buf.duplicate().get(it) }, Charsets.US_ASCII) else ""
                     val (language, ext) = when (magic) {
                         "AGD1" -> headerLanguage(buf) to "dict"
+                        "AGL1" -> headerLanguage(buf) to "lm"
                         "AGN1" -> Regex("^([a-z]{2,3})\\b").find(name.lowercase(Locale.ROOT))?.groupValues?.get(1) to "next"
                         else -> return@runCatching Imported(name, null, "not a dictionary of this keyboard")
                     }
                     if (language == null || !CODE.matches(language)) return@runCatching Imported(name, null, "no language")
-                    val ok = if (ext == "dict") runCatching { Dictionary.of(language, buf).size > 0 }.getOrDefault(false)
-                    else NextWords.of(buf) != null
+                    val ok = when (ext) {
+                        "dict" -> runCatching { Dictionary.of(language, buf).size > 0 }.getOrDefault(false)
+                        "lm" -> LanguageModel.of(buf) != null
+                        else -> NextWords.of(buf) != null
+                    }
                     if (!ok) return@runCatching Imported(name, language, "damaged")
                     val target = File(dir, "$language.$ext")
                     check(tmp.renameTo(target)) { "cannot save" }

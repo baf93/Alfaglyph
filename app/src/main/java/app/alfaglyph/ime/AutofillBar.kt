@@ -38,16 +38,23 @@ class AutofillBar(private val context: Context) {
     }
 
     private var round = 0
+    /** The chip height asked for in the last request: the chips must be inflated at it. */
+    var asked = 0
 
     private fun px(dp: Float) = (dp * context.resources.displayMetrics.density).toInt()
     private fun chipHeight(v: KeyboardView) = (v.stripHeight * 0.74f).toInt().coerceAtLeast(px(32f))
 
+    /**
+     * What the keyboard asks the password manager for, in [theme]. [v] is null when Android
+     * asks before the keyboard is first drawn: the chips then get the usual strip height.
+     */
     @TargetApi(30)
-    fun request(v: KeyboardView): InlineSuggestionsRequest {
-        val h = chipHeight(v)
+    fun request(v: KeyboardView?, theme: Theme): InlineSuggestionsRequest {
+        val h = if (v != null && v.stripHeight > 0f) chipHeight(v) else px(36f)
+        asked = h
         val spec = InlinePresentationSpec.Builder(
             Size(px(48f), h), Size(context.resources.displayMetrics.widthPixels * 2 / 3, h),
-        ).setStyle(style(v.currentTheme)).build()
+        ).setStyle(style(theme)).build()
         return InlineSuggestionsRequest.Builder(listOf(spec)).setMaxSuggestionCount(6).build()
     }
 
@@ -57,17 +64,20 @@ class AutofillBar(private val context: Context) {
         val now = ++round
         chips.removeAllViews()
         if (list.isEmpty()) { view.visibility = View.GONE; v.stripCovered = false; return true }
-        val h = chipHeight(v)
+        val h = asked.takeIf { it > 0 } ?: chipHeight(v)
         val views = arrayOfNulls<View>(list.size)
         var left = list.size
         // Pinned ones (the manager's own button) go last; each inflates on its own: show them when all are ready.
         val order = list.indices.sortedBy { if (list[it].info.isPinned) 1 else 0 }
         for (i in order) {
-            list[i].inflate(context, Size(WRAP_CONTENT, h), context.mainExecutor) { chip ->
+            // A chip the manager cannot draw at this size is left out, never a crash of the keyboard.
+            val ok = runCatching { list[i].inflate(context, Size(WRAP_CONTENT, h), context.mainExecutor) { chip ->
                 views[i] = chip
                 if (--left == 0 && now == round) {
                     for (j in order) views[j]?.let { c ->
-                        chips.addView(c, LinearLayout.LayoutParams(WRAP_CONTENT, h).apply { marginStart = px(4f); marginEnd = px(4f) })
+                        // The chip comes sized by the password manager: keep that size, add the margins.
+                        val size = c.layoutParams ?: android.view.ViewGroup.LayoutParams(WRAP_CONTENT, h)
+                        chips.addView(c, LinearLayout.LayoutParams(size).apply { marginStart = px(4f); marginEnd = px(4f) })
                     }
                     view.setBackgroundColor(v.currentTheme.strip.takeIf { Color.alpha(it) == 255 } ?: v.currentTheme.background)
                     (view.layoutParams as FrameLayout.LayoutParams).apply {
@@ -77,7 +87,8 @@ class AutofillBar(private val context: Context) {
                     view.visibility = if (chips.childCount > 0) View.VISIBLE else View.GONE
                     v.stripCovered = chips.childCount > 0
                 }
-            }
+            } }.isSuccess
+            if (!ok && --left == 0 && now == round) view.visibility = View.GONE
         }
         return true
     }

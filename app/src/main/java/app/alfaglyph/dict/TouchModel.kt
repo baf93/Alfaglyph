@@ -38,17 +38,24 @@ class TouchModel private constructor(private val file: File) {
         if (++unsaved >= SAVE_EVERY) save()
     }
 
-    /** [keys] with each centre moved to where this user taps it, under [mode]. */
+    /**
+     * [keys] with each centre moved to where this user taps it, under [mode]. The offsets are
+     * copied: the result is read on the decoding thread while more taps are learned.
+     */
     fun adjust(mode: String, keys: Decoder.Keys): Decoder.Keys {
         val m = stats[mode] ?: return keys
+        val offsets = HashMap<Char, FloatArray>(m.size * 2)
+        for ((ch, s) in m) {
+            val k = 1f / (s.n + PRIOR)
+            offsets[ch] = floatArrayOf(s.sx * k * keys.keyWidth, s.sy * k * keys.keyHeight)
+        }
         return object : Decoder.Keys {
             override val keyWidth = keys.keyWidth
             override val keyHeight = keys.keyHeight
             override fun center(letter: Char): FloatArray? {
                 val c = keys.center(letter) ?: return null
-                val s = m[letter] ?: return c
-                val k = 1f / (s.n + PRIOR)
-                return floatArrayOf(c[0] + s.sx * k * keyWidth, c[1] + s.sy * k * keyHeight)
+                val o = offsets[letter] ?: return c
+                return floatArrayOf(c[0] + o[0], c[1] + o[1])
             }
         }
     }

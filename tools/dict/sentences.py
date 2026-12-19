@@ -31,10 +31,16 @@ import swipe as sw  # noqa: E402
 COMPLETION = 0.5
 CONTEXT = 1.0
 CONTEXT_FLOOR = 7.0
+BACKOFF = 2.0       # Scores.BACKOFF: words after the last word, when the pair is known
 PRUDENT = 1.0
 PRUDENT_AHEAD = 0.0
-RARE_WORD = 120
-PRUDENT_REAL = 2.3
+COMMON_WORD = 180
+PRUDENT_REAL = 2.0
+PRUDENT_COMMON = 3.5
+CORRECTION_CONTEXT = 0.5  # weight of the words before when correcting
+MODEL_CORRECTION_CONTEXT = 0.75  # the same two with the neural model (--lm)
+MODEL_PRUDENT_REAL = 1.5
+DECODED = 10
 LONG = 1.0          # PRUDENT_LONG
 LONG_AHEAD = 1.0    # PRUDENT_LONG_AHEAD
 
@@ -150,10 +156,30 @@ class Learned:
 class Model:
     """What the app knows: the dictionary, the next words, and what it learned."""
 
-    def __init__(self, dict_path, next_path, learn=False):
+    def __init__(self, dict_path, next_path, learn=False, lm=None):
         self.d = e.Dict(dict_path)
         self.next = Next(next_path)
         self.user = Learned() if learn else None
+        # The neural model (neural.py; needs PyTorch) and the words of the sentence before.
+        self.lm = None
+        if lm:
+            import neural
+            self.lm = neural.Lm(lm)
+        self.words_before = []
+        self.sentence = []
+        self._rows = (None, None)
+
+    def model_next(self):
+        """The neural model's 30 likeliest next words with ln P, as LanguageModel.next."""
+        import torch
+        # The rows of the whole sentence at once: each depends only on the words before it.
+        sentence, rows = self._rows
+        if sentence is not self.sentence:
+            with torch.no_grad():
+                rows = self.lm.log_probs(self.lm.ids(self.sentence))
+            self._rows = (self.sentence, rows)
+        top = rows[len(self.words_before)].topk(33)
+        return [(self.lm.words[j], v) for j, v in zip(top.indices.tolist(), top.values.tolist()) if j > 2][:30]
 
     def context(self, prev2, prev):
         """ln P(word | context) for likely next words: the pair before if known, else the word."""
@@ -162,8 +188,16 @@ class Model:
             for w, p in self.next.after(prev2 + " " + prev):
                 out[w] = p
         if prev is not None:
+            backoff = BACKOFF if out else 0.0
             for w, p in self.next.after(prev):
-                out.setdefault(w, p)
+                out.setdefault(w, p - backoff)
+            if self.lm is not None:
+                # As AlfaglyphIme.context: P = MIX P(model) + (1 - MIX) P(table).
+                import neural
+                guessed = dict(self.model_next())
+                out = {w: math.log(neural.MIX * (math.exp(guessed[w]) if w in guessed else 0.0)
+                                   + (1 - neural.MIX) * (math.exp(out[w]) if w in out else 0.0))
+                       for w in set(out) | set(guessed)}
             if self.user:
                 for w, p in self.user.after(prev).items():
                     if out.get(w, -1e9) < p:
@@ -236,26 +270,29 @@ def strip(m, ctx, typed_letters, taps):
 
 def correction(m, ctx, typed, taps):
     """What the space writes for the letters typed (folded), as AlfaglyphIme.correction()."""
-    if m.user and m.user.known(typed):
-        return typed
+    weight = MODEL_CORRECTION_CONTEXT if m.lm is not None else CORRECTION_CONTEXT
     freq = frequency(m.d, typed)
-    if freq > 0 and freq >= RARE_WORD:
+    if freq == 0 and m.user and m.user.known(typed):  # the user's own word, no dictionary has it
         return typed
-    if len(typed) < 2:
+    if not typed:
         return typed
-    cands = e.decode_scored(m.d, taps, 3) + m.learned_candidates(taps, typed)
+    cands = e.decode_scored(m.d, taps, DECODED) + m.learned_candidates(taps, typed)
     cands = sorted(((w, sc + m.bonus(w)) for w, sc in cands), key=lambda c: c[1])
     if not cands:
         return typed
-    ranked = sorted(cands, key=lambda c: c[1] - bonus(ctx, c[0]))
-    if freq > 0:  # a real but rare word: only for a far more likely one
+
+    def r(c):
+        return c[1] - weight * bonus(ctx, c[0])
+    ranked = sorted(cands, key=r)
+    if freq > 0:  # a real word: only for one far more likely here
         other = next((c for c in ranked if e.fold(c[0]) != typed), None)
-        own = e.literal_cost(taps, typed) - freq * e.NATS_PER_STEP
-        if other and other[1] - bonus(ctx, other[0]) + PRUDENT_REAL <= own - bonus(ctx, typed):
+        own = e.literal_cost(taps, typed) - freq * e.NATS_PER_STEP + m.bonus(typed) - weight * bonus(ctx, typed)
+        ahead = PRUDENT_COMMON if freq >= COMMON_WORD else (MODEL_PRUDENT_REAL if m.lm is not None else PRUDENT_REAL)
+        if other and r(other) + ahead <= own:
             return e.fold(other[0])
         return typed
     best = ranked[0]
-    gap = (ranked[1][1] - bonus(ctx, ranked[1][0]) if len(ranked) > 1 else 1e9) - (best[1] - bonus(ctx, best[0]))
+    gap = (r(ranked[1]) if len(ranked) > 1 else 1e9) - r(best)
     margin = best[1] - e.literal_cost(taps, typed)
     if (margin <= PRUDENT and gap >= PRUDENT_AHEAD) or (margin - LONG * max(0, len(typed) - 4) <= PRUDENT and gap >= LONG_AHEAD):
         return e.fold(best[0])
@@ -397,6 +434,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dict", required=True)
     ap.add_argument("--next")
+    ap.add_argument("--lm", help="the neural model (.lm, neural.py) mixed in, as the app does; needs PyTorch")
     ap.add_argument("--sentences", required=True)
     ap.add_argument("--lang", default="it")
     ap.add_argument("--count", type=int, default=500)
@@ -411,6 +449,7 @@ def main():
     ap.add_argument("--long-ahead", type=float, default=1.0, help="how far ahead of the second the long-word fix must be")
     ap.add_argument("--swipe", action="store_true", help="also measure swipe (slow)")
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--show", action="store_true", help="examples of the words the space gets wrong")
     ap.add_argument("--learn", action="store_true", help="learn from each sentence, as the app does")
     ap.add_argument("--accent-old", action="store_true", help="accents by frequency alone, as before")
     ap.add_argument("--no-elision", action="store_true", help="swipe elided words apart, as before")
@@ -424,11 +463,13 @@ def main():
     PRUDENT_AHEAD = args.ahead
     LONG = args.long
     LONG_AHEAD = args.long_ahead
-    m = Model(args.dict, args.next or args.dict.rsplit(".", 1)[0] + ".next", args.learn)
+    m = Model(args.dict, args.next or args.dict.rsplit(".", 1)[0] + ".next", args.learn, args.lm)
     rnd = random.Random(args.seed)
     n = exact_right = predicted = typed_right = strip_right = swiped_right = swiped_n = elided_n = elided_right = 0
     taps_used = taps_full = 0
     by_slips = {}
+    kinds = {"spoiled": 0, "missed": 0, "wrong": 0}
+    examples = {k: [] for k in kinds}
     for sentence in sentences(args.sentences, args.count, args.seed):
         words = counting.tokens(sentence, args.lang)
         # What a swipe writes at each word: an elided word and the next together ("l'amico"),
@@ -449,6 +490,7 @@ def main():
                 prev2, prev = prev, w.lower()
                 continue
             n += 1
+            m.sentence, m.words_before = words, words[:wi]
             ctx = m.context(prev2, prev)
             # Before a letter: the predictions.
             preds = [x for x, _ in sorted(ctx.items(), key=lambda kv: -kv[1])][:3]
@@ -474,6 +516,15 @@ def main():
             fixed = correction(m, ctx, letters, taps)
             if fixed == f:
                 typed_right += 1
+            elif letters == f:
+                kinds["spoiled"] += 1
+                if len(examples["spoiled"]) < 40: examples["spoiled"].append(f"{prev} {letters}->{fixed}")
+            elif fixed == letters:
+                kinds["missed"] += 1
+                if len(examples["missed"]) < 40: examples["missed"].append(f"{prev} {letters} (want {f})")
+            else:
+                kinds["wrong"] += 1
+                if len(examples["wrong"]) < 40: examples["wrong"].append(f"{prev} {letters}->{fixed} (want {f})")
             k = min(e.LAST_SLIPS, 3)
             by_slips.setdefault(k, [0, 0, 0])
             by_slips[k][0] += 1
@@ -514,6 +565,10 @@ def main():
     for k in sorted(by_slips):
         t, r, st = by_slips[k]
         print(f"  {k}{'+' if k == 3 else ' '} slips: {t:5} words, right after space {100 * r / t:5.1f}%, in strip {100 * st / t:5.1f}%")
+    print("failures:", kinds)
+    if args.show:
+        for k, v in examples.items():
+            print(k + ":", "; ".join(v))
     if args.swipe:
         print(f"swiped: right                       {100 * swiped_right / max(1, swiped_n):5.1f}%  ({swiped_n} swipes)")
         if elided_n:

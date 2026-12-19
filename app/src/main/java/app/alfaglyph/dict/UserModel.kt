@@ -44,17 +44,22 @@ class UserModel private constructor(private val file: File) {
         if (changes >= SAVE_EVERY) save()
     }
 
-    /** The user took back a correction of [typed]: keep it as written from now on. */
+    /**
+     * The user took back a correction of [typed]: on purpose ([sure], the word chosen in the
+     * strip) it is kept as written from now on; with delete, only the second time, since
+     * delete right after a correction is also pressed by mistake or to change what follows.
+     */
     @Synchronized
-    fun reject(typed: String) {
+    fun reject(typed: String, sure: Boolean = true) {
         val k = typed.lowercase()
-        rejected[k] = (rejected[k] ?: 0) + 1
-        addWord(typed, KNOWN) // known at once: no later correction
+        val n = (rejected[k] ?: 0) + if (sure) REJECTS else 1
+        rejected[k] = n
+        if (n >= REJECTS) addWord(typed, KNOWN) // known: no later correction
         changes++
     }
 
     @Synchronized
-    fun isRejected(typed: String) = typed.lowercase() in rejected
+    fun isRejected(typed: String) = (rejected[typed.lowercase()] ?: 0) >= REJECTS
 
     /** How often [word] was written, any capitals. */
     @Synchronized
@@ -248,6 +253,8 @@ class UserModel private constructor(private val file: File) {
         private const val FILE = "learned.txt"
         /** Times written before a word no dictionary knows stops being corrected. */
         const val KNOWN = 3
+        /** Corrections taken back with delete before a word is kept as written for good. */
+        private const val REJECTS = 2
         /** Nats per log of the count, and the cap of the log: 20 times ≈ the top of the dictionary scale's last third. */
         private const val WORD_NATS = 0.8f
         private const val CAP = 3f

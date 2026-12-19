@@ -33,6 +33,8 @@ LAST_SLIPS = 0
 AGAIN = 0.5
 EDITS_AT = (5, 8)  # taps from which 2 and 3 slips are allowed (Decoder.maxEdits)
 MAX_TAP = 6.0
+SWAP_TAP = 2.0  # swapped letters only on taps near their keys (Decoder.SWAP_TAP)
+BEHIND = 8.0    # no path this many nats behind the best one (Decoder.BEHIND)
 MAX_COST = 16.0
 FAR = 8.0
 BEAM = 600
@@ -117,9 +119,10 @@ def decode(d, taps, limit=3):
         if not frontier:
             break
         nxt = []
+        bound = min(MAX_COST, min(s[2] for s in frontier) + BEHIND)
 
         def push(s):
-            if s[2] > MAX_COST:
+            if s[2] > bound:
                 return
             k = (s[0], s[1])
             if k in seen and seen[k] <= s[2]:
@@ -147,10 +150,10 @@ def decode(d, taps, limit=3):
                     # Two letters swapped ("teh"): this letter on the next tap, the next on this one.
                     if nxt_tap is not None:
                         c1 = spatial(nxt_tap, ch)
-                        if c1 < MAX_TAP:
+                        if c1 < SWAP_TAP:
                             for ch2, _, child2 in d.node(child)[1]:
                                 c2 = spatial(tap, ch2)
-                                if c2 < MAX_TAP:
+                                if c2 < SWAP_TAP:
                                     push((child2, t + 2, cost + c1 + c2 + SWAP, edits + 1, ch2))
             if tap is not None and edits < most:
                 # A tap too many: cheaper when it repeats the letter before ("helllo").

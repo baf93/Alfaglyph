@@ -101,8 +101,8 @@ val fetchDictionaries by tasks.registering {
     }
 }
 
-// Each language's dictionary becomes a raw resource of that language (res/raw-b+<lang>/words.dict
-// and next_words.next). In the app bundle, Play splits resources by language and installs only
+// Each language's dictionary becomes a raw resource of that language (res/raw-b+<lang>/words.dict,
+// next_words.next and, where there is one, the neural model language_model.lm). In the app bundle, Play splits resources by language and installs only
 // those of the phone's languages, adding the others when the user adds a language to the phone:
 // no Play library needed. English goes in the base instead (raw/en_words.dict), for every phone. app/.../dict/Dictionaries.kt reads them.
 abstract class DictionaryResources : DefaultTask() {
@@ -115,8 +115,8 @@ abstract class DictionaryResources : DefaultTask() {
         out.deleteRecursively()
         // aapt2 drops a resource with no version outside a language: the default is a
         // 4-byte "NONE", which the app reads as "no dictionary for this language".
-        for (name in listOf("words.dict", "next_words.next")) File(out, "raw/$name").apply { parentFile.mkdirs(); writeText("NONE") }
-        val names = mapOf("dict" to "words.dict", "next" to "next_words.next")
+        for (name in listOf("words.dict", "next_words.next", "language_model.lm", "en_language_model.lm")) File(out, "raw/$name").apply { parentFile.mkdirs(); writeText("NONE") }
+        val names = mapOf("dict" to "words.dict", "next" to "next_words.next", "lm" to "language_model.lm")
         for (f in source.get().asFile.listFiles().orEmpty().sortedBy { it.name }) {
             val name = names[f.extension] ?: continue
             val lang = f.nameWithoutExtension
@@ -124,7 +124,7 @@ abstract class DictionaryResources : DefaultTask() {
             // English, a default language for everyone, stays in the base: every phone gets it.
             // Android still matches Hebrew, Indonesian and Yiddish resources by their old codes.
             val folder = mapOf("he" to "iw", "id" to "in", "yi" to "ji")[lang] ?: lang
-            f.copyTo(if (lang == "en") File(out, "raw/en_$name") else File(out, "raw-b+$folder/$name"))
+            f.copyTo(if (lang == "en") File(out, "raw/en_$name") else File(out, "raw-b+$folder/$name"), overwrite = true)
         }
     }
 }

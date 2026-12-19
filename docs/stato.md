@@ -81,6 +81,24 @@ Come arrivano i dizionari agli utenti (fatto il 17/12/2026, dettagli in [archite
    - scheda dello Store aggiornata;
    - F-Droid dopo Play.
 
+## Correzione e velocità (19/12/2026)
+
+L'utente trovava la correzione molto peggiore di Gboard e la tastiera "pesante". Cosa è cambiato e le misure: [architettura.md](architettura.md), sezione 8. In breve:
+- si correggono anche le parole vere sbagliate, e la parola prima conta;
+- le parole imparate non bloccano più la correzione delle parole del dizionario;
+- la ricerca delle parole gira fuori dal thread dell'interfaccia.
+
+Gestori di password (19/12/2026): le schede di 1Password nella striscia non comparivano mai, perché `method.xml` non dichiarava `supportsInlineSuggestions`; 1Password ripiegava sul suo menu sotto il campo, che non tutte le pagine mostrano. Ora sono dichiarate; la richiesta si fa anche prima che la tastiera sia disegnata, le schede si disegnano all'altezza chiesta (prima: crash della tastiera) e con la misura data dal gestore (prima: larghe 0). Provato su github.com/login in Brave.
+
+Le modifiche sono provate sul telefono con la build debug. Prossimi passi: le parole precise che l'utente vede sbagliare; il caso "fai stadera", che resta com'è, perché "stadera" è una parola vera e "stasera" vince di poco.
+
+Per avvicinarsi a Gboard (19/12/2026; per ora **solo italiano e inglese**: il metodo si porta alle altre lingue quando funziona):
+- **Registro della scrittura** (solo build di prova, `ime/TypingLog.kt`): per ogni parola finita scrive in `files/typing-log.txt` le lettere, i tocchi, le due parole prima, la striscia, cosa è stato scritto; e le scelte dalla striscia, gli annullamenti, i tasti cancella. Mai nei campi dove la tastiera non impara; si cancella con "Dimentica ciò che hai imparato". L'utente lo usa qualche giorno sul suo telefono; poi `adb shell run-as app.alfaglyph.debug cat files/typing-log.txt > typing-log.txt` e `python3 tools/dict/typing-log.py typing-log.txt --show` (correzioni annullate, parole lasciate e poi corrette a mano). Il file resta sul Mac, fuori dal repository.
+- **Contesto con ripiego**: quando la coppia di parole prima è nota, le parole che vengono solo dalla parola singola perdono 2 nat (`Scores.BACKOFF`). Parola prevista fra le tre: italiano 32,9% → 33,7%, inglese 33,2% → 34,5%; correzione uguale.
+- **Kneser-Ney** (`build.py --kn D`): da sole le liste lisciate non migliorano (italiano 32,1%). Un modello completo sul Mac (lo stesso conteggio, ma tutte le coppie con almeno 20 terne) arriva al 36,0%, contro il 33,5% con la soglia di oggi (200): il guadagno viene dalle coppie rare. Tenerle porta il `.next` italiano da 13 a 35 MB (`--next-min-pair 20`): serve un formato più compatto (parole come numeri del dizionario invece che come testo) o il modello neurale.
+- **Common Voice** (CC0): provato, per ora non serve (vedi fonti.md).
+- **Modello neurale piccolo** (`tools/dict/neural.py`, `dict/LanguageModel.kt`): fatto per l'italiano, combinato con la tabella; parola prevista 33,7% → 36,9% e, ritarando la correzione per la rete, correzione giusta dopo lo spazio 91,7% → 92,8% (errori difficili 93,7%) (architettura.md §8). PyTorch è installato in `~/Projects/alfaglyph-data/venv`, solo sul Mac. Da fare: inglese, più testo per addestrarla (oggi solo Tatoeba e Common Voice, 4,7 milioni di parole in italiano), pubblicare i file `.lm` nella release dei dizionari.
+
 ## Limiti noti
 
 - Con T9, tastierino e gli altri composer non c'è correzione automatica: la striscia mostra solo completamenti o, con T9, le parole possibili.
