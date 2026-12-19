@@ -1,8 +1,10 @@
-# Stato del lavoro e ripresa (17/12/2026, sera, versione 0.3)
+# Stato del lavoro e ripresa (19/12/2026, pomeriggio, versione 0.3)
 
 Questo documento serve a riprendere il lavoro da una sessione nuova. Le decisioni sono in [idea.md](idea.md), le lingue passo per passo in [lingue.md](lingue.md), le fonti in [fonti.md](fonti.md).
 
 Versione 0.3 (`versionCode` 3), su `main` e su GitHub; dizionari nella release `dict-2026-12-17`. Build e test passano. Non ancora caricata su Play.
+
+**Dove siamo (19/12/2026).** Il lavoro in corso è la **correzione automatica**, che l'utente mette prima di tutto: più della previsione della parola dopo. Si lavora solo su italiano e inglese; il metodo andrà alle altre lingue quando funziona. Ultimo commit `42ef460`, tutto su GitHub. Sul telefono dell'utente c'è la build debug di quel commit, con le due reti neurali e il registro della scrittura acceso: l'utente la usa qualche giorno, poi si analizza il registro (sezione "Correzione: ripresa" sotto).
 
 ## Cosa c'è
 
@@ -63,6 +65,7 @@ Come arrivano i dizionari agli utenti (fatto il 17/12/2026, dettagli in [archite
 
 ## Prossimi passi, in ordine
 
+0. **Prima di tutto la correzione** (sezione "Correzione: ripresa" sotto). Gli altri punti aspettano.
 1. **Cinese in pinyin.** Le licenze sono verificate ([fonti.md](fonti.md), sezione cinese e giapponese):
    - letture dei caratteri da Unihan;
    - parole da CC-CEDICT;
@@ -81,23 +84,37 @@ Come arrivano i dizionari agli utenti (fatto il 17/12/2026, dettagli in [archite
    - scheda dello Store aggiornata;
    - F-Droid dopo Play.
 
-## Correzione e velocità (19/12/2026)
+## Correzione: ripresa (19/12/2026)
 
-L'utente trovava la correzione molto peggiore di Gboard e la tastiera "pesante". Cosa è cambiato e le misure: [architettura.md](architettura.md), sezione 8. In breve:
-- si correggono anche le parole vere sbagliate, e la parola prima conta;
-- le parole imparate non bloccano più la correzione delle parole del dizionario;
-- la ricerca delle parole gira fuori dal thread dell'interfaccia.
+L'utente trovava la correzione "quasi inusabile" rispetto a Gboard e la tastiera "pesante"; con italiano e inglese attivi, mentre scrive in italiano a volte gli correggeva le parole in inglese. Tutto è descritto con le misure in [architettura.md](architettura.md), sezione 8. Fatto:
+- **correzione:** si correggono anche le parole vere sbagliate, e le parole prima contano; le parole imparate non bloccano più la correzione delle parole del dizionario; un solo annullamento non rifiuta più per sempre una correzione;
+- **velocità:** la ricerca delle parole e la rete girano fuori dal thread dell'interfaccia (lavoro per tasto 19 → 4 ms in mediana);
+- **modello neurale della parola dopo** (`tools/dict/neural.py`, `dict/LanguageModel.kt`): rete LSTM nostra, circa 4,8 MB per lingua, conti fatti a mano nell'app, combinata con la tabella `.next`; con la rete la correzione si fida di più delle parole prima;
+- **due lingue insieme:** la frase prima conta per indovinare la lingua, e la parola com'è scritta paga la penalità della sua lingua ("son", "cos" in una frase italiana);
+- **contesto con ripiego** dalla coppia di parole alla parola sola (`Scores.BACKOFF`); `build.py --kn` e `--next-min-pair` per provare Kneser-Ney e le coppie rare;
+- **gestori di password:** le schede di 1Password compaiono nella striscia (`supportsInlineSuggestions`);
+- **registro della scrittura**, solo nelle build di prova (`ime/TypingLog.kt`).
 
-Gestori di password (19/12/2026): le schede di 1Password nella striscia non comparivano mai, perché `method.xml` non dichiarava `supportsInlineSuggestions`; 1Password ripiegava sul suo menu sotto il campo, che non tutte le pagine mostrano. Ora sono dichiarate; la richiesta si fa anche prima che la tastiera sia disegnata, le schede si disegnano all'altezza chiesta (prima: crash della tastiera) e con la misura data dal gestore (prima: larghe 0). Provato su github.com/login in Brave.
+Misure di oggi sulle frasi di prova di Tatoeba, con italiano e inglese attivi insieme, correzione giusta dopo lo spazio:
 
-Le modifiche sono provate sul telefono con la build debug. Prossimi passi: le parole precise che l'utente vede sbagliare; il caso "fai stadera", che resta com'è, perché "stadera" è una parola vera e "stasera" vince di poco.
+| | Inizio giornata | Ora |
+|---|---|---|
+| Frasi italiane | 90,8% | 92,8% |
+| Frasi italiane, parole con un errore di battitura | 57,6% | 66,7% |
+| Frasi inglesi (con l'italiano primo) | 92,2% | 93,7% |
 
-Per avvicinarsi a Gboard (19/12/2026; per ora **solo italiano e inglese**: il metodo si porta alle altre lingue quando funziona):
-- **Registro della scrittura** (solo build di prova, `ime/TypingLog.kt`): per ogni parola finita scrive in `files/typing-log.txt` le lettere, i tocchi, le due parole prima, la striscia, cosa è stato scritto; e le scelte dalla striscia, gli annullamenti, i tasti cancella. Mai nei campi dove la tastiera non impara; si cancella con "Dimentica ciò che hai imparato". L'utente lo usa qualche giorno sul suo telefono; poi `adb shell run-as app.alfaglyph.debug cat files/typing-log.txt > typing-log.txt` e `python3 tools/dict/typing-log.py typing-log.txt --show` (correzioni annullate, parole lasciate e poi corrette a mano). Il file resta sul Mac, fuori dal repository.
-- **Contesto con ripiego**: quando la coppia di parole prima è nota, le parole che vengono solo dalla parola singola perdono 2 nat (`Scores.BACKOFF`). Parola prevista fra le tre: italiano 32,9% → 33,7%, inglese 33,2% → 34,5%; correzione uguale.
-- **Kneser-Ney** (`build.py --kn D`): da sole le liste lisciate non migliorano (italiano 32,1%). Un modello completo sul Mac (lo stesso conteggio, ma tutte le coppie con almeno 20 terne) arriva al 36,0%, contro il 33,5% con la soglia di oggi (200): il guadagno viene dalle coppie rare. Tenerle porta il `.next` italiano da 13 a 35 MB (`--next-min-pair 20`): serve un formato più compatto (parole come numeri del dizionario invece che come testo) o il modello neurale.
-- **Common Voice** (CC0): provato, per ora non serve (vedi fonti.md).
-- **Modello neurale piccolo** (`tools/dict/neural.py`, `dict/LanguageModel.kt`): fatto per l'italiano, combinato con la tabella; parola prevista 33,7% → 36,9% e, ritarando la correzione per la rete, correzione giusta dopo lo spazio 91,7% → 92,8% (errori difficili 93,7%) (architettura.md §8). PyTorch è installato in `~/Projects/alfaglyph-data/venv`, solo sul Mac. Fatta anche per l'inglese (correzione 93,1% → 93,7%). Corretto anche il cambio di lingua con italiano e inglese attivi insieme (architettura.md §8). Da fare: più testo per addestrarla (oggi solo Tatoeba e Common Voice, 4,7 milioni di parole in italiano), pubblicare i file `.lm` nella release dei dizionari.
+**Come riprendere.**
+- **Registro:** `adb shell run-as app.alfaglyph.debug cat files/typing-log.txt > ~/Projects/alfaglyph-data/logs/typing-log-<data>.txt`, poi `python3 tools/dict/typing-log.py <file> --show`. Elenca le correzioni annullate, quelle sostituite con un'altra, le parole lasciate e poi cancellate a mano. Il registro contiene quello che l'utente scrive: resta sul Mac, mai nel repository né in messaggi o servizi esterni. Il primo, del 19/12 (67 parole, build vecchia), è già in `~/Projects/alfaglyph-data/logs/`.
+- **Simulazione** (lo specchio dell'app): `tools/dict/sentences.py`, con `--also en` per la seconda lingua attiva, `--lm app/dictionaries/it.lm` per la rete (serve PyTorch: `~/Projects/alfaglyph-data/venv/bin/python`), `--hard` per errori più difficili, `--show` per gli esempi sbagliati. Ogni cambio alla correzione va misurato così, in italiano e in inglese, guardando per prime "right after space" e le parole giuste rovinate ("0 slips").
+- **Rete:** `neural.py train --lang it --out <file.pt>` (circa 40 minuti in italiano, un'ora e mezza in inglese su un M1 con 8 GB), `export`, `measure`. I file `.lm` sono in `app/dictionaries/` solo in locale.
+
+**Prossimi passi, in ordine.**
+1. **Leggere il registro** dopo qualche giorno d'uso e correggere i casi veri. Si guarda per primo quali correzioni l'utente annulla e quali parole lascia sbagliate.
+2. **Parole attaccate** ("passoin" → "passo in", visto nel primo registro): la correzione non sa ancora dividere una parola in due.
+3. **Pubblicare i file `.lm`** nella release dei dizionari (`tools/dict/release.sh`, `app/dictionaries.txt`): finché non ci sono, chi compila da GitHub non ha le reti.
+4. **Più testo per la rete:** oggi impara solo da Tatoeba e Common Voice (4,7 milioni di parole in italiano); la tabella `.next` conta anche Wikipedia. Una parte di Wikipedia letta al volo potrebbe aiutare. Va misurato sulla correzione, non solo sulla previsione.
+5. **Confronto con Gboard** sulle stesse frasi, sul telefono di prova: l'utente lo ha rimandato.
+6. Il caso "fai stadera" resta com'è: "stadera" è una parola vera e "stasera" vince di poco.
 
 ## Limiti noti
 
