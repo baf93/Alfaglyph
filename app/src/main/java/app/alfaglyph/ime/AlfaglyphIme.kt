@@ -681,12 +681,13 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
     private fun languagePenalty(current: String): Map<String, Float> {
         val languages = prefs.languages
         if (languages.size < 2) return emptyMap()
-        val before = currentInputConnection?.getTextBeforeCursor(MAX_WORD * 6, 0)?.toString() ?: return emptyMap()
+        val before = currentInputConnection?.getTextBeforeCursor(MAX_WORD * 12, 0)?.toString() ?: return emptyMap()
         val text = if (current.isNotEmpty() && before.endsWith(current)) before.dropLast(current.length) else before
         val words = SentenceLanguage.words(text)
-        val key = languages.joinToString(",") + "|" + words.joinToString(" ")
+        val history = SentenceLanguage.history(text)
+        val key = languages.joinToString(",") + "|" + words.joinToString(" ") + "|" + history.joinToString(" ")
         if (key != sentenceKey) {
-            sentencePenalty = SentenceLanguage.penalties(words, languages) { l, w -> dictionary(l)?.frequency(w) }
+            sentencePenalty = SentenceLanguage.penalties(words, languages, { l, w -> dictionary(l)?.frequency(w) }, history)
             sentenceKey = key
         }
         return sentencePenalty
@@ -999,7 +1000,16 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
         // word is far more likely than what was typed, by how common it is and the words
         // before ("meta" stays: it is a word too, and "metà" not likely enough).
         val variants = dicts.flatMap { it.variants(word) }
-        val asTyped = variants.filter { it.first.equals(word, ignoreCase = true) }.maxOfOrNull { it.second } ?: 0
+        val asTypedAnywhere = variants.filter { it.first.equals(word, ignoreCase = true) }.maxOfOrNull { it.second } ?: 0
+        // How common the word as typed is here: each language's frequency less its penalty for
+        // this sentence, so that "son" or "cos" in an Italian sentence count as rare English
+        // words, not common ones; still at least 1, a word. 19/12/2026, tools/dict/sentences.py
+        // --also (Italian typed with English on too): right after the space 91.0 → 91.7 in
+        // 100, as with Italian alone; English sentences with Italian first unchanged.
+        val asTyped = if (asTypedAnywhere == 0 || penalty.isEmpty()) asTypedAnywhere else dicts.maxOf { d ->
+            val q = d.variants(word).filter { it.first.equals(word, ignoreCase = true) }.maxOfOrNull { it.second } ?: 0
+            if (q == 0) 0 else maxOf(1, q - ((penalty[d.language] ?: 0f) / Decoder.NATS_PER_STEP).toInt())
+        }
         // The user's own word no dictionary has (a name, slang). A dictionary word written often
         // is not left alone for that: it scores better (below), but "son" can still become
         // "sono" when the words before say so, or every short word would soon be out of reach.
@@ -1009,7 +1019,7 @@ class AlfaglyphIme : InputMethodService(), KeyboardView.Listener {
             q * Decoder.NATS_PER_STEP + Scores.context(before[w] ?: before[w.lowercase()])
         val accented = variants.filter { !it.first.equals(word, ignoreCase = true) && it.first[0].isLowerCase() }
             .maxByOrNull { accentScore(it.first, it.second) }
-        val ownScore = if (asTyped > 0) accentScore(word.lowercase(), asTyped) else Float.NEGATIVE_INFINITY
+        val ownScore = if (asTypedAnywhere > 0) accentScore(word.lowercase(), asTypedAnywhere) else Float.NEGATIVE_INFINITY
         if (accented != null && accentScore(accented.first, accented.second) >= ownScore + ACCENT_MARGIN) return matchCase(accented.first, word)
         // An apostrophe left out: "lamico" → "l'amico".
         elision.joined(prefs.languages, word, variants)?.let { return matchCase(it, word) }

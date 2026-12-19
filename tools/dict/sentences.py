@@ -18,6 +18,7 @@ import argparse
 import bz2
 import heapq
 import math
+import os
 import random
 import struct
 import sys
@@ -32,6 +33,10 @@ COMPLETION = 0.5
 CONTEXT = 1.0
 CONTEXT_FLOOR = 7.0
 BACKOFF = 2.0       # Scores.BACKOFF: words after the last word, when the pair is known
+SL_KNOWN, SL_SCALE, SL_MAX, SL_WORDS = 1.5, 0.5, 2.5, 8  # SentenceLanguage
+SL_PRIOR = 0.0     # evidence the first writing language starts with
+SL_HISTORY = 0.5   # weight of the words of the sentence before (SentenceLanguage.HISTORY)
+SL_TYPED = 1       # the word as typed loses its language's penalty too, at least frequency 1 (AlfaglyphIme.correction); 0: as before
 PRUDENT = 1.0
 PRUDENT_AHEAD = 0.0
 COMMON_WORD = 180
@@ -167,7 +172,39 @@ class Model:
             self.lm = neural.Lm(lm)
         self.words_before = []
         self.sentence = []
+        # Other writing languages (--also): (language, dictionary, next words), and the
+        # penalty of each language for the sentence so far (SentenceLanguage), "" the main one.
+        self.others = []
+        self.pen = {}
         self._rows = (None, None)
+
+    def penalties(self, words, lang, history=(), primary=""):
+        """As SentenceLanguage.penalties, on the last words of the sentence (as written)."""
+        self.pen = {}
+        if not self.others or (not words and not SL_PRIOR and not (SL_HISTORY and history)):
+            return
+
+        def split(words):
+            ws = []
+            for w in words:
+                w = w.strip("'’")
+                cut = max(w.rfind("'"), w.rfind("’"))
+                ws += [w, w[cut + 1:]] if cut > 0 else [w]
+            return [w for w in ws if w]
+        ws = split(words)[-SL_WORDS:]
+        hs = split(history)[-SL_WORDS:] if SL_HISTORY else []
+        evidence = {}
+        for name, d in [("", self.d)] + [(l, d) for l, d, _ in self.others]:
+            def ev_of(ws):
+                ev = 0.0
+                for w in ws:
+                    q = max((q for f, q in variants(d, e.fold(w)) if f.lower() == w.lower()), default=0)
+                    if q > 0:
+                        ev += SL_KNOWN + q * e.NATS_PER_STEP
+                return ev
+            evidence[name] = ev_of(ws) + SL_HISTORY * ev_of(hs) + (SL_PRIOR if name == primary else 0.0)
+        best = max(evidence.values())
+        self.pen = {k: min(SL_MAX, (best - v) * SL_SCALE) for k, v in evidence.items()}
 
     def model_next(self):
         """The neural model's 30 likeliest next words with ln P, as LanguageModel.next."""
@@ -198,6 +235,18 @@ class Model:
                 out = {w: math.log(neural.MIX * (math.exp(guessed[w]) if w in guessed else 0.0)
                                    + (1 - neural.MIX) * (math.exp(out[w]) if w in out else 0.0))
                        for w in set(out) | set(guessed)}
+            if self.others:
+                main = self.pen.get("", 0.0)
+                out = {w: p - main for w, p in out.items()}
+                for lang, _, nxt in self.others:
+                    pen = self.pen.get(lang, 0.0)
+                    pair = nxt.after(prev2 + " " + prev) if prev2 is not None else []
+                    table = dict(pair)
+                    for w, p in nxt.after(prev):
+                        table.setdefault(w, p - (BACKOFF if pair else 0.0))
+                    for w, p in table.items():
+                        if out.get(w, -1e9) < p - pen:
+                            out[w] = p - pen
             if self.user:
                 for w, p in self.user.after(prev).items():
                     if out.get(w, -1e9) < p:
@@ -258,7 +307,14 @@ def strip(m, ctx, typed_letters, taps):
         offer(w, typed_cost - q * e.NATS_PER_STEP + (COMPLETION if longer else 0.0))
     if taps and len(typed_letters) >= 2:
         for w, s in e.decode_scored(m.d, taps, 6):
-            offer(w, s)
+            offer(w, s + m.pen.get("", 0.0))
+    for lang, d, _ in m.others:
+        pen = m.pen.get(lang, 0.0)
+        for w, q in complete(d, typed_letters, 6):
+            offer(w, typed_cost - q * e.NATS_PER_STEP + (COMPLETION if len(e.fold(w)) > len(typed_letters) else 0.0) + pen)
+        if taps and len(typed_letters) >= 2:
+            for w, sc in e.decode_scored(d, taps, 6):
+                offer(w, sc + pen)
     if m.user:
         for form, f, c in m.user.entries():
             if f.startswith(typed_letters):
@@ -271,12 +327,22 @@ def strip(m, ctx, typed_letters, taps):
 def correction(m, ctx, typed, taps):
     """What the space writes for the letters typed (folded), as AlfaglyphIme.correction()."""
     weight = MODEL_CORRECTION_CONTEXT if m.lm is not None else CORRECTION_CONTEXT
-    freq = frequency(m.d, typed)
+    # How common the word as typed is, each language's frequency less its penalty for this
+    # sentence: an English word in an Italian sentence counts as a rare one (SL_TYPED).
+    def pen_steps(lang):
+        return m.pen.get(lang, 0.0) / e.NATS_PER_STEP if SL_TYPED else 0.0
+    fs = [frequency(m.d, typed) - (pen_steps("") if frequency(m.d, typed) else 0)] + \
+         [frequency(d, typed) - (pen_steps(l) if frequency(d, typed) else 0) for l, d, _ in m.others]
+    freq = max(fs)
+    if SL_TYPED and freq <= 0 and any(f != 0 for f in fs):
+        freq = 1 if SL_TYPED == 1 else 0
     if freq == 0 and m.user and m.user.known(typed):  # the user's own word, no dictionary has it
         return typed
     if not typed:
         return typed
-    cands = e.decode_scored(m.d, taps, DECODED) + m.learned_candidates(taps, typed)
+    cands = [(w, sc + m.pen.get("", 0.0)) for w, sc in e.decode_scored(m.d, taps, DECODED)] + m.learned_candidates(taps, typed)
+    for lang, d, _ in m.others:
+        cands += [(w, sc + m.pen.get(lang, 0.0)) for w, sc in e.decode_scored(d, taps, DECODED)]
     cands = sorted(((w, sc + m.bonus(w)) for w, sc in cands), key=lambda c: c[1])
     if not cands:
         return typed
@@ -434,6 +500,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--dict", required=True)
     ap.add_argument("--next")
+    ap.add_argument("--second-first", action="store_true", help="with --also: that language is first in the user's list")
+    ap.add_argument("--also", action="append", default=[], help="another writing language (its .dict and .next in app/dictionaries), as the app with two")
     ap.add_argument("--lm", help="the neural model (.lm, neural.py) mixed in, as the app does; needs PyTorch")
     ap.add_argument("--sentences", required=True)
     ap.add_argument("--lang", default="it")
@@ -464,14 +532,19 @@ def main():
     LONG = args.long
     LONG_AHEAD = args.long_ahead
     m = Model(args.dict, args.next or args.dict.rsplit(".", 1)[0] + ".next", args.learn, args.lm)
+    base = os.path.dirname(args.dict)
+    for lang in args.also:
+        m.others.append((lang, e.Dict(f"{base}/{lang}.dict"), Next(f"{base}/{lang}.next")))
     rnd = random.Random(args.seed)
     n = exact_right = predicted = typed_right = strip_right = swiped_right = swiped_n = elided_n = elided_right = 0
     taps_used = taps_full = 0
     by_slips = {}
     kinds = {"spoiled": 0, "missed": 0, "wrong": 0}
     examples = {k: [] for k in kinds}
+    history, last_words = [], []
     for sentence in sentences(args.sentences, args.count, args.seed):
         words = counting.tokens(sentence, args.lang)
+        history, last_words = last_words, words  # the sentence before: as in a message being written
         # What a swipe writes at each word: an elided word and the next together ("l'amico"),
         # as the app's decoder offers them; None for a word already swiped with the one before.
         elide = args.lang in sw.ELISION_LANGS and not args.no_elision
@@ -491,6 +564,7 @@ def main():
                 continue
             n += 1
             m.sentence, m.words_before = words, words[:wi]
+            m.penalties(words[:wi], args.lang, history, "" if not args.second_first else args.also[0])
             ctx = m.context(prev2, prev)
             # Before a letter: the predictions.
             preds = [x for x, _ in sorted(ctx.items(), key=lambda kv: -kv[1])][:3]

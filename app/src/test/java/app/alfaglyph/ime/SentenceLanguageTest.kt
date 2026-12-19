@@ -29,4 +29,12 @@ class SentenceLanguageTest {
         assertEquals(listOf("I", "am"), SentenceLanguage.words("Ciao a tutti. I am "))
         assertEquals(listOf("l'amico", "amico"), SentenceLanguage.words("l'amico "))
     }
+
+    @Test fun theSentenceBeforeCountsAtTheStart() {
+        assertEquals(listOf("io", "sono", "a", "casa"), SentenceLanguage.history("io sono a casa. "))
+        assertTrue(SentenceLanguage.history("io sono a casa ").isEmpty())
+        val p = SentenceLanguage.penalties(emptyList(), listOf("it", "en"), ::freq, listOf("io", "sono", "a", "casa"))
+        assertEquals(0f, p["it"])
+        assertTrue(p["en"]!! > 0.5f)
+    }
 }
